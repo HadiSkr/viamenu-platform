@@ -1,0 +1,1 @@
+export const BASE_API_URL = 'http://viamenu1.via-app.ca';

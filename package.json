@@ -10,6 +10,8 @@
   "dependencies": {
     "@fortawesome/free-solid-svg-icons": "^6.7.2",
     "@fortawesome/vue-fontawesome": "^3.0.8",
+    "axios": "^1.8.3",
+    "bootstrap-vue": "^2.21.2",
     "core-js": "^3.8.3",
     "primeicons": "^7.0.0",
     "vue": "^3.2.13",
