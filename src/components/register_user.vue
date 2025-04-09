@@ -61,18 +61,15 @@ export default {
         email: this.form.email,
         password: this.form.password,
         password_confirmation: this.form.confirmPassword,
-        appId: 1, // Replace with the correct appId value
+        appId: 1, 
       };
 
       try {
-        // Send the POST request to the API
-        const response = await axios.post('http://viamenu1.via-app.ca/api/users', payload);
+        const response = await axios.post('https://viamenu1.via-app.ca/api/users', payload);
 
-        // Handle the response
         if (response.status === 200 || response.status === 201) {
           alert('Registration successful!');
           console.log('API Response:', response.data);
-          // Optionally, reset the form after successful submission
           this.handleCancel();
         } else {
           alert('Registration failed. Please try again.');

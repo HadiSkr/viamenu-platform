@@ -14,7 +14,7 @@
                     Restaurant Name
                 </div>
                 <div class="d-flex flex-row justify-content-center justify-content-sm-end">
-                    <span>20/07/2022</span>
+                    <span>27/03/2025</span>
                     <span> | </span>
                     <span>04:40 PM</span>
                 </div>
@@ -28,8 +28,8 @@
                             <div class="txthead d-flex flex-row">
                                 Start
                             </div>
-                            <div class="first-row d-flex flex-row flex-wrap">
-                                <div class="left_card left1 d-flex flex-column justify-content-center align-items-center">
+                            <div class="first-row d-flex flex-row flex-wrap" style="cursor: pointer;">
+                                <div  @click="$router.push('/pos')" class="left_card left1 d-flex flex-column justify-content-center align-items-center">
                                     <svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
                                         viewBox="0 0 512 512" style="enable-background:new 0 0 512 512;" xml:space="preserve">
                                     <image style="overflow:visible;" width="512" height="512" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAYAAAD0eNT6AAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJ
@@ -122,7 +122,7 @@
                                     </svg>
                                     <div class="txt ">POS</div>
                                 </div>
-                                <div class="left_card left2 d-flex flex-column justify-content-center align-items-center">
+                                <div  @click="$router.push('/reports')" class="left_card left2 d-flex flex-column justify-content-center align-items-center">
                                     <svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
                                         viewBox="0 0 512 512" style="enable-background:new 0 0 512 512;" xml:space="preserve">
                                     <image style="overflow:visible;" width="512" height="512" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAYAAAD0eNT6AAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJ
@@ -429,7 +429,8 @@
     
                                     <div class="txt ">Restaurant</div>
                                 </div>
-                                <div class="left_card left2 d-flex flex-column justify-content-center align-items-center">
+                                <div class="left_card left2 d-flex flex-column justify-content-center align-items-center" style="cursor: pointer;"
+                                @click="$router.push('/categories')">
                                     <svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
                                         viewBox="0 0 512 512" style="enable-background:new 0 0 512 512;" xml:space="preserve">
                                     <image style="overflow:visible;" width="512" height="512" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAYAAAD0eNT6AAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJ
@@ -506,7 +507,8 @@
                                     </svg>
                                     <div class="txt ">Menu</div>
                                 </div>
-                                <div class="left_card left3 d-flex flex-column justify-content-center align-items-center">
+                                <div class="left_card left3 d-flex flex-column justify-content-center align-items-center" style="cursor: pointer;"
+                                @click="$router.push('/users')">
                                     <svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
                                         viewBox="0 0 512 512" style="enable-background:new 0 0 512 512;" xml:space="preserve">
                                     <image style="overflow:visible;" width="512" height="512" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAYAAAD0eNT6AAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJ
@@ -788,7 +790,8 @@
     
                                     <div class="txt ">Delivery Co</div>
                                 </div>
-                                <div class="left_card left6 d-flex flex-column justify-content-center align-items-center">
+                                <div class="left_card left6 d-flex flex-column justify-content-center align-items-center" style="cursor: pointer;"
+                                @click="$router.push('/customers')">
                                     <svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
                                         viewBox="0 0 512 512" style="enable-background:new 0 0 512 512;" xml:space="preserve">
                                     <image style="overflow:visible;" width="512" height="512" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAYAAAD0eNT6AAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJ
@@ -1281,7 +1284,8 @@
                         </div>
                     </div>
                     <div class="d-flex flex-row flex-md-column">
-                        <div class="right_card right2 d-flex flex-column justify-content-center align-items-center">
+                        <div class="right_card right2 d-flex flex-column justify-content-center align-items-center" @click="handleLogout"
+                        style="cursor: pointer;">
                             <img class=""  src="../assets/power-off 1.png" alt="log out">
                             <div class="txt ">Logout</div>
                         </div>
@@ -1305,4 +1309,40 @@
 <style>
 </style>
 <script>
+import axios from 'axios';
+
+export default {
+  // ... (existing component options) ...
+  methods: {
+    async handleLogout() {
+      try {
+        const token = localStorage.getItem('authToken');
+        
+        // Call logout API
+        await axios.post(
+          `${this.$BASE_API_URL}/api/auth/logout`, 
+          {},
+          {
+            headers: {
+              Authorization: `Bearer ${token}`
+            }
+          }
+        );
+
+        // Clear local storage and redirect
+        localStorage.removeItem('authToken');
+        localStorage.removeItem('userData');
+        this.$router.push('/login');
+        
+      } catch (error) {
+        console.error("Logout failed:", error);
+        
+        // Force logout even if API fails
+        localStorage.removeItem('authToken');
+        localStorage.removeItem('userData');
+        this.$router.push('/login');
+      }
+    }
+  }
+};
 </script>

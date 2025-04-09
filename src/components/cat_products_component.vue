@@ -122,9 +122,7 @@
 },
 
 handleCustomize(product) {
-  // Implement your customization logic here
-  console.log(`Customize clicked for product: ${this.getProductName(product)}`);
-  alert(`Customization options for: ${this.getProductName(product)}`);
+  this.$router.push({ name: "CustomProductComponent", params: { id: product.id, price: product.price} });
 },
       async fetchProducts() {
         try {

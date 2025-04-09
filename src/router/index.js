@@ -1,5 +1,4 @@
 import { createRouter, createWebHistory } from 'vue-router';
-import Register from '../components/register_user.vue'; 
 import Login from '../components/Log_in.vue'; 
 import HomeComponent from '../components/home_component.vue'; 
 import PosComponent from '../components/pos_component.vue'; 
@@ -16,28 +15,54 @@ import EditCategoryComponent from '../components/update_category_component.vue';
 import CatProductsComponent from '../components/cat_products_component.vue'; 
 import AddProductComponent from '../components/add_product_component.vue'; 
 import EditProductComponent from '../components/edit_product_component.vue'; 
-
+import TaxProductComponent from '../components/tax_component.vue'; 
+import AddTaxProductComponent from '../components/add_tax_component.vue'; 
+import EditTaxProductComponent from '../components/edit_tax_component.vue'; 
+import AddCustomProductComponent from '../components/add_custom_component.vue'; 
+import CustomProductComponent from '../components/customization_component.vue'; 
+import EditCustomProductComponent from '../components/edit_custom_component.vue'; 
+import CustomersComponent from '../components/customers_component.vue'; 
+import AddCustomerComponent from '../components/add_customer_component.vue'; 
+import EditCustomerComponent from '../components/edit_customer_component.vue'; 
+import DeliverCompamiesComponent from '../components/delivery_companies_component.vue'; 
+import AddDeliverCompamiesComponent from '../components/add_delivery_component.vue'; 
+import EditDeliverCompamiesComponent from '../components/edit_delivery_company.vue'; 
+import DriversCompamiesComponent from '../components/drivers_component.vue'; 
+import AddDriverCompamiesComponent from '../components/add_driver_component.vue'; 
+import EditDriverCompamiesComponent from '../components/edit_driver_component.vue'; 
+import WaitersComponent from '../components/waiters_component.vue'; 
+import AddWaiterComponent from '../components/add_waiter_component.vue'; 
+import EditWaiterComponent from '../components/edit_waiter_component.vue'; 
+import DeliveryComponent from '../components/delivery_component.vue'; 
+import TakeawayComponent from '../components/takeaway_component.vue'; 
+import DineinComponent from '../components/dinein_component.vue'; 
+import DeliveryLocComponent from '../components/delivery_process_component.vue'; 
+import DriverpopupLocComponent from '../components/drivers_popup_component.vue'; 
+import TablePopupComponent from '../components/table_details_component.vue'; 
+// import GenReportsComponent from '../components/GenReports.vue'; 
 
 const routes = [
   {
-    path: '/register', 
-    name: 'Register',
-    component: Register, 
+  path: '/',
+  redirect: '/home'
   },
   {
     path: '/login', 
     name: 'Login',
     component: Login, 
+    meta: { guestOnly: true } 
   },
   {
     path: '/home', 
     name: 'HomeComponent',
-    component: HomeComponent, 
+    component: HomeComponent,
+    meta: { requiresAuth: true }  
   },
   {
-    path: '/pos', 
+    path: '/pos/:orderId?/:tableId?',
     name: 'PosComponent',
     component: PosComponent, 
+    meta: { requiresAuth: true }
   },
   {
     path: '/addUser', 
@@ -104,11 +129,166 @@ const routes = [
     name: 'EditProductComponent',
     component: EditProductComponent, 
   },
+  {
+    path: '/tax/:id', 
+    name: 'TaxProductComponent',
+    component: TaxProductComponent, 
+  },
+  {
+    path: '/addtax/:id', 
+    name: 'AddTaxProductComponent',
+    component: AddTaxProductComponent, 
+  },
+  {
+    path: '/edittax/:id', 
+    name: 'EditTaxProductComponent',
+    component: EditTaxProductComponent, 
+  },
+  {
+    path: '/addcustom/:id/:price', 
+    name: 'AddCustomProductComponent',
+    component: AddCustomProductComponent, 
+  },
+  {
+    path: '/editcustom/:id/:price', 
+    name: 'EditCustomProductComponent',
+    component: EditCustomProductComponent, 
+  },
+  {
+    path: '/customization/:id/:price', 
+    name: 'CustomProductComponent',
+    component: CustomProductComponent, 
+  },
+  {
+    path: '/customers', 
+    name: 'CustomersComponent',
+    component: CustomersComponent, 
+  },
+  {
+    path: '/addcustomer', 
+    name: 'AddCustomerComponent',
+    component: AddCustomerComponent, 
+  },
+  {
+    path: '/editcustomer/:id', 
+    name: 'EditCustomerComponent',
+    component: EditCustomerComponent, 
+  },
+  {
+    path: '/delivery_companies', 
+    name: 'DeliverCompamiesComponent',
+    component: DeliverCompamiesComponent, 
+  },
+  {
+    path: '/add_delivery_comp', 
+    name: 'AddDeliverCompamiesComponent',
+    component: AddDeliverCompamiesComponent, 
+  },
+  {
+    path: '/edit_delivery_comp/:id', 
+    name: 'EditDeliverCompamiesComponent',
+    component: EditDeliverCompamiesComponent, 
+  },
+  {
+    path: '/drivers', 
+    name: 'DriversCompamiesComponent',
+    component: DriversCompamiesComponent, 
+  },
+  {
+    path: '/adddriver', 
+    name: 'AddDriverCompamiesComponent',
+    component: AddDriverCompamiesComponent, 
+  },
+  {
+    path: '/edit_driver/:id', 
+    name: 'EditDriverCompamiesComponent',
+    component: EditDriverCompamiesComponent, 
+  },
+  {
+    path: '/waiters', 
+    name: 'WaitersComponent',
+    component: WaitersComponent, 
+  },
+  {
+    path: '/addwaiter', 
+    name: 'AddWaiterComponent',
+    component: AddWaiterComponent, 
+  },
+  {
+    path: '/edit_waiter/:id', 
+    name: 'EditWaiterComponent',
+    component: EditWaiterComponent, 
+  },
+  {
+    path: '/delivery', 
+    name: 'DeliveryComponent',
+    component: DeliveryComponent, 
+  },
+  {
+    path: '/takeaway', 
+    name: 'TakeawayComponent',
+    component: TakeawayComponent, 
+  },
+  {
+    path: '/dinein', 
+    name: 'DineinComponent',
+    component: DineinComponent, 
+  },
+  {
+    path: '/delivery_loc', 
+    name: 'DeliveryLocComponent',
+    component: DeliveryLocComponent, 
+  },
+  {
+    path: '/driverpopup', 
+    name: 'DriverpopupLocComponent',
+    component: DriverpopupLocComponent, 
+  },
+  {
+    path: '/tablepopup', 
+    name: 'TablePopupComponent',
+    component: TablePopupComponent, 
+  },
+  // {
+  //   path: '/reports', 
+  //   name: 'GenReportsComponent',
+  //   component: GenReportsComponent, 
+  // },
 ];
 
 const router = createRouter({
-  history: createWebHistory(),
+  history: createWebHistory('/viamenu/'),
   routes,
 });
+router.beforeEach((to, from, next) => {
+  const token = localStorage.getItem('authToken')
+  const isAuthenticated = !!token
 
+  if (to.path === '/viamenu/' || to.path === '/viamenu') {
+    if (isAuthenticated) {
+      return next({ name: 'HomeComponent' })
+    } else {
+      return next({ name: 'Login' })
+    }
+  }
+
+  if (to.matched.some(record => record.meta.requiresAuth)) {
+    if (!isAuthenticated) {
+      next({ name: 'Login', query: { redirect: to.fullPath } })
+    } else {
+      next()
+    }
+  }
+  else if (to.matched.some(record => record.meta.guestOnly)) {
+    if (isAuthenticated) {
+      next({ name: 'HomeComponent' })
+    } else {
+      next()
+    }
+  }
+  else {
+    next()
+  }
+})
 export default router;
+
