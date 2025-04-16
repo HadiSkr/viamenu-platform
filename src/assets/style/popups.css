@@ -546,6 +546,8 @@ body {
 
 #keypadnum .modal-content .modal-body1, #currency .modal-content .modal-body1 {
   padding: 0 16px;
+  margin-left: 0;
+  margin-right: 0;
 }
 
 #keypadnum .modal-content .modal-body1 .num, #currency .modal-content .modal-body1 .num {
@@ -1883,7 +1885,9 @@ body {
   width: 100%;
   color: #fff;
 }
-
+.searchbyphone {
+  margin-bottom: 15px;
+}
 #endSession ::-webkit-input-placeholder {
   color: #FFFFFF;
   font-weight: 300;

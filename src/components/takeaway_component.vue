@@ -3,7 +3,9 @@
       <!-- header -->
       <div class="header_row">
         <div class="logo_container">
-          <img class="logo" src="../assets/LOGO _ HOME.png" alt="logo">
+          <router-link to="/home">
+          <img class="logo" src="../assets/LOGO _ HOME.png" alt="Home">
+        </router-link>
         </div>
         <div class="links d-flex flex-row">
           <router-link to="/pos" class="centered pos active">
@@ -141,7 +143,7 @@
                   <span class="light">Amount: </span>
                   <span class="amount-value heavy">{{ order.totalPay }} AED</span>
                 </div>
-                <div class="opencard mt-2">
+                <div class="opencard mt-2" @click="navigateToPos(order.id)">
                   <span>OPEN</span>
                 </div>
               </div>
@@ -193,6 +195,11 @@
       return {
         orders: []
       }
+    },
+    methods: {
+      navigateToPos(orderId) {
+      this.$router.push({ name: "PosComponent" , params: { orderId: orderId}});
+    },
     },
     async created() {
       try {

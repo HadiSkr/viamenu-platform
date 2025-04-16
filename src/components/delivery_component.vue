@@ -3,7 +3,9 @@
             <!-- header -->
             <div class="header_row">
                 <div class="logo_container ">
-                    <img class="logo"  src="../assets/LOGO _ HOME.png" alt="logo">
+                    <router-link to="/home">
+          <img class="logo" src="../assets/LOGO _ HOME.png" alt="Home">
+        </router-link>
                 </div>
                 <div class="links d-flex flex-row">
                     <router-link to="/pos" class="centered pos active">
@@ -43,7 +45,7 @@
                     </div>
                     <div class="cards-container d-flex flex-row flex-wrap ">
                         <div class="delivery-cards p-2 " v-for="order in deliveryOrders" :key="order.id">
-                            <div class="d-flex flex-column align-items-center">
+                            <div class="d-flex flex-column align-items-center" @click="navigateToPos(order.id)">
                                 <div class="symbol">
                                     <svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
                                             viewBox="0 0 512 512" style="enable-background:new 0 0 512 512;" xml:space="preserve">
@@ -235,6 +237,9 @@ export default {
         this.fetchDeliveryOrders();
     },
     methods: {
+        navigateToPos(orderId) {
+      this.$router.push({ name: "PosComponent" , params: { orderId: orderId}});
+    },
         async fetchDeliveryOrders() {
             try {
                 const token = localStorage.getItem('authToken'); 

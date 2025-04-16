@@ -1,28 +1,7 @@
 <template>
     <div class="class-1">
       <!-- Header -->
-      <div class="d-flex flex-column" id="home-profile">
-        <div class="header_row d-flex flex-column flex-sm-row justify-content-center align-items-center justify-content-sm-between">
-          <div>
-            <!-- Home Logo with Router Link -->
-            <router-link to="/home">
-              <img class="logo_icon" src="../assets/LOGO _ HOME.png" alt="Home">
-            </router-link>
-          </div>
-          <div>
-            <h1 style="font-weight: bold;">Delivery Companies</h1>
-          </div>
-          <div class="d-flex flex-column">
-            <div class="d-flex flex-row justify-content-center justify-content-sm-end">Username</div>
-            <div class="d-flex flex-row justify-content-center justify-content-sm-end">Restaurant Name</div>
-            <div class="d-flex flex-row justify-content-center justify-content-sm-end">
-              <span>{{ currentDate }}</span>
-              <span> | </span>
-              <span>{{ currentTime }}</span>
-            </div>
-          </div>
-        </div>
-      </div>
+      <AppHeader title="Delivery Companies" />
   
       <!-- Add New Delivery Company Button -->
       <button class="add-delivery-company-btn" @click="navigateToAddDeliveryCompany">Add New Delivery Company</button>

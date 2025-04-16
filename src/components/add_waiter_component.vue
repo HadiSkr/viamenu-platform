@@ -1,26 +1,7 @@
 <template>
     <div class="class-1">
       <!-- Header -->
-      <div class="d-flex flex-column" id="home-profile">
-        <div class="header_row d-flex flex-column flex-sm-row justify-content-center align-items-center justify-content-sm-between">
-          <div class="">
-            <img class="logo_icon" src="../assets/LOGO _ HOME.png" alt="">
-          </div>
-          <div class="d-flex flex-column">
-            <div class="d-flex flex-row justify-content-center justify-content-sm-end">
-              Username
-            </div>
-            <div class="d-flex flex-row justify-content-center justify-content-sm-end">
-              Restaurant Name
-            </div>
-            <div class="d-flex flex-row justify-content-center justify-content-sm-end">
-              <span>{{ currentDate }}</span>
-              <span> | </span>
-              <span>{{ currentTime }}</span>
-            </div>
-          </div>
-        </div>
-      </div>
+      <AppHeader />
   
       <!-- Registration Form -->
       <div class="container mt-4">
@@ -35,7 +16,12 @@
                   <input type="text" class="form-control" id="name" v-model="form.name" placeholder="Enter Waiter Name" required>
                 </div>
               </div>
-  
+              <div class="form-row">
+  <div class="form-group col-md-12">
+    <label for="password">Password</label>
+    <input type="password" class="form-control" id="password" v-model="form.password" placeholder="Enter Password" required>
+  </div>
+</div>
               <!-- Branch Selection -->
               <div class="form-row">
                 <div class="form-group col-md-12">
@@ -88,6 +74,7 @@
           name: '',
           branchId: '',
           isSuspend: false,
+          password: ''
         },
         branches: [],
         currentDate: '',
@@ -171,6 +158,7 @@
           name: '',
           branchId: '',
           isSuspend: false,
+          password: ''
         };
       },
     },

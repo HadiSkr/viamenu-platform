@@ -93,7 +93,7 @@
 
 <script>
 export default {
-  emits: ['enter-pressed'], 
+  emits: ['update:value', 'cancel', 'enter-pressed'],
   name: 'KeypadComponent',
   props: {
     targetInput: {
@@ -110,9 +110,9 @@ export default {
   },
   methods: {
     handleEnter() {
-      this.insertChar('\n'); 
-      this.$emit('enter-pressed'); 
-    },
+  this.$emit('update:value', this.localTargetInput.value); 
+  this.$emit('cancel'); 
+},
     setTargetInput(input) {
       this.localTargetInput = input;
     },

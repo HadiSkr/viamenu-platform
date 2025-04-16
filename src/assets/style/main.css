@@ -4682,7 +4682,41 @@ body {
   }
 }
 /*# sourceMappingURL=main.css.map */
+.deliverycon{
+  background-color: #E3655B;
+  padding: .4rem;
+}
+.takeawayorder{
+  box-shadow: 0 4px 4px 0 rgba(0, 0, 0, 0.25);
+  background-color: #52414C;
+  padding: .5rem;
+}
+.table-cards {
+  margin: 5px;
+  border-radius: 8px;
+  color: white;
+  text-align: center;
+  cursor: pointer;
+}
+.toast {
+position: fixed;
+/* bottom: 20px; */
+left: 50%;
+transform: translateX(-50%);
+background: rgba(0,0,0,0.7) !important;
+color: white;
+padding: 12px 24px;
+border-radius: 4px;
+z-index: 1000;
+animation: fadeInOut 3s ease-in-out;
+}
 
+@keyframes fadeInOut {
+0% { opacity: 0; }
+10% { opacity: 1; }
+90% { opacity: 1; }
+100% { opacity: 0; }
+}
 .username_header {
   font-family: "Poppins";
   font-size: 12px;
@@ -4738,7 +4772,7 @@ td {
   
   .logo_icon {
     width: 100px;
-    height: auto;
+    height: auto !important;
   }
   
   .container {

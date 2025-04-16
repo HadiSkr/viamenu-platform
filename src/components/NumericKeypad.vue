@@ -5,6 +5,7 @@
         <div class="modal-header">
           <input type="text" ref="keypadInput" v-model="inputValue" readonly>
         </div>
+        
         <div class="modal-body1 d-flex flex-row w-100 justify-content-between">
           <div>
             <div class="d-flex flex-row">
@@ -47,6 +48,7 @@ import { Modal } from 'bootstrap';
 
 export default {
   name: 'NumericKeypad',
+  emits: ['update:value', 'cancel'],  // Declare emitted events
   data() {
     return {
       inputValue: '',
@@ -61,8 +63,9 @@ export default {
       this.modal.show();
     },
     hide() {
-      this.modal.hide();
-    },
+    this.modal.hide();
+    this.removeBackdrop();
+  },
     appendNumber(num) {
       this.inputValue += num.toString();
     },
@@ -72,15 +75,21 @@ export default {
     clear() {
       this.inputValue = '';
     },
-    cancel() {
-      this.hide();
-      this.$emit('close');
-    },
-    done() {
-      this.$emit('input', this.inputValue);
-      this.hide();
-      this.$emit('close');
-    }
+    removeBackdrop() {
+    const backdrops = document.querySelectorAll('.modal-backdrop');
+    backdrops.forEach(backdrop => backdrop.remove());
+    document.body.classList.remove('modal-open');
+    document.body.style.paddingRight = '';
+  },
+  cancel() {
+    this.hide();
+    this.$emit('cancel');
+  },
+  done() {
+    this.$emit('update:value', this.inputValue);
+    this.hide();
+    this.$emit('cancel');
+  }
   }
 }
 </script>

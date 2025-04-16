@@ -1,183 +1,566 @@
 <template>
-    <div>
-      <!-- Modal Component -->
-      <div id="takeawayproc" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="takeawayproc" aria-hidden="true">
-        <div class="modal-dialog" role="document">
-          <div class="modal-content d-flex flex-column justify-content-start h-100">
-            <div>
-              <div class="modal-header">
-                <!-- Modal header content if needed -->
-              </div>
-              <div class="modal-body1 d-flex flex-column w-100 justify-content-start">
-                <div class="w-100 green">
-                  <h2>RESTAURANT CUSTOMER</h2>
-                  
-                  <!-- Area Field -->
-                  <div class="searchbyphone d-flex flex-row">
-                    <div class="infobox fieldOuter">
-                      <input type="text" autocomplete="off" placeholder="Area" id="area" v-model="form.area" ref="areaInput">
-                      <label for="area">Area</label>
-                    </div>
-                    <span class="icon1 icon2" @click="openKeypad('areaInput')">
-                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><path d="M512 448H64c-35.35 0-64-28.65-64-64V128c0-35.35 28.65-64 64-64h448c35.35 0 64 28.65 64 64v256C576 419.3 547.3 448 512 448zM128 180v-40C128 133.4 122.6 128 116 128h-40C69.38 128 64 133.4 64 140v40C64 186.6 69.38 192 76 192h40C122.6 192 128 186.6 128 180zM224 180v-40C224 133.4 218.6 128 212 128h-40C165.4 128 160 133.4 160 140v40C160 186.6 165.4 192 172 192h40C218.6 192 224 186.6 224 180zM320 180v-40C320 133.4 314.6 128 308 128h-40C261.4 128 256 133.4 256 140v40C256 186.6 261.4 192 268 192h40C314.6 192 320 186.6 320 180zM416 180v-40C416 133.4 410.6 128 404 128h-40C357.4 128 352 133.4 352 140v40C352 186.6 357.4 192 364 192h40C410.6 192 416 186.6 416 180zM512 180v-40C512 133.4 506.6 128 500 128h-40C453.4 128 448 133.4 448 140v40C448 186.6 453.4 192 460 192h40C506.6 192 512 186.6 512 180zM128 276v-40C128 229.4 122.6 224 116 224h-40C69.38 224 64 229.4 64 236v40C64 282.6 69.38 288 76 288h40C122.6 288 128 282.6 128 276zM224 276v-40C224 229.4 218.6 224 212 224h-40C165.4 224 160 229.4 160 236v40C160 282.6 165.4 288 172 288h40C218.6 288 224 282.6 224 276zM320 276v-40C320 229.4 314.6 224 308 224h-40C261.4 224 256 229.4 256 236v40C256 282.6 261.4 288 268 288h40C314.6 288 320 282.6 320 276zM416 276v-40C416 229.4 410.6 224 404 224h-40C357.4 224 352 229.4 352 236v40C352 282.6 357.4 288 364 288h40C410.6 288 416 282.6 416 276zM512 276v-40C512 229.4 506.6 224 500 224h-40C453.4 224 448 229.4 448 236v40C448 282.6 453.4 288 460 288h40C506.6 288 512 282.6 512 276zM128 372v-40C128 325.4 122.6 320 116 320h-40C69.38 320 64 325.4 64 332v40C64 378.6 69.38 384 76 384h40C122.6 384 128 378.6 128 372zM416 372v-40C416 325.4 410.6 320 404 320h-232C165.4 320 160 325.4 160 332v40C160 378.6 165.4 384 172 384h232C410.6 384 416 378.6 416 372zM512 372v-40C512 325.4 506.6 320 500 320h-40C453.4 320 448 325.4 448 332v40C448 378.6 453.4 384 460 384h40C506.6 384 512 378.6 512 372z"/></svg>
-                    </span>
-                  </div>
-                  
-                  <!-- Street Field -->
-                  <div class="searchbyphone d-flex flex-row">
-                    <div class="infobox fieldOuter">
-                      <input type="text" autocomplete="off" placeholder="Street" id="street" v-model="form.street" ref="streetInput">
-                      <label for="street">Street</label>
-                    </div>
-                    <span class="icon1 icon2" @click="openKeypad('streetInput')">
-                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><path d="M512 448H64c-35.35 0-64-28.65-64-64V128c0-35.35 28.65-64 64-64h448c35.35 0 64 28.65 64 64v256C576 419.3 547.3 448 512 448zM128 180v-40C128 133.4 122.6 128 116 128h-40C69.38 128 64 133.4 64 140v40C64 186.6 69.38 192 76 192h40C122.6 192 128 186.6 128 180zM224 180v-40C224 133.4 218.6 128 212 128h-40C165.4 128 160 133.4 160 140v40C160 186.6 165.4 192 172 192h40C218.6 192 224 186.6 224 180zM320 180v-40C320 133.4 314.6 128 308 128h-40C261.4 128 256 133.4 256 140v40C256 186.6 261.4 192 268 192h40C314.6 192 320 186.6 320 180zM416 180v-40C416 133.4 410.6 128 404 128h-40C357.4 128 352 133.4 352 140v40C352 186.6 357.4 192 364 192h40C410.6 192 416 186.6 416 180zM512 180v-40C512 133.4 506.6 128 500 128h-40C453.4 128 448 133.4 448 140v40C448 186.6 453.4 192 460 192h40C506.6 192 512 186.6 512 180zM128 276v-40C128 229.4 122.6 224 116 224h-40C69.38 224 64 229.4 64 236v40C64 282.6 69.38 288 76 288h40C122.6 288 128 282.6 128 276zM224 276v-40C224 229.4 218.6 224 212 224h-40C165.4 224 160 229.4 160 236v40C160 282.6 165.4 288 172 288h40C218.6 288 224 282.6 224 276zM320 276v-40C320 229.4 314.6 224 308 224h-40C261.4 224 256 229.4 256 236v40C256 282.6 261.4 288 268 288h40C314.6 288 320 282.6 320 276zM416 276v-40C416 229.4 410.6 224 404 224h-40C357.4 224 352 229.4 352 236v40C352 282.6 357.4 288 364 288h40C410.6 288 416 282.6 416 276zM512 276v-40C512 229.4 506.6 224 500 224h-40C453.4 224 448 229.4 448 236v40C448 282.6 453.4 288 460 288h40C506.6 288 512 282.6 512 276zM128 372v-40C128 325.4 122.6 320 116 320h-40C69.38 320 64 325.4 64 332v40C64 378.6 69.38 384 76 384h40C122.6 384 128 378.6 128 372zM416 372v-40C416 325.4 410.6 320 404 320h-232C165.4 320 160 325.4 160 332v40C160 378.6 165.4 384 172 384h232C410.6 384 416 378.6 416 372zM512 372v-40C512 325.4 506.6 320 500 320h-40C453.4 320 448 325.4 448 332v40C448 378.6 453.4 384 460 384h40C506.6 384 512 378.6 512 372z"/></svg>
-                    </span>
-                  </div>
-                  
-                  <!-- Building Field -->
-                  <div class="searchbyphone d-flex flex-row">
-                    <div class="infobox fieldOuter">
-                      <input type="text" autocomplete="off" placeholder="Building" id="build" v-model="form.build" ref="buildInput">
-                      <label for="build">Building</label>
-                    </div>
-                    <span class="icon1 icon2" @click="openKeypad('buildInput')">
-                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><path d="M512 448H64c-35.35 0-64-28.65-64-64V128c0-35.35 28.65-64 64-64h448c35.35 0 64 28.65 64 64v256C576 419.3 547.3 448 512 448zM128 180v-40C128 133.4 122.6 128 116 128h-40C69.38 128 64 133.4 64 140v40C64 186.6 69.38 192 76 192h40C122.6 192 128 186.6 128 180zM224 180v-40C224 133.4 218.6 128 212 128h-40C165.4 128 160 133.4 160 140v40C160 186.6 165.4 192 172 192h40C218.6 192 224 186.6 224 180zM320 180v-40C320 133.4 314.6 128 308 128h-40C261.4 128 256 133.4 256 140v40C256 186.6 261.4 192 268 192h40C314.6 192 320 186.6 320 180zM416 180v-40C416 133.4 410.6 128 404 128h-40C357.4 128 352 133.4 352 140v40C352 186.6 357.4 192 364 192h40C410.6 192 416 186.6 416 180zM512 180v-40C512 133.4 506.6 128 500 128h-40C453.4 128 448 133.4 448 140v40C448 186.6 453.4 192 460 192h40C506.6 192 512 186.6 512 180zM128 276v-40C128 229.4 122.6 224 116 224h-40C69.38 224 64 229.4 64 236v40C64 282.6 69.38 288 76 288h40C122.6 288 128 282.6 128 276zM224 276v-40C224 229.4 218.6 224 212 224h-40C165.4 224 160 229.4 160 236v40C160 282.6 165.4 288 172 288h40C218.6 288 224 282.6 224 276zM320 276v-40C320 229.4 314.6 224 308 224h-40C261.4 224 256 229.4 256 236v40C256 282.6 261.4 288 268 288h40C314.6 288 320 282.6 320 276zM416 276v-40C416 229.4 410.6 224 404 224h-40C357.4 224 352 229.4 352 236v40C352 282.6 357.4 288 364 288h40C410.6 288 416 282.6 416 276zM512 276v-40C512 229.4 506.6 224 500 224h-40C453.4 224 448 229.4 448 236v40C448 282.6 453.4 288 460 288h40C506.6 288 512 282.6 512 276zM128 372v-40C128 325.4 122.6 320 116 320h-40C69.38 320 64 325.4 64 332v40C64 378.6 69.38 384 76 384h40C122.6 384 128 378.6 128 372zM416 372v-40C416 325.4 410.6 320 404 320h-232C165.4 320 160 325.4 160 332v40C160 378.6 165.4 384 172 384h232C410.6 384 416 378.6 416 372zM512 372v-40C512 325.4 506.6 320 500 320h-40C453.4 320 448 325.4 448 332v40C448 378.6 453.4 384 460 384h40C506.6 384 512 378.6 512 372z"/></svg>
-                    </span>
-                  </div>
-                  
-                  <!-- Floor Field with Keypad -->
-                  <div class="searchbyphone d-flex flex-row">
-                    <div class="infobox fieldOuter">
-                      <input type="text" autocomplete="off" placeholder="Floor" id="floor" v-model="form.floor" ref="floorInput">
-                      <label for="floor">Floor</label>
-                    </div>
-                    <span class="icon1 icon2" @click="openKeypad('floorInput')">
-                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><path d="M512 448H64c-35.35 0-64-28.65-64-64V128c0-35.35 28.65-64 64-64h448c35.35 0 64 28.65 64 64v256C576 419.3 547.3 448 512 448zM128 180v-40C128 133.4 122.6 128 116 128h-40C69.38 128 64 133.4 64 140v40C64 186.6 69.38 192 76 192h40C122.6 192 128 186.6 128 180zM224 180v-40C224 133.4 218.6 128 212 128h-40C165.4 128 160 133.4 160 140v40C160 186.6 165.4 192 172 192h40C218.6 192 224 186.6 224 180zM320 180v-40C320 133.4 314.6 128 308 128h-40C261.4 128 256 133.4 256 140v40C256 186.6 261.4 192 268 192h40C314.6 192 320 186.6 320 180zM416 180v-40C416 133.4 410.6 128 404 128h-40C357.4 128 352 133.4 352 140v40C352 186.6 357.4 192 364 192h40C410.6 192 416 186.6 416 180zM512 180v-40C512 133.4 506.6 128 500 128h-40C453.4 128 448 133.4 448 140v40C448 186.6 453.4 192 460 192h40C506.6 192 512 186.6 512 180zM128 276v-40C128 229.4 122.6 224 116 224h-40C69.38 224 64 229.4 64 236v40C64 282.6 69.38 288 76 288h40C122.6 288 128 282.6 128 276zM224 276v-40C224 229.4 218.6 224 212 224h-40C165.4 224 160 229.4 160 236v40C160 282.6 165.4 288 172 288h40C218.6 288 224 282.6 224 276zM320 276v-40C320 229.4 314.6 224 308 224h-40C261.4 224 256 229.4 256 236v40C256 282.6 261.4 288 268 288h40C314.6 288 320 282.6 320 276zM416 276v-40C416 229.4 410.6 224 404 224h-40C357.4 224 352 229.4 352 236v40C352 282.6 357.4 288 364 288h40C410.6 288 416 282.6 416 276zM512 276v-40C512 229.4 506.6 224 500 224h-40C453.4 224 448 229.4 448 236v40C448 282.6 453.4 288 460 288h40C506.6 288 512 282.6 512 276zM128 372v-40C128 325.4 122.6 320 116 320h-40C69.38 320 64 325.4 64 332v40C64 378.6 69.38 384 76 384h40C122.6 384 128 378.6 128 372zM416 372v-40C416 325.4 410.6 320 404 320h-232C165.4 320 160 325.4 160 332v40C160 378.6 165.4 384 172 384h232C410.6 384 416 378.6 416 372zM512 372v-40C512 325.4 506.6 320 500 320h-40C453.4 320 448 325.4 448 332v40C448 378.6 453.4 384 460 384h40C506.6 384 512 378.6 512 372z"/></svg>
-                    </span>
-                  </div>
-                  
-                  <!-- Flat Field with Keypad -->
-                  <div class="searchbyphone d-flex flex-row">
-                    <div class="infobox fieldOuter">
-                      <input type="text" autocomplete="off" placeholder="Flat" id="flat" v-model="form.flat" ref="flatInput">
-                      <label for="flat">Flat</label>
-                    </div>
-                    <span class="icon1 icon2" @click="openKeypad('flatInput')">
-                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><path d="M512 448H64c-35.35 0-64-28.65-64-64V128c0-35.35 28.65-64 64-64h448c35.35 0 64 28.65 64 64v256C576 419.3 547.3 448 512 448zM128 180v-40C128 133.4 122.6 128 116 128h-40C69.38 128 64 133.4 64 140v40C64 186.6 69.38 192 76 192h40C122.6 192 128 186.6 128 180zM224 180v-40C224 133.4 218.6 128 212 128h-40C165.4 128 160 133.4 160 140v40C160 186.6 165.4 192 172 192h40C218.6 192 224 186.6 224 180zM320 180v-40C320 133.4 314.6 128 308 128h-40C261.4 128 256 133.4 256 140v40C256 186.6 261.4 192 268 192h40C314.6 192 320 186.6 320 180zM416 180v-40C416 133.4 410.6 128 404 128h-40C357.4 128 352 133.4 352 140v40C352 186.6 357.4 192 364 192h40C410.6 192 416 186.6 416 180zM512 180v-40C512 133.4 506.6 128 500 128h-40C453.4 128 448 133.4 448 140v40C448 186.6 453.4 192 460 192h40C506.6 192 512 186.6 512 180zM128 276v-40C128 229.4 122.6 224 116 224h-40C69.38 224 64 229.4 64 236v40C64 282.6 69.38 288 76 288h40C122.6 288 128 282.6 128 276zM224 276v-40C224 229.4 218.6 224 212 224h-40C165.4 224 160 229.4 160 236v40C160 282.6 165.4 288 172 288h40C218.6 288 224 282.6 224 276zM320 276v-40C320 229.4 314.6 224 308 224h-40C261.4 224 256 229.4 256 236v40C256 282.6 261.4 288 268 288h40C314.6 288 320 282.6 320 276zM416 276v-40C416 229.4 410.6 224 404 224h-40C357.4 224 352 229.4 352 236v40C352 282.6 357.4 288 364 288h40C410.6 288 416 282.6 416 276zM512 276v-40C512 229.4 506.6 224 500 224h-40C453.4 224 448 229.4 448 236v40C448 282.6 453.4 288 460 288h40C506.6 288 512 282.6 512 276zM128 372v-40C128 325.4 122.6 320 116 320h-40C69.38 320 64 325.4 64 332v40C64 378.6 69.38 384 76 384h40C122.6 384 128 378.6 128 372zM416 372v-40C416 325.4 410.6 320 404 320h-232C165.4 320 160 325.4 160 332v40C160 378.6 165.4 384 172 384h232C410.6 384 416 378.6 416 372zM512 372v-40C512 325.4 506.6 320 500 320h-40C453.4 320 448 325.4 448 332v40C448 378.6 453.4 384 460 384h40C506.6 384 512 378.6 512 372z"/></svg>
-                    </span>
-                  </div>
-                  
-                  <div class="buttons d-flex flex-row justify-content-end">
-                    <div class="cancle" data-dismiss="modal" @click="closeModal"> 
-                      <span>cancel</span>
-                    </div>
-                    <div class="submit" @click="submitForm"> 
-                      <span>submit</span>
+  <div>
+    <div id="takeawayproc" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="takeawayproc" aria-hidden="true">
+      <div class="modal-dialog" role="document">
+        <div class="modal-content d-flex flex-column justify-content-start h-100">
+          <div>
+            <div class="modal-header">
+              <h2>RESTAURANT CUSTOMER</h2>
+            </div>
+            <div class="modal-body1 d-flex flex-column w-100 justify-content-start">
+              <div class="w-100 green">
+                <!-- Search Section (shown when no customer selected) -->
+                <div v-if="!selectedCustomer" class="modal-body1 d-flex flex-column justify-content-between">
+                  <div class="">
+                    <div class="searchbyphone d-flex flex-row">
+                      <div class="infobox fieldOuter position-relative">
+                        <input 
+                          type="text" 
+                          autocomplete="off" 
+                          placeholder="Search by phone!!" 
+                          id="search" 
+                          v-model="searchQuery"
+                          @input="filterCustomers"
+                          @focus="showResults = true"
+                          @blur="handleInputBlur"
+                          class="search-input"
+                        >
+                        <label for="search">Search by phone!!</label>
+                        <div class="dropdown-results" v-show="showResults && searchQuery">
+                          <div id="list-customers">
+                            <div 
+                              v-for="customer in filteredCustomers" 
+                              :key="customer.id" 
+                              class="customer-item"
+                              @mousedown.prevent="selectCustomer(customer)"
+                            >
+                              <span class="customer-phone">{{ customer.phone }}</span>
+                              <span class="customer-name">{{ customer.name }}</span>
+                              <span class="customer-area">{{ customer.area }}</span>
+                            </div>
+                            <div v-if="filteredCustomers.length === 0" class="no-results">
+                              No customers found
+                            </div>
+                            <div class="dropdown-footer">
+                              <div class="end-results">- End of results -</div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <span class="icon1 icon2" @click="openKeypad('search')">
+                        <svg version="1.1" width="47" height="47" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 512 512" style="enable-background:new 0 0 512 512;" xml:space="preserve">
+                        </svg>
+                      </span>
                     </div>
                   </div>
+                </div>
+
+                <!-- Address Selection Section (shown when customer is selected) -->
+                <div v-else class="address-selection">
+                  <div class="customer-info mb-4">
+                    <h4>{{ selectedCustomer.name }}</h4>
+                    <p>{{ selectedCustomer.phone }}</p>
+                  </div>
+                  
+                  <div class="address-list">
+                    <h5 class="mb-3">Select Delivery Address:</h5>
+                    <div 
+                      v-for="(address, index) in customerAddresses" 
+                      :key="index"
+                      class="address-item"
+                      :class="{ 'address-selected': selectedAddress === address }"
+                      @click="selectAddress(address)"
+                    >
+                      <div class="address-title">{{ address.title || `Address ${index + 1}` }}</div>
+                      <div class="address-details">
+                        {{ address.area }}, {{ address.street }}, 
+                        Bldg: {{ address.build }}, 
+                        Floor: {{ address.floor }}, 
+                        Flat: {{ address.flat }}
+                      </div>
+                    </div>
+                    <button class="btn btn-secondary mt-3" @click="backToSearch">
+                      Back to Search
+                    </button>
+                  </div>
+                </div>
+                
+                <div class="action-buttons">
+                  <div class="left-buttons">
+                    <button class="cancel-btn" data-dismiss="modal" @click="closeModal"> 
+                      Cancel
+                    </button>
+                    <button 
+                      class="submit-btn" 
+                      @click="submitForm" 
+                      :disabled="!selectedCustomer || !selectedAddress"
+                      v-if="selectedCustomer"
+                    > 
+                      Submit
+                    </button>
+                  </div>
+                  <button 
+                    class="add-new-btn" 
+                    @mousedown.prevent="addNewCustomer"
+                    v-if="!selectedCustomer"
+                  >
+                    Add New Customer
+                  </button>
                 </div>
               </div>
             </div>
           </div>
         </div>
       </div>
-      
-      <!-- Keypad Component -->
-      <Keypad ref="keypad" />
     </div>
-  </template>
-  
-  <script>
-  import Keypad from './keypad_popup_component.vue';
-  import $ from 'jquery';
-  import { Modal } from 'bootstrap';
-  
-  export default {
-    name: 'TakeawayProcModal',
-    components: {
-      Keypad
-    },
-    data() {
-      return {
-        form: {
-          area: "",
-          street: "",
-          build: "",
-          floor: "",
-          flat: ""
-        },
-        keypadModal: null
-      };
-    },
-    mounted() {
-      // Show the modal automatically when component is mounted
-      $('#takeawayproc').modal('show');
-      
-      // Listen for hidden event to emit close event
-      $('#takeawayproc').on('hidden.bs.modal', () => {
-        this.$emit('close');
-      });
+    
+    <Keypad 
+      ref="keypad"
+      :target-input="$refs[inputRef]"
+      @cancel="closeKeypad"
+    />
+  </div>
+</template>
+<script>
+import Keypad from './keypad_popup_component.vue';
+import $ from 'jquery';
+import { Modal } from 'bootstrap';
 
-      // Initialize keypad modal
-      this.$nextTick(() => {
-        const modalElement = this.$refs.keypad.$el;
-        this.keypadModal = new Modal(modalElement);
-      });
+export default {
+  name: 'TakeawayProcModal',
+  components: {
+    Keypad
+  },
+  data() {
+    return {
+      searchQuery: '',
+      customers: [],
+      filteredCustomers: [],
+      selectedCustomer: null,
+      selectedAddress: null,
+      customerAddresses: [],
+      keypadModal: null,
+      loading: false,
+      error: null,
+      showResults: false,
+      isSubmitting: false
+    };
+  },
+  async mounted() {
+    $('#takeawayproc').modal('show');
+    $('#takeawayproc').on('hidden.bs.modal', () => {
+      this.$emit('close');
+    });
+    
+    this.$nextTick(() => {
+      const modalElement = this.$refs.keypad.$el;
+      this.keypadModal = new Modal(modalElement);
+    });
+
+    await this.fetchCustomers();
+  },
+  beforeUnmount() {
+    $('#takeawayproc').off('hidden.bs.modal');
+    $('#takeawayproc').modal('hide');
+  },
+  methods: {
+    async fetchCustomers() {
+      this.loading = true;
+      try {
+        const token = localStorage.getItem('authToken');
+        const response = await fetch(`${this.$BASE_API_URL}/api/customers`, {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        if (!response.ok) {
+          throw new Error('Failed to fetch customers');
+        }
+
+        const data = await response.json();
+        this.customers = data.data;
+      } catch (error) {
+        console.error('Error fetching customers:', error);
+        this.error = error.message;
+      } finally {
+        this.loading = false;
+      }
     },
-    beforeUnmount() {
-      // Clean up event listeners
-      $('#takeawayproc').off('hidden.bs.modal');
+    
+    filterCustomers() {
+      if (!this.searchQuery) {
+        this.filteredCustomers = [];
+        return;
+      }
+      
+      const query = this.searchQuery.toLowerCase();
+      this.filteredCustomers = this.customers.filter(customer => 
+        customer.phone.toLowerCase().includes(query)
+        || customer.name.toLowerCase().includes(query)
+      );
+    },
+    async selectCustomer(customer) {
+      this.loading = true;
+      try {
+        const token = localStorage.getItem('authToken');
+        const response = await fetch(`${this.$BASE_API_URL}/api/customers/${customer.id}`, {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        if (!response.ok) {
+          throw new Error('Failed to fetch customer details');
+        }
+
+        const data = await response.json();
+        this.selectedCustomer = data.data;
+        this.customerAddresses = data.data.addresses || [];
+        
+        // Auto-select if only one address exists
+        if (this.customerAddresses.length === 1) {
+          this.selectedAddress = this.customerAddresses[0];
+        }
+      } catch (error) {
+        console.error('Error fetching customer details:', error);
+        this.error = error.message;
+      } finally {
+        this.loading = false;
+      }
+    },
+    
+    selectAddress(address) {
+      this.selectedAddress = address;
+    },
+    
+    backToSearch() {
+      this.selectedCustomer = null;
+      this.selectedAddress = null;
+      this.customerAddresses = [];
+      this.searchQuery = '';
+      this.filteredCustomers = [];
+    },
+    
+    handleInputBlur() {
+      setTimeout(() => {
+        this.showResults = false;
+      }, 200);
+    },
+    addNewCustomer() {
+      this.$router.push('/addcustomer');
+    },
+    openKeypad(inputRef) {
+      this.$refs.keypad.setTargetInput(document.getElementById(inputRef));
+      this.keypadModal.show();
+    },
+    closeKeypad() {
+      if (this.keypadModal) {
+        this.keypadModal.hide();
+      }
+      this.removeBackdrop();
+    },
+    removeBackdrop() {
+      const backdrops = document.querySelectorAll('.modal-backdrop');
+      backdrops.forEach(backdrop => backdrop.remove());
+      document.body.classList.remove('modal-open');
+      document.body.style.paddingRight = '';
+    },
+    closeModal() {
       $('#takeawayproc').modal('hide');
     },
-    methods: {
-      openKeypad(inputRef) {
-        this.$refs.keypad.setTargetInput(this.$refs[inputRef]);
-        this.keypadModal.show();
-      },
-      closeKeypad() {
-        if (this.keypadModal) {
-          this.keypadModal.hide();
+    async submitForm() {
+      if (!this.selectedCustomer || !this.selectedAddress) return;
+      
+      this.isSubmitting = true;
+      
+      try {
+        const token = localStorage.getItem('authToken');
+        const branchId = localStorage.getItem('branchId');
+        
+        if (!branchId) {
+          throw new Error('Branch ID not found in local storage');
         }
-        this.removeBackdrop();
-      },
-      removeBackdrop() {
-        const backdrops = document.querySelectorAll('.modal-backdrop');
-        backdrops.forEach(backdrop => backdrop.remove());
-        document.body.classList.remove('modal-open');
-        document.body.style.paddingRight = '';
-      },
-      closeModal() {
-        $('#takeawayproc').modal('hide');
-      },
-      submitForm() {
-        // Handle form submission
-        this.$emit('submit', this.form);
+
+        const orderData = {
+          branchId: parseInt(branchId),
+          type: 1,
+          area: this.selectedAddress.area,
+          street: this.selectedAddress.street,
+          build: this.selectedAddress.build,
+          floor: this.selectedAddress.floor,
+          flat: this.selectedAddress.flat,
+          customerId: this.selectedCustomer.id
+        };
+
+        const response = await fetch(`${this.$BASE_API_URL}/api/orders`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify(orderData)
+        });
+
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(errorData.message || 'Failed to create order');
+        }
+
+        const result = await response.json();
+        
+        this.$emit('order-created', result.data);
         this.closeModal();
+        
+      } catch (error) {
+        console.error('Error creating order:', error);
+        this.error = error.message;
+        alert(`Order creation failed: ${error.message}`);
+      } finally {
+        this.isSubmitting = false;
       }
-    }
-  };
-  </script>
-  
-  <style scoped>
-  /* Add any component-specific styles here */
-  .searchbyphone {
-    margin-bottom: 15px;
+    },
   }
-  
-  .buttons {
-    margin-top: 20px;
-  }
-  
-  .icon1.icon2 {
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    margin-left: 10px;
-  }
-  
-  .icon1.icon2 svg {
-    width: 24px;
-    height: 24px;
-    fill: #555;
-  }
-  </style>
+};
+</script>
+
+<style scoped>
+.address-item {
+  padding: 15px;
+  margin-bottom: 10px;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.address-item:hover,
+.address-selected {
+  border-color: #007bff;
+  background-color: #f8f9fa;
+  box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+}
+
+.address-selected .address-title {
+  color: #0056b3;
+  font-weight: bold;
+}
+.address-selection {
+  padding: 20px;
+}
+
+.customer-info {
+  padding-bottom: 15px;
+  border-bottom: 1px solid #eee;
+}
+
+.customer-info h4 {
+  margin-bottom: 5px;
+  color: #333;
+}
+
+.address-list {
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.address-item {
+  padding: 15px;
+  margin-bottom: 10px;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.address-item:hover {
+  border-color: #007bff;
+  background-color: #f8f9fa;
+}
+
+.address-title {
+  font-weight: bold;
+  margin-bottom: 5px;
+  color: #007bff;
+}
+
+.address-details {
+  color: #555;
+  font-size: 0.9em;
+}
+.dropdown-results {
+  position: absolute;
+  width: 100%;
+  max-height: 300px;
+  overflow-y: auto;
+  z-index: 1000;
+  background: #2d3748; /* Dark background */
+  border: 1px solid #4a5568;
+  border-radius: 4px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  margin-top: 5px;
+  color: white; /* White text for all items */
+}
+
+.customer-item {
+  padding: 12px 15px;
+  cursor: pointer;
+  display: flex;
+  gap: 15px;
+  border-bottom: 1px solid #4a5568;
+  transition: background-color 0.2s;
+}
+
+.customer-item:hover {
+  background-color: #4a5568;
+}
+
+.customer-phone {
+  font-weight: bold;
+  min-width: 120px;
+  color: #ffffff; /* Ensure white color */
+}
+
+.customer-name {
+  flex-grow: 1;
+  color: #e2e8f0; /* Lighter white */
+}
+
+.customer-area {
+  color: #a0aec0; /* Grayish for less important info */
+  min-width: 80px;
+  text-align: right;
+}
+
+.no-results {
+  padding: 12px 15px;
+  color: #a0aec0;
+  text-align: center;
+  font-style: italic;
+}
+
+.dropdown-footer {
+  padding: 8px 15px;
+  background-color: #4a5568;
+  border-top: 1px solid #4a5568;
+}
+
+.end-results {
+  color: #a0aec0;
+  text-align: center;
+  font-size: 0.9em;
+}
+/* Improved search input */
+.search-input {
+  width: 100%;
+  padding: 10px 15px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 16px;
+}
+
+
+.customer-item:hover {
+  background-color: #f8f9fa;
+}
+
+.customer-phone {
+  font-weight: bold;
+  min-width: 120px;
+}
+
+.customer-name {
+  flex-grow: 1;
+}
+
+.customer-area {
+  color: #6c757d;
+  min-width: 80px;
+  text-align: right;
+}
+
+.no-results {
+  padding: 12px 15px;
+  color: #6c757d;
+  text-align: center;
+  font-style: italic;
+}
+
+.dropdown-footer {
+  padding: 8px 15px;
+  background-color: #f8f9fa;
+  border-top: 1px solid #e0e0e0;
+}
+
+.end-results {
+  color: #6c757d;
+  text-align: center;
+  font-size: 0.9em;
+}
+
+/* Action buttons styling */
+.action-buttons {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 20px;
+  padding-top: 15px;
+  border-top: 1px solid #eee;
+}
+
+.left-buttons {
+  display: flex;
+  gap: 10px;
+}
+
+button {
+  padding: 8px 20px;
+  border-radius: 4px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.cancel-btn {
+  background-color: #f8f9fa;
+  border: 1px solid #ddd;
+  color: #333;
+}
+
+.cancel-btn:hover {
+  background-color: #e9ecef;
+}
+
+.submit-btn {
+  background-color: #28a745;
+  border: 1px solid #28a745;
+  color: white;
+}
+
+.submit-btn:disabled {
+  background-color: #6c757d;
+  border-color: #6c757d;
+  cursor: not-allowed;
+}
+
+.submit-btn:not(:disabled):hover {
+  background-color: #218838;
+  border-color: #1e7e34;
+}
+
+.add-new-btn {
+  background-color: #007bff;
+  border: 1px solid #007bff;
+  color: white;
+}
+
+.add-new-btn:hover {
+  background-color: #0069d9;
+  border-color: #0062cc;
+}
+
+</style>

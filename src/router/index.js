@@ -40,6 +40,8 @@ import DeliveryLocComponent from '../components/delivery_process_component.vue';
 import DriverpopupLocComponent from '../components/drivers_popup_component.vue'; 
 import TablePopupComponent from '../components/table_details_component.vue'; 
 // import GenReportsComponent from '../components/GenReports.vue'; 
+import TablesComponent from '../components/tables_component.vue'; 
+import FindComponent from '../components/find_customer_component.vue'; 
 
 const routes = [
   {
@@ -51,6 +53,11 @@ const routes = [
     name: 'Login',
     component: Login, 
     meta: { guestOnly: true } 
+  },
+  {
+    path: '/loginwaiter', 
+    name: 'LoginWaiter',
+    component: Login, 
   },
   {
     path: '/home', 
@@ -248,6 +255,16 @@ const routes = [
     path: '/tablepopup', 
     name: 'TablePopupComponent',
     component: TablePopupComponent, 
+  },
+  {
+    path: '/tables', 
+    name: 'TablesComponent',
+    component: TablesComponent, 
+  },
+  {
+    path: '/findcustomer', 
+    name: 'FindComponent',
+    component: FindComponent, 
   },
   // {
   //   path: '/reports', 

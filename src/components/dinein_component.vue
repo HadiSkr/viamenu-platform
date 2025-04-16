@@ -3,7 +3,9 @@
       <!-- header -->
       <div class="header_row">
         <div class="logo_container d-flex flex-row justify-content-between">
-          <img class="logo" src="../assets/logo.png" alt="logo">
+          <router-link to="/home">
+          <img class="logo" src="../assets/LOGO _ HOME.png" alt="Home">
+        </router-link>
           <div class="humbbar flex-column justify-content-center" id="humbbar">
             <a href="javascript:void(0);" class="icon m-auto" @click="toggleMenu">
               <svg xmlns="http://www.w3.org/2000/svg" height="36px" width="36px" viewBox="0 0 448 512">
@@ -238,6 +240,9 @@
     methods: {
       toggleMenu() {
         this.menuVisible = !this.menuVisible;
+      },
+      gotohome(){
+
       },
       navigateToPos(order) {
       this.$router.push({ name: "PosComponent" , params: { orderId: order.id, tableId: order.tableId}});

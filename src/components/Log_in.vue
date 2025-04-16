@@ -1,5 +1,7 @@
 <template>
-  <div class="login_container d-flex" id="login">
+  <div>
+    <app-header v-if="isWaiterLogin" />
+      <div class="login_container d-flex" id="login">
     <!-- Login Form (shown by default) -->
     <div v-if="!showBranchSelection" class="login_form d-flex flex-column justify-content-center align-items-center">
       <!-- Logo -->
@@ -55,6 +57,7 @@
       </div>
     </div>
   </div>
+</div>
 </template>
 
 <script>
@@ -69,8 +72,12 @@ export default {
       },
       showBranchSelection: false,
       branches: [],
-      userData: null
+      userData: null,
+      isWaiterLogin: false
     };
+  },
+  created() {
+    this.isWaiterLogin = this.$route.path === '/loginwaiter';
   },
   methods: {
     async handleLogin() {
@@ -107,17 +114,18 @@ export default {
         const loginData = await loginResponse.json();
         this.userData = loginData.data;
 
+        // Store user data
         localStorage.setItem('userPermissions', JSON.stringify(this.userData.user.permissions));
         localStorage.setItem('authToken', this.userData.token);
         localStorage.setItem('lang', this.userData.user.langId);
         localStorage.setItem('userId', this.userData.user.id);
-
+        localStorage.setItem('username', this.userData.user.name); 
         const appBranches = this.userData.user.apps['1']; 
         
         if (appBranches.length === 1) {
-          // Single branch - store it and proceed
-          localStorage.setItem('branchId', appBranches[0]);
-          this.$router.push('/home');
+          // Single branch - store both ID and name then proceed
+          await this.storeBranchDetails(appBranches[0]);
+          this.redirectAfterLogin();
         } else {
           // Multiple branches - fetch their details
           await this.fetchBranchDetails(appBranches);
@@ -127,6 +135,36 @@ export default {
       } catch (error) {
         console.error('Login Error:', error);
         alert(error.message || 'An error occurred. Please try again.');
+      }
+    },
+
+    async storeBranchDetails(branchId) {
+      try {
+        const token = localStorage.getItem('authToken');
+        const response = await fetch(`${BASE_API_URL}/api/branches/${branchId}`, {
+          method: 'GET',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Accept': 'application/json',
+          },
+        });
+
+        let branchName = `Branch ${branchId}`; // Default name
+        
+        if (response.ok) {
+          const branchData = await response.json();
+          branchName = branchData.data.name || branchName;
+        }
+
+        // Store branch details in localStorage
+        localStorage.setItem('branchId', branchId);
+        localStorage.setItem('branchName', branchName);
+
+      } catch (error) {
+        console.error('Error fetching branch details:', error);
+        // Fallback - store just the ID and default name
+        localStorage.setItem('branchId', branchId);
+        localStorage.setItem('branchName', `Branch ${branchId}`);
       }
     },
 
@@ -169,8 +207,18 @@ export default {
     },
 
     selectBranch(branch) {
+      // Store selected branch details
       localStorage.setItem('branchId', branch.id);
-      this.$router.push('/home');
+      localStorage.setItem('branchName', branch.name);
+      this.redirectAfterLogin();
+    },
+
+    redirectAfterLogin() {
+      if (this.isWaiterLogin) {
+        this.$router.push('/tables');
+      } else {
+        this.$router.push('/home');
+      }
     }
   },
 };

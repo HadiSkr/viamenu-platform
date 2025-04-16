@@ -1,25 +1,7 @@
 <template>
 <body class="class-1">
     <div class=" d-flex flex-column " id="home">
-
-        <div class="header_row d-flex flex-column flex-sm-row justify-content-center align-items-center justify-content-sm-between">
-            <div class="">
-                <img class = "logo_icon" src="../assets/LOGO _ HOME.png" alt="">
-            </div>
-            <div class="d-flex flex-column   "> 
-                <div class="d-flex flex-row justify-content-center justify-content-sm-end">
-                    Username
-                </div>
-                <div class="d-flex flex-row justify-content-center justify-content-sm-end">
-                    Restaurant Name
-                </div>
-                <div class="d-flex flex-row justify-content-center justify-content-sm-end">
-                    <span>27/03/2025</span>
-                    <span> | </span>
-                    <span>04:40 PM</span>
-                </div>
-            </div>
-        </div>
+        <AppHeader />
         <div class="home_body d-flex flex-column justify-content-between ">
             <div class="d-flex flex-column flex-md-row justify-content-between">
                 <div class="left  d-flex flex-column justify-content-between">
@@ -242,7 +224,7 @@
     
                                     <div class="txt ">Reports</div>
                                 </div>
-                                <div class="left_card  left3 d-flex flex-column justify-content-center align-items-center">
+                                <div @click="$router.push('/loginwaiter')" class="left_card  left3 d-flex flex-column justify-content-center align-items-center">
                                     
                                     <svg  version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
                                         viewBox="0 0 68 68" style="enable-background:new 0 0 68 68;" xml:space="preserve">
@@ -321,7 +303,7 @@
                                     </image>
                                     </svg>
     
-                                    <div class="txt ">Online Order</div>
+                                    <div class="txt ">Tables</div>
                                 </div>
                             </div>
                         </div>
@@ -330,7 +312,7 @@
                                 Restaurant
                             </div>
                             <div class="second-row d-flex flex-row flex-wrap">
-                                <div class="left_card left1 d-flex flex-column justify-content-center align-items-center">
+                                <div @click="$router.push('/branches')" class="left_card left1 d-flex flex-column justify-content-center align-items-center">
                                     <svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
                                         viewBox="0 0 512 512" style="enable-background:new 0 0 512 512;" xml:space="preserve">
                                     <image style="overflow:visible;" width="512" height="512" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAYAAAD0eNT6AAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJ
@@ -427,7 +409,7 @@
                                     </image>
                                     </svg>
     
-                                    <div class="txt ">Restaurant</div>
+                                    <div class="txt ">Branches</div>
                                 </div>
                                 <div class="left_card left2 d-flex flex-column justify-content-center align-items-center" style="cursor: pointer;"
                                 @click="$router.push('/categories')">
@@ -605,7 +587,7 @@
                                     </svg>
                                     <div class="txt ">Users</div>
                                 </div>
-                                <div class="left_card left4 d-flex flex-column justify-content-center align-items-center">
+                                <div class="left_card left4 d-flex flex-column justify-content-center align-items-center"  @click="$router.push('/drivers')">
                                     <svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
                                         viewBox="0 0 512 512" style="enable-background:new 0 0 512 512;" xml:space="preserve">
                                     <image style="overflow:visible;" width="512" height="512" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAYAAAD0eNT6AAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJ

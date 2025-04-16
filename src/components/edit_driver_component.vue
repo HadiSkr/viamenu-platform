@@ -1,5 +1,6 @@
 <template>
     <div>
+      <AppHeader />
       <div id="driver-edit">
         <div class="modal-dialog" role="document">
           <div class="modal-content">

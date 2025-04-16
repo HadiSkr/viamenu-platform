@@ -9,9 +9,12 @@ import 'bootstrap'
 import { BASE_API_URL } from '@/config';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import 'bootstrap/dist/js/bootstrap.bundle.min';
+import AppHeader from '@/components/header_component.vue'
+
 window.$ = $;
 window.$ = window.jQuery = $ 
 const app = createApp(App);
 app.config.globalProperties.$BASE_API_URL = BASE_API_URL;
 app.use(router);
+app.component('AppHeader', AppHeader)
 app.mount('#app');

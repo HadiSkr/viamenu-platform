@@ -1,25 +1,7 @@
 <template>
     <div class="tax-management">
       <!-- Header -->
-      <div class="d-flex flex-column" id="home-profile">
-        <div class="header_row d-flex flex-column flex-sm-row justify-content-center align-items-center justify-content-sm-between">
-          <div>
-            <img class="logo_icon" src="../assets/LOGO _ HOME.png" alt="">
-          </div>
-          <div>
-            <h1 style="font-weight: bold;">Taxes</h1>
-          </div>
-          <div class="d-flex flex-column">
-            <div class="d-flex flex-row justify-content-center justify-content-sm-end">Username</div>
-            <div class="d-flex flex-row justify-content-center justify-content-sm-end">Restaurant Name</div>
-            <div class="d-flex flex-row justify-content-center justify-content-sm-end">
-              <span>{{ currentDate }}</span>
-              <span> | </span>
-              <span>{{ currentTime }}</span>
-            </div>
-          </div>
-        </div>
-      </div>
+      <AppHeader title="Taxes" />
   
       <!-- Add New Tax Button -->
       <button class="add-tax-btn" @click="addNewTax">Add New Tax</button>

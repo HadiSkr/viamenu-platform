@@ -1,5 +1,6 @@
 <template>
   <div class="edit-branch">
+    <AppHeader />
     <h2>Edit Branch</h2>
     <form @submit.prevent="updateBranch">
       <div>
