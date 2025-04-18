@@ -198,7 +198,7 @@
           }
         } catch (error) {
           console.error("Error fetching product:", error);
-          alert('Error loading product data');
+          this.$toast.error('Error loading product data');
         }
       },
       
@@ -288,15 +288,15 @@
           });
           
           if (response.ok) {
-            alert('Product updated successfully!');
+            this.$toast.success('Product updated successfully!');
             this.$router.push(`/catproducts/${this.form.catId}`);
           } else {
             const errorData = await response.json();
-            alert(errorData.message || 'Failed to update product');
+            this.$toast.error(errorData.message || 'Failed to update product');
           }
         } catch (error) {
           console.error('Error updating product:', error);
-          alert('An error occurred while updating the product');
+          this.$toast.errors('An error occurred while updating the product');
         }
       }
     },

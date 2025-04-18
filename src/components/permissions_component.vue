@@ -120,7 +120,7 @@ export default {
           .filter((id) => id !== undefined);
       } catch (error) {
         console.error('Error fetching permissions:', error);
-        alert('Failed to load permissions. Please try again.');
+        this.$toast.error('Failed to load permissions. Please try again.');
       } finally {
         this.loading = false;
       }
@@ -144,7 +144,7 @@ export default {
         this.branches = data.data; // Store branches data
       } catch (error) {
         console.error('Error fetching branches:', error);
-        alert('Failed to load branches. Please try again.');
+        this.$toast.error('Failed to load branches. Please try again.');
       }
     },
     toggleCategory(category) {
@@ -179,7 +179,7 @@ export default {
       try {
         const token = localStorage.getItem('authToken');
         if (!token) {
-          alert('No token found. Please log in again.');
+          this.$toast.warning('No token found. Please log in again.');
           return;
         }
 
@@ -224,11 +224,11 @@ export default {
           }
         }
 
-        alert('Changes saved successfully!');
+        this.$toast.success('Changes saved successfully!');
         this.$router.push('/users');
       } catch (error) {
         console.error('Error saving changes:', error);
-        alert('Failed to save changes. Please try again.');
+        this.$toast.error('Failed to save changes. Please try again.');
       }
     },
   },

@@ -155,7 +155,7 @@
           };
         } catch (error) {
           console.error('Error fetching branch details:', error);
-          alert('Failed to load branch details. Please try again.');
+          this.$toast.error('Failed to load branch details. Please try again.');
         }
       },
       async handleEditBranch() {
@@ -190,14 +190,14 @@
           const data = await response.json();
   
           if (response.ok) {
-            alert('Branch updated successfully!');
+            this.$toast.success('Branch updated successfully!');
             this.$router.push('/branches'); 
           } else {
-            alert('Failed to update branch: ' + (data.message || 'Unknown error'));
+            this.$toast.error('Failed to update branch: ' + (data.message || 'Unknown error'));
           }
         } catch (error) {
           console.error('Error:', error);
-          alert('An error occurred. Please try again.');
+          this.$toast.error('An error occurred. Please try again.');
         }
       },
       cancelEdit() {

@@ -164,7 +164,7 @@
           this.branches = data.data;
         } catch (error) {
           console.error('Error fetching branches:', error);
-          alert('Failed to load branch data');
+          this.$toast.error('Failed to load branch data');
         }
       },
       async fetchWaiter() {
@@ -190,7 +190,7 @@
           };
         } catch (error) {
           console.error('Error fetching waiter:', error);
-          alert('Failed to load waiter data');
+          this.$toast.error('Failed to load waiter data');
         }
       },
       async handleSubmit() {
@@ -208,14 +208,14 @@
           const data = await response.json();
   
           if (response.ok) {
-            alert('Waiter updated successfully!');
+            this.$toast.success('Waiter updated successfully!');
             this.$router.push('/waiters');
           } else {
-            alert('Update failed: ' + (data.message || 'Unknown error'));
+            this.$toast.errors('Update failed: ' + (data.message || 'Unknown error'));
           }
         } catch (error) {
           console.error('Error:', error);
-          alert('An error occurred. Please try again.');
+          this.$toast.error('An error occurred. Please try again.');
         }
       },
       cancelEdit() {

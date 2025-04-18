@@ -141,11 +141,11 @@
             throw new Error(assignData.message || 'Failed to assign tax to product');
           }
   
-          alert('Tax created and assigned successfully!');
+          this.$toast.success('Tax created and assigned successfully!');
           this.$router.push({ name: 'TaxProductComponent', params: { id: this.productId } });
         } catch (error) {
           console.error('Error:', error);
-          alert(`Error: ${error.message}`);
+          this.$toast.error(`Error: ${error.message}`);
         }
       },
       cancelForm() {

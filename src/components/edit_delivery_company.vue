@@ -175,7 +175,7 @@ export default {
                 this.form.branchId = data.branchId;
             } catch (error) {
                 console.error('Error fetching delivery company:', error);
-                alert('Failed to load delivery company details. Please try again.');
+                this.$toast.error('Failed to load delivery company details. Please try again.');
             }
         },
         openKeypad(inputRef) {
@@ -199,14 +199,14 @@ export default {
                 const data = await response.json();
 
                 if (response.ok) {
-                    alert('Delivery company updated successfully!');
+                    this.$toast.success('Delivery company updated successfully!');
                     this.$router.push('/delivery_companies');
                 } else {
-                    alert('Update failed: ' + (data.message || 'Unknown error'));
+                    this.$toast.error('Update failed: ' + (data.message || 'Unknown error'));
                 }
             } catch (error) {
                 console.error('Error:', error);
-                alert('An error occurred. Please try again.');
+                this.$toast.error('An error occurred. Please try again.');
             }
         },
         clearForm() {

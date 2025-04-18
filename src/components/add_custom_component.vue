@@ -171,11 +171,11 @@
             throw new Error(data.message || 'Failed to create customization');
           }
   
-          alert('Customization created successfully!');
+          this.$toast.success('Customization created successfully!');
           this.$router.go(-1); // Return to previous page
         } catch (error) {
           console.error('Error:', error);
-          alert(`Error: ${error.message}`);
+          this.$toast.error(`Error: ${error.message}`);
         }
       },
       cancelForm() {

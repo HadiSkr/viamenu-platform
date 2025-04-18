@@ -655,14 +655,14 @@ removeBackdrop() {
               const data = await response.json();
 
               if (response.ok) {
-                  alert('Registration successful!');
+                this.$toast.success('Registration successful!');
                   this.$router.push('/customers'); 
               } else {
-                  alert('Registration failed: ' + (data.message || 'Unknown error'));
+                this.$toast.error('Registration failed: ' + (data.message || 'Unknown error'));
               }
           } catch (error) {
               console.error('Error:', error);
-              alert('An error occurred. Please try again.');
+              this.$toast.error('An error occurred. Please try again.');
           }
       },
       clearForm() {

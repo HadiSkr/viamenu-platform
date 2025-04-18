@@ -181,11 +181,11 @@ handleCustomize(product) {
             product.isHotKey = !product.isHotKey; // Toggle the state locally
             this.$forceUpdate(); // Force UI update
           } else {
-            alert('Failed to update hot key: ' + (response.data?.message || 'Unknown error'));
+            this.$toast.error('Failed to update hot key: ' + (response.data?.message || 'Unknown error'));
           }
         } catch (error) {
           console.error('Error toggling hot key:', error);
-          alert(error.response?.data?.message || 'Error updating hot key. Please try again.');
+          this.$toast.error(error.response?.data?.message || 'Error updating hot key. Please try again.');
         }
       },
       
@@ -209,11 +209,11 @@ handleCustomize(product) {
             product.isDeliveryMenu = !product.isDeliveryMenu; // Toggle the state locally
             this.$forceUpdate(); // Force UI update
           } else {
-            alert('Failed to update delivery menu: ' + (response.data?.message || 'Unknown error'));
+            this.$toast.error('Failed to update delivery menu: ' + (response.data?.message || 'Unknown error'));
           }
         } catch (error) {
           console.error('Error toggling delivery menu:', error);
-          alert(error.response?.data?.message || 'Error updating delivery menu. Please try again.');
+          this.$toast.error(error.response?.data?.message || 'Error updating delivery menu. Please try again.');
         }
       },
       
@@ -231,13 +231,13 @@ handleCustomize(product) {
   
             if (response.status >= 200 && response.status < 300) {
               this.fetchProducts();
-              alert('Product deleted successfully!');
+              this.$toast.warning('Product deleted successfully!');
             } else {
-              alert('Failed to delete product: ' + (response.data?.message || 'Unknown error'));
+              this.$toast.error('Failed to delete product: ' + (response.data?.message || 'Unknown error'));
             }
           } catch (error) {
             console.error('Error deleting product:', error);
-            alert(error.response?.data?.message || 'Error deleting product. Please try again.');
+            this.$toast.error(error.response?.data?.message || 'Error deleting product. Please try again.');
           }
         }
       }

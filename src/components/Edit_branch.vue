@@ -72,6 +72,7 @@ export default {
       console.log('Branch updated:', this.branch);
     },
     cancelEdit() {
+      this.$router.go(-1);
       console.log('Edit cancelled');
     }
   }

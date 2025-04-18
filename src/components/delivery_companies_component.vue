@@ -103,7 +103,7 @@
           this.deliveryCompanies = data;
         } catch (error) {
           console.error('Error fetching delivery companies:', error);
-          alert('Failed to load delivery companies data');
+          this.$toast.error('Failed to load delivery companies data');
         }
       },
       navigateToAddDeliveryCompany() {
@@ -135,10 +135,10 @@
           }
 
           this.deliveryCompanies = this.deliveryCompanies.filter(c => c.id !== company.id);
-          alert('Delivery company deleted successfully');
+          this.$toast.success('Delivery company deleted successfully');
         } catch (error) {
           console.error('Error deleting delivery company:', error);
-          alert('Failed to delete delivery company');
+          this.$toast.error('Failed to delete delivery company');
         }
       },
       async handleToggleStatus(company) {
@@ -164,7 +164,7 @@
           this.$forceUpdate();
         } catch (error) {
           console.error('Error updating delivery company status:', error);
-          alert('Failed to update delivery company status');
+          this.$toast.error('Failed to update delivery company status');
         }
       }
     },

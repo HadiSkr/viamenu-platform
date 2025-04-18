@@ -171,14 +171,14 @@ export default {
                 const data = await response.json();
 
                 if (response.ok) {
-                    alert('Delivery company added successfully!');
+                    this.$toast.success('Delivery company added successfully!');
                     this.$router.push('/delivery-companies');
                 } else {
-                    alert('Failed to add delivery company: ' + (data.message || 'Unknown error'));
+                    this.$toast.error('Failed to add delivery company: ' + (data.message || 'Unknown error'));
                 }
             } catch (error) {
                 console.error('Error:', error);
-                alert('An error occurred. Please try again.');
+                this.$toast.error('An error occurred. Please try again.');
             }
         },
         clearForm() {

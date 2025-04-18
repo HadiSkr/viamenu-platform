@@ -124,15 +124,15 @@ export default {
       // If the request was successful (HTTP 2xx), refresh data
       if (response.status >= 200 && response.status < 300) {
         this.fetchCategories();
-        alert('Category deleted successfully!');
+        this.$toast.warning('Category deleted successfully!');
       } else {
         // If the backend sends an error message, display it
-        alert('Failed to delete category: ' + (response.data?.message || 'Unknown error'));
+        this.$toast.error('Failed to delete category: ' + (response.data?.message || 'Unknown error'));
       }
     } catch (error) {
       console.error('Error deleting category:', error);
       // Show error from API response (if available) or generic message
-      alert(error.response?.data?.message || 'Error deleting category. Please try again.');
+      this.$toast.error(error.response?.data?.message || 'Error deleting category. Please try again.');
     }
   }
 }

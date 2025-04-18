@@ -118,7 +118,7 @@
           }
         } catch (error) {
           console.error('Error:', error);
-          alert(`Error: ${error.message}`);
+          this.$toast.errors(`Error: ${error.message}`);
         }
       },
       async handleSubmit() {
@@ -141,14 +141,14 @@
   
           const data = await response.json();
           if (response.ok) {
-            alert('Tax updated successfully!');
+            this.$toast.success('Tax updated successfully!');
             this.$router.push({ name: 'TaxProductComponent', params: { id: this.$route.query.productId } });
           } else {
             throw new Error(data.message || 'Failed to update tax');
           }
         } catch (error) {
           console.error('Error:', error);
-          alert(`Error: ${error.message}`);
+          this.$toast.error(`Error: ${error.message}`);
         }
       },
       cancelForm() {

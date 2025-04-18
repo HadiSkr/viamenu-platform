@@ -173,14 +173,14 @@ export default {
                 const data = await response.json();
 
                 if (response.ok) {
-                    alert('Driver added successfully!');
+                    this.$toast.success('Driver added successfully!');
                     this.$router.push('/drivers');
                 } else {
-                    alert('Failed to add driver: ' + (data.message || 'Unknown error'));
+                    this.$toast.error('Failed to add driver: ' + (data.message || 'Unknown error'));
                 }
             } catch (error) {
                 console.error('Error:', error);
-                alert('An error occurred. Please try again.');
+                this.$toast.error('An error occurred. Please try again.');
             }
         },
         clearForm() {

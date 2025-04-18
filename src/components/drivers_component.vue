@@ -103,7 +103,7 @@
           this.drivers = data;
         } catch (error) {
           console.error('Error fetching drivers:', error);
-          alert('Failed to load drivers data');
+          this.$toast.error('Failed to load drivers data');
         }
       },
       navigateToAddDriver() {
@@ -135,10 +135,10 @@
           }
 
           this.drivers = this.drivers.filter(d => d.id !== driver.id);
-          alert('Driver deleted successfully');
+          this.$toast.success('Driver deleted successfully');
         } catch (error) {
           console.error('Error deleting driver:', error);
-          alert('Failed to delete driver');
+          this.$toast.error('Failed to delete driver');
         }
       },
       async handleToggleStatus(driver) {
@@ -164,7 +164,7 @@
           this.$forceUpdate();
         } catch (error) {
           console.error('Error updating driver status:', error);
-          alert('Failed to update driver status');
+          this.$toast.error('Failed to update driver status');
         }
       }
     },

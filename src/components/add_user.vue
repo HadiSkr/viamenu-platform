@@ -103,7 +103,7 @@
       async handleRegister() {
         // Validate passwords match
         if (this.form.password !== this.form.password_confirmation) {
-          alert('Passwords do not match.');
+          this.$toast.error('Passwords do not match.');
           return;
         }
   
@@ -130,17 +130,18 @@
           const data = await response.json();
   
           if (response.ok) {
-            alert('Registration successful!');
+            this.$toast.success('Registration successful!');
             this.$router.push('/users'); 
           } else {
-            alert('Registration failed: ' + (data.message || 'Unknown error'));
+            this.$toast.error('Registration failed: ' + (data.message || 'Unknown error'));
           }
         } catch (error) {
           console.error('Error:', error);
-          alert('An error occurred. Please try again.');
+          this.$toast.error('An error occurred. Please try again.');
         }
       },
       clearForm() {
+        this.$router.go(-1);
         this.form = {
           name: '',
           email: '',

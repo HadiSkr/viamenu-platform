@@ -154,17 +154,18 @@
           const data = await response.json();
   
           if (response.ok) {
-            alert('Branch created successfully!');
-            this.$router.push('/branches'); // Redirect to branches page
+            this.$toast.success('Branch created successfully!');
+            this.$router.push('/branches'); 
           } else {
-            alert('Failed to create branch: ' + (data.message || 'Unknown error'));
+            this.$toast.error('Failed to create branch: ' + (data.message || 'Unknown error'));
           }
         } catch (error) {
           console.error('Error:', error);
-          alert('An error occurred. Please try again.');
+          this.$toast.error('An error occurred. Please try again.');
         }
       },
       clearForm() {
+        this.$router.go(-1);
         this.form = {
           name: '',
           lat: '0',

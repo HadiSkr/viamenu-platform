@@ -206,6 +206,7 @@
       },
       
       cancelForm() {
+        this.$router.go(-1);
         this.form = {
           catId: "",
           cost: "",
@@ -258,16 +259,16 @@
           
           if (response.ok) {
             //const data = await response.json();
-            alert('Product created successfully!');
+            this.$toast.success('Product created successfully!');
             //this.$router.push({ name: 'Products' });
             this.$router.push(`/catproducts/${this.$route.params.id}`);
           } else {
             const errorData = await response.json();
-            alert(errorData.message || 'Failed to create product');
+            this.$toast.error(errorData.message || 'Failed to create product');
           }
         } catch (error) {
           console.error('Error creating product:', error);
-          alert('An error occurred while creating the product');
+          this.$toast.error('An error occurred while creating the product');
         }
       }
     },

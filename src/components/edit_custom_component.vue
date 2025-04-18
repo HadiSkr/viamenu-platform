@@ -172,7 +172,7 @@
         this.loading = false;
       } catch (error) {
         console.error('Error loading customization:', error);
-        alert('Failed to load customization data');
+        this.$toast.error('Failed to load customization data');
         this.$router.go(-1);
       }
     },
@@ -213,11 +213,11 @@
             throw new Error(data.message || 'Failed to update customization');
           }
   
-          alert('Customization updated successfully!');
+          this.$toast.success('Customization updated successfully!');
           this.$router.go(-1); // Return to previous page
         } catch (error) {
           console.error('Error:', error);
-          alert(`Error: ${error.message}`);
+          this.$toast.error(`Error: ${error.message}`);
         }
       },
       cancelForm() {

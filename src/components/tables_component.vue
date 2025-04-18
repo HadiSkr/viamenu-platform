@@ -140,7 +140,7 @@
       },
       async handleSubmit() {
   if (!this.tableName.trim()) {
-    alert('Please enter a table name');
+    this.$toast.warning('Please enter a table name');
     return;
   }
 
@@ -171,11 +171,11 @@
     const data = await response.json();
     this.$emit(this.isEditing ? 'table-updated' : 'table-added', data.data);
     this.closeTableModal();
-    alert(this.isEditing ? 'Table updated successfully' : 'Table created successfully');
+    this.$toast.success(this.isEditing ? 'Table updated successfully' : 'Table created successfully');
     this.fetchTables();
   } catch (error) {
     console.error(`Error ${this.isEditing ? 'updating' : 'creating'} table:`, error);
-    alert(`Failed to ${this.isEditing ? 'update' : 'create'} table`);
+    this.$toast.error(`Failed to ${this.isEditing ? 'update' : 'create'} table`);
   }
 },
         async fetchTables() {
@@ -213,7 +213,7 @@
             );
           } catch (error) {
             console.error('Error fetching tables:', error);
-            alert('Failed to load table data');
+            this.$toast.error('Failed to load table data');
           }
         },
         async fetchWaiter(waiterId) {
@@ -277,7 +277,7 @@
     this.openTableModal();
   } catch (error) {
     console.error('Error fetching table details:', error);
-    alert('Failed to load table details');
+    this.$toast.error('Failed to load table details');
   }
 },
         async handleDelete(table) {
@@ -295,10 +295,10 @@
     
             if (!response.ok) throw new Error('Failed to delete table');
             this.tables = this.tables.filter(t => t.id !== table.id);
-            alert('Table deleted successfully');
+            this.$toast.success('Table deleted successfully');
           } catch (error) {
             console.error('Error deleting table:', error);
-            alert('Failed to delete table');
+            this.$toast.error('Failed to delete table');
           }
         },
       },

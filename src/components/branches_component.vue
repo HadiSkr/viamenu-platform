@@ -92,13 +92,13 @@
           this.branches = data.data; // Store branches data
         } catch (error) {
           console.error('Error fetching branches:', error);
-          alert('Failed to load branches. Please try again.');
+          this.$toast.error('Failed to load branches. Please try again.');
         } finally {
           this.loading = false; 
         }
       },
       createNewBranch() {
-        alert('Navigate to the "Create New Branch" page or open a modal.');
+        this.$toast.error('Navigate to the "Create New Branch" page or open a modal.');
       },
       editBranch(branch) {
         this.$router.push({ name: "EditBrancheComponent", params: { id: branch.id} });
@@ -117,14 +117,14 @@
       });
 
       if (response.status === 204) {
-        alert('Branch deleted successfully!');
+        this.$toast.success('Branch deleted successfully!');
         this.fetchBranches(); 
       } else {
         throw new Error('Failed to delete branch');
       }
     } catch (error) {
       console.error('Error deleting branch:', error);
-      alert('Failed to delete branch. Please try again.');
+      this.$toast.error('Failed to delete branch. Please try again.');
     }
   }
 },

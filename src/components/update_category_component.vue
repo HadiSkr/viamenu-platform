@@ -290,11 +290,11 @@
       throw new Error(errorData.message || "Failed to update category");
     }
 
-    alert('Category updated successfully!');
+    this.$toast.success('Category updated successfully!');
     this.$router.push({ name: 'Categories' });
   } catch (error) {
     console.error('Error:', error);
-    alert(error.message || 'An error occurred.');
+    this.$toast.error(error.message || 'An error occurred.');
   }
 },
       cancelForm() {

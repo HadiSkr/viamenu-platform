@@ -70,7 +70,7 @@
           }
         } catch (error) {
           console.error("Error fetching taxes:", error);
-          alert("Failed to load taxes. Please try again.");
+          this.$toast.error("Failed to load taxes. Please try again.");
         }
       },
   
@@ -111,14 +111,14 @@
             );
   
             if (response.data.error) {
-            alert("Failed to delete tax: " + (response.data.message || "Unknown error"));
+              this.$toast.error("Failed to delete tax: " + (response.data.message || "Unknown error"));
             } else {
                 this.fetchTaxes(); 
-                alert("Tax deleted successfully!");
+                this.$toast.success("Tax deleted successfully!");
             }
           } catch (error) {
             console.error("Error deleting tax:", error);
-            alert(error.response?.data?.message || "Deletion failed. Please try again.");
+            this.$toast.error(error.response?.data?.message || "Deletion failed. Please try again.");
           }
         }
       },

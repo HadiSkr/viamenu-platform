@@ -155,7 +155,7 @@
           };
         } catch (error) {
           console.error('Error fetching driver:', error);
-          alert('Failed to load driver data');
+          this.$toast.error('Failed to load driver data');
           this.$router.push('/drivers');
         }
       },
@@ -206,11 +206,11 @@
             throw new Error(errorData.message || 'Failed to update driver');
           }
   
-          alert('Driver updated successfully!');
+          this.$toast.success('Driver updated successfully!');
           this.$router.push('/drivers');
         } catch (error) {
           console.error('Error updating driver:', error);
-          alert(error.message || 'An error occurred while updating the driver');
+          this.$toast.error(error.message || 'An error occurred while updating the driver');
         }
       }
     }

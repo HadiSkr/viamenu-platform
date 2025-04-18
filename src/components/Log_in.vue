@@ -83,7 +83,7 @@ export default {
     async handleLogin() {
       // Validate form inputs
       if (!this.form.username || !this.form.password) {
-        alert('Please fill in all fields.');
+        this.$toast.warning('Please fill in all fields.');
         return;
       }
 
@@ -134,7 +134,7 @@ export default {
 
       } catch (error) {
         console.error('Login Error:', error);
-        alert(error.message || 'An error occurred. Please try again.');
+        this.$toast.error(error.message || 'An error occurred. Please try again.');
       }
     },
 

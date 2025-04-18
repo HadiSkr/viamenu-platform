@@ -126,12 +126,12 @@
           this.form.email = data.data.email;
         } catch (error) {
           console.error('Error fetching user data:', error);
-          alert('Failed to fetch user details. Please try again.');
+          this.$toast.error('Failed to fetch user details. Please try again.');
         }
       },
       async handleUpdate() {
         if (this.form.password && this.form.password !== this.form.password_confirmation) {
-          alert('Passwords do not match.');
+          this.$toast.warning('Passwords do not match.');
           return;
         }
   
@@ -161,14 +161,15 @@
           const data = await response.json();
   
           if (response.ok) {
-            alert('User updated successfully!');
+            this.$toast.success('User updated successfully!');
             this.$router.push('/users'); 
           } else {
-            alert('Update failed: ' + (data.message || 'Unknown error'));
+            this.$toast.error('Update failed: ' + (data.message || 'Unknown error'));
           }
         } catch (error) {
           console.error('Error:', error);
-          alert('An error occurred. Please try again.');
+          this.$toast.error('An error occurred. Please try again.');
+          
         }
       },
       clearForm() {

@@ -92,7 +92,7 @@
           }
         } catch (error) {
           console.error("Error fetching customizations:", error);
-          alert("Failed to load customizations. Please try again.");
+          this.$toast.error("Failed to load customizations. Please try again.");
         }
       },
   
@@ -143,15 +143,15 @@
             );
   
             if (response.data.error) {
-              alert("Failed to delete customization: " + 
+              this.$toast.error("Failed to delete customization: " + 
                 (response.data.message || "Unknown error"));
             } else {
               this.fetchCustomizations();
-              alert("Customization deleted successfully!");
+              this.$toast.success("Customization deleted successfully!");
             }
           } catch (error) {
             console.error("Error deleting customization:", error);
-            alert(error.response?.data?.message || "Deletion failed. Please try again.");
+            this.$toast.error(error.response?.data?.message || "Deletion failed. Please try again.");
           }
         }
       },

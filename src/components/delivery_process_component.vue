@@ -273,57 +273,83 @@ export default {
     closeModal() {
       $('#takeawayproc').modal('hide');
     },
+    // async submitForm() {
+    //   if (!this.selectedCustomer || !this.selectedAddress) return;
+      
+    //   this.isSubmitting = true;
+      
+    //   try {
+    //     const token = localStorage.getItem('authToken');
+    //     const branchId = localStorage.getItem('branchId');
+        
+    //     if (!branchId) {
+    //       throw new Error('Branch ID not found in local storage');
+    //     }
+
+    //     const orderData = {
+    //       branchId: parseInt(branchId),
+    //       type: 1,
+    //       area: this.selectedAddress.area,
+    //       street: this.selectedAddress.street,
+    //       build: this.selectedAddress.build,
+    //       floor: this.selectedAddress.floor,
+    //       flat: this.selectedAddress.flat,
+    //       customerId: this.selectedCustomer.id
+    //     };
+
+    //     const response = await fetch(`${this.$BASE_API_URL}/api/orders`, {
+    //       method: 'POST',
+    //       headers: {
+    //         'Content-Type': 'application/json',
+    //         'Authorization': `Bearer ${token}`
+    //       },
+    //       body: JSON.stringify(orderData)
+    //     });
+
+    //     if (!response.ok) {
+    //       const errorData = await response.json();
+    //       throw new Error(errorData.message || 'Failed to create order');
+    //     }
+
+    //     const result = await response.json();
+        
+    //     this.$emit('order-created', result.data);
+    //     this.closeModal();
+        
+    //   } catch (error) {
+    //     console.error('Error creating order:', error);
+    //     this.error = error.message;
+    //     this.$toast.error(`Order creation failed: ${error.message}`);
+    //   } finally {
+    //     this.isSubmitting = false;
+    //   }
+    // },
     async submitForm() {
-      if (!this.selectedCustomer || !this.selectedAddress) return;
-      
-      this.isSubmitting = true;
-      
-      try {
-        const token = localStorage.getItem('authToken');
-        const branchId = localStorage.getItem('branchId');
-        
-        if (!branchId) {
-          throw new Error('Branch ID not found in local storage');
-        }
+  if (!this.selectedCustomer || !this.selectedAddress) return;
 
-        const orderData = {
-          branchId: parseInt(branchId),
-          type: 1,
-          area: this.selectedAddress.area,
-          street: this.selectedAddress.street,
-          build: this.selectedAddress.build,
-          floor: this.selectedAddress.floor,
-          flat: this.selectedAddress.flat,
-          customerId: this.selectedCustomer.id
-        };
+  this.isSubmitting = true;
 
-        const response = await fetch(`${this.$BASE_API_URL}/api/orders`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`
-          },
-          body: JSON.stringify(orderData)
-        });
+  try {
+    const deliveryData = {
+      area: this.selectedAddress.area,
+      street: this.selectedAddress.street,
+      build: this.selectedAddress.build,
+      floor: this.selectedAddress.floor,
+      flat: this.selectedAddress.flat
+    };
 
-        if (!response.ok) {
-          const errorData = await response.json();
-          throw new Error(errorData.message || 'Failed to create order');
-        }
+    this.$emit('submit', deliveryData);
+    this.closeModal();
 
-        const result = await response.json();
-        
-        this.$emit('order-created', result.data);
-        this.closeModal();
-        
-      } catch (error) {
-        console.error('Error creating order:', error);
-        this.error = error.message;
-        alert(`Order creation failed: ${error.message}`);
-      } finally {
-        this.isSubmitting = false;
-      }
-    },
+  } catch (error) {
+    console.error('Error creating order:', error);
+    this.error = error.message;
+    this.$toast.error(`Order creation failed: ${error.message}`);
+  } finally {
+    this.isSubmitting = false;
+  }
+}
+
   }
 };
 </script>

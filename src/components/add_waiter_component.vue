@@ -124,7 +124,7 @@
           this.branches = data.data;
         } catch (error) {
           console.error('Error fetching branches:', error);
-          alert('Failed to load branch data');
+          this.$toast.error('Failed to load branch data');
         }
       },
       async handleRegister() {
@@ -143,17 +143,18 @@
           const data = await response.json();
   
           if (response.ok) {
-            alert('Waiter created successfully!');
+            this.$toast.success('Waiter created successfully!');
             this.$router.push('/waiters'); 
           } else {
-            alert('Registration failed: ' + (data.message || 'Unknown error'));
+            this.$toast.error('Registration failed: ' + (data.message || 'Unknown error'));
           }
         } catch (error) {
           console.error('Error:', error);
-          alert('An error occurred. Please try again.');
+          this.$toast.error('An error occurred. Please try again.');
         }
       },
       clearForm() {
+        this.$router.go(-1);
         this.form = {
           name: '',
           branchId: '',

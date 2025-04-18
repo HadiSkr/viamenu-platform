@@ -107,7 +107,7 @@
           this.customers = data;
         } catch (error) {
           console.error('Error fetching customers:', error);
-          alert('Failed to load customer data');
+          this.$toast.error('Failed to load customer data');
         }
       },
       formatDate(dateString) {
@@ -147,10 +147,10 @@
           }
 
           this.customers = this.customers.filter(c => c.id !== customer.id);
-          alert('Customer deleted successfully');
+          this.$toast.success('Customer deleted successfully');
         } catch (error) {
           console.error('Error deleting customer:', error);
-          alert('Failed to delete customer');
+          this.$toast.error('Failed to delete customer');
         }
       },
       async handleToggleStatus(customer) {
@@ -176,7 +176,7 @@
           this.$forceUpdate();
         } catch (error) {
           console.error('Error updating customer status:', error);
-          alert('Failed to update customer status');
+          this.$toast.error('Failed to update customer status');
         }
       }
     },

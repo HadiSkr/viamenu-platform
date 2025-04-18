@@ -620,12 +620,17 @@
                       @close="closePopup"
                       @submit="handleDeliverySubmit"
                     />
+                    <PaymentPopup 
+                    v-if="showpayPopup" 
+                      @close="closePopup"
+                     
+                    />
                     <DriversPopup 
                       v-if="showdriversPopup" 
                       @close="closePopup"
-                      @submit="handleDeliverySubmit"
+                      @submit="handleAssignDriver"
                     />
-                    <div class="right right7 d-flex flex-column justify-content-center align-items-center">
+                    <div class="right right7 d-flex flex-column justify-content-center align-items-center" @click="openPayPopup">
                         <svg xmlns="http://www.w3.org/2000/svg" class="dollarsign" width="27" height="48" viewBox="0 0 320 512"><!--! Font Awesome Free 6.1.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M160 0C177.7 0 192 14.33 192 32V67.68C193.6 67.89 195.1 68.12 196.7 68.35C207.3 69.93 238.9 75.02 251.9 78.31C268.1 82.65 279.4 100.1 275 117.2C270.7 134.3 253.3 144.7 236.1 140.4C226.8 137.1 198.5 133.3 187.3 131.7C155.2 126.9 127.7 129.3 108.8 136.5C90.52 143.5 82.93 153.4 80.92 164.5C78.98 175.2 80.45 181.3 82.21 185.1C84.1 189.1 87.79 193.6 95.14 198.5C111.4 209.2 136.2 216.4 168.4 225.1L171.2 225.9C199.6 233.6 234.4 243.1 260.2 260.2C274.3 269.6 287.6 282.3 295.8 299.9C304.1 317.7 305.9 337.7 302.1 358.1C295.1 397 268.1 422.4 236.4 435.6C222.8 441.2 207.8 444.8 192 446.6V480C192 497.7 177.7 512 160 512C142.3 512 128 497.7 128 480V445.1C127.6 445.1 127.1 444.1 126.7 444.9L126.5 444.9C102.2 441.1 62.07 430.6 35 418.6C18.85 411.4 11.58 392.5 18.76 376.3C25.94 360.2 44.85 352.9 60.1 360.1C81.9 369.4 116.3 378.5 136.2 381.6C168.2 386.4 194.5 383.6 212.3 376.4C229.2 369.5 236.9 359.5 239.1 347.5C241 336.8 239.6 330.7 237.8 326.9C235.9 322.9 232.2 318.4 224.9 313.5C208.6 302.8 183.8 295.6 151.6 286.9L148.8 286.1C120.4 278.4 85.58 268.9 59.76 251.8C45.65 242.4 32.43 229.7 24.22 212.1C15.89 194.3 14.08 174.3 17.95 153C25.03 114.1 53.05 89.29 85.96 76.73C98.98 71.76 113.1 68.49 128 66.73V32C128 14.33 142.3 0 160 0V0z"/></svg>
                         <div class="txt">Pay</div>
                     </div>
@@ -654,6 +659,7 @@
 <script>
 import RestaurantCustomerModal from './table_details_component.vue';
 import DeliveryPopup from "./delivery_process_component.vue";
+import PaymentPopup from "./payment_popup.vue";
 import DriversPopup from "./drivers_popup_component.vue";
   import { BASE_API_URL } from '@/config'; 
   import $ from 'jquery';
@@ -661,12 +667,14 @@ import DriversPopup from "./drivers_popup_component.vue";
 export default {
   components: {
     DeliveryPopup,
+    PaymentPopup,
     DriversPopup,
     RestaurantCustomerModal
   },
     data() {
   return {
     tableData: null,
+    addressDetails: {},
     hotkeys: [],
     categories: [],
     activeTab: 'hotkeys', 
@@ -674,6 +682,7 @@ export default {
     error: null,
     showLinks: false,
     showPopup: false,
+    showpayPopup: false,
     showdriversPopup: false,
     showModal: false,
     shouldResetModal: false,
@@ -908,11 +917,62 @@ async takeawayOrder() {
         this.showPopup = true;
       }
     },
+    openPayPopup() {
+    if (!this.orderId) return;
+     
+        this.showpayPopup = true;
+    },
     closePopup() {
       this.showPopup = false;
       this.showdriversPopup = false;
 
     },
+    async handleAssignDriver(driverID) {
+  try {
+    const token = localStorage.getItem('authToken');
+    const orderId = this.$route.params.orderId;
+
+    if (!orderId) {
+      throw new Error('Order ID not found');
+    }
+
+    const assignDriverPayload = {
+      type: 1, 
+      driverId: driverID,
+      area: this.addressDetails.area,
+      street: this.addressDetails.street,
+      build: this.addressDetails.build,
+      floor: this.addressDetails.floor,
+      flat: this.addressDetails.flat
+    };
+
+    const response = await axios.put(
+      `${BASE_API_URL}/api/orders/assign_order_details/${orderId}`,
+      assignDriverPayload,
+      {
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        }
+      }
+    );
+
+    if (!response.data.status) {
+      throw new Error(response.data.message || 'Failed to assign driver');
+    }
+
+    this.toastMessage = 'Driver assigned successfully!';
+    this.showToast = true;
+    setTimeout(() => this.showToast = false, 3000);
+
+  } catch (error) {
+    console.error('Driver assignment failed:', error);
+    this.toastMessage = error.response?.data?.message || 'Failed to assign driver';
+    this.showToast = true;
+    setTimeout(() => this.showToast = false, 3000);
+  }
+},
+
     async handleDeliverySubmit(deliveryData) {
   try {
     if (this.orderItems.length === 0) {
@@ -922,7 +982,6 @@ async takeawayOrder() {
       return;
     }
 
-    // First create the basic order
     const orderPayload = {
       type: 1,
       area: deliveryData.area,
@@ -937,9 +996,9 @@ async takeawayOrder() {
       net_total: this.netTotal
     };
 
+    console.log('Order payload being sent:', orderPayload);
     const token = localStorage.getItem('authToken');
-    
-    // Step 1: Create the base order
+
     const orderResponse = await axios.post(
       `${BASE_API_URL}/api/orders`, 
       orderPayload,
@@ -957,11 +1016,10 @@ async takeawayOrder() {
 
     const orderId = orderResponse.data.data.id;
 
-    // Step 2: Assign products to the order (using 'count' instead of 'quantity')
     const productsPayload = {
       products: this.orderItems.map(item => ({
         productId: item.id,
-        count: item.quantity, // Changed from quantity to count
+        count: item.quantity,
         price: item.price,
         note: item.note || '',
         customizations: item.customizations.map(custom => ({
@@ -982,15 +1040,11 @@ async takeawayOrder() {
       }
     );
 
-    // Handle successful order creation
     this.toastMessage = 'Delivery order created successfully!';
     this.showToast = true;
     setTimeout(() => this.showToast = false, 3000);
-    
-    // Reset the order items
+
     this.orderItems = [];
-    
-    // Close the popup
     this.closePopup();
 
   } catch (error) {
@@ -1248,7 +1302,13 @@ computed: {
           customizations: [], // You might need to fetch customizations if they exist
           note: product.pivot.note || ''
         }));
-        
+        this.addressDetails = {
+          area: order.area,
+          street: order.street,
+          build: order.build,
+          floor: order.floor,
+          flat: order.flat
+        };
         // Set the grandTotal from the order data
         // Note: Since grandTotal is a computed property, we can't set it directly
         // Instead, we'll need to adjust the orderItems to match the total

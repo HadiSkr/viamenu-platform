@@ -230,16 +230,16 @@ export default {
     if (response.ok) {
       const data = await response.json();
       console.log('Category added successfully:', data);
-      alert('Category added successfully!');
+      this.$toast.success('Category added successfully!');
       this.cancelForm(); 
     } else {
       const responseText = await response.text();
       console.error('Failed to add category. Response:', responseText);
-      alert('Failed to add category. Please try again.');
+      this.$toast.error('Failed to add category. Please try again.');
     }
   } catch (error) {
     console.error('Error submitting form:', error);
-    alert('An error occurred. Please try again.');
+    this.$toast.error('An error occurred. Please try again.');
   }
 },
     handleImageUpload(event) {
@@ -251,7 +251,8 @@ export default {
     },
     // Cancel form
     cancelForm() {
-      this.form = {
+      this.$router.go(-1);
+            this.form = {
         names: {},
         printerIds: [],
         erpWarehouse: '',

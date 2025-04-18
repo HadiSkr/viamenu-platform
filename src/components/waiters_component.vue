@@ -92,7 +92,7 @@
           }));
         } catch (error) {
           console.error('Error fetching waiters:', error);
-          alert('Failed to load waiter data');
+          this.$toast.errors('Failed to load waiter data');
         }
       },
       navigateToAddWaiter() {
@@ -124,10 +124,10 @@
           }
 
           this.waiters = this.waiters.filter(w => w.id !== waiter.id);
-          alert('Waiter deleted successfully');
+          this.$toast.success('Waiter deleted successfully');
         } catch (error) {
           console.error('Error deleting waiter:', error);
-          alert('Failed to delete waiter');
+          this.$toast.error('Failed to delete waiter');
         }
       }
     },

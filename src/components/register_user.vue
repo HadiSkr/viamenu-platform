@@ -51,7 +51,7 @@ export default {
     async handleSubmit() {
       // Validate password confirmation
       if (this.form.password !== this.form.confirmPassword) {
-        alert('Passwords do not match!');
+        this.$toast.warning('Passwords do not match!');
         return;
       }
 
@@ -68,16 +68,16 @@ export default {
         const response = await axios.post('https://viamenu1.via-app.ca/api/users', payload);
 
         if (response.status === 200 || response.status === 201) {
-          alert('Registration successful!');
+          this.$toast.success('Registration successful!');
           console.log('API Response:', response.data);
           this.handleCancel();
         } else {
-          alert('Registration failed. Please try again.');
+          this.$toast.error('Registration failed. Please try again.');
         }
       } catch (error) {
         // Handle errors
         console.error('API Error:', error);
-        alert('An error occurred. Please try again.');
+        this.$toast.error('An error occurred. Please try again.');
       }
     },
     handleCancel() {
