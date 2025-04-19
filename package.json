@@ -11,15 +11,20 @@
     "@fortawesome/free-solid-svg-icons": "^6.7.2",
     "@fortawesome/vue-fontawesome": "^3.0.8",
     "@vue/cli": "^5.0.8",
+    "@vuepic/vue-datepicker": "^11.0.2",
     "axios": "^1.8.3",
     "bootstrap-vue": "^2.21.2",
     "core-js": "^3.8.3",
+    "crypto-js": "^4.2.0",
     "jquery": "^3.7.1",
+    "jsencrypt": "^3.3.2",
     "notyf": "^3.10.0",
     "primeicons": "^7.0.0",
+    "sweetalert2": "^11.19.1",
     "vue": "^3.2.13",
     "vue-icons-plus": "^0.1.8",
-    "vue-router": "^4.5.0"
+    "vue-router": "^4.5.0",
+    "xlsx": "^0.18.5"
   },
   "devDependencies": {
     "@babel/core": "^7.12.16",

@@ -2,42 +2,7 @@
      <body class="class-1">
         <div class="pos" id="pos">
             <!-- header -->
-            <div class="header_row">
-                <div class="logo_container d-flex flex-row justify-content-between">
-                    <router-link to="/home">
-                    <img class="logo logo_icon" src="../assets/LOGO _ HOME.png" alt="Home">
-                  </router-link>
-                    <div class="humbbar  flex-column justify-content-center " id="humbbar">
-                        <a href="javascript:void(0);" class="icon m-auto" onclick="myFunction()">
-                            <svg xmlns="http://www.w3.org/2000/svg" height="36px" width="36px" viewBox="0 0 448 512"><!--! Font Awesome Free 6.1.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.33 14.33 64 32 64H416C433.7 64 448 78.33 448 96C448 113.7 433.7 128 416 128H32C14.33 128 0 113.7 0 96zM0 256C0 238.3 14.33 224 32 224H416C433.7 224 448 238.3 448 256C448 273.7 433.7 288 416 288H32C14.33 288 0 273.7 0 256zM416 448H32C14.33 448 0 433.7 0 416C0 398.3 14.33 384 32 384H416C433.7 384 448 398.3 448 416C448 433.7 433.7 448 416 448z"/></svg>
-                          </a>
-                    </div>
-                </div>
-                <div class="links  flex-row" id="links">
-                    <div class="centered pos active"><span class="element ">POS</span></div>
-                    <router-link to="/dinein" class="centered dinein">
-                  <span class="element">Dine-In</span>
-                </router-link>
-                <router-link to="/takeaway" class="centered takeaway">
-                  <span class="element">Takeaway</span>
-                </router-link>
-                <router-link to="/delivery" class="centered delivery">
-                  <span class="element">Delivery</span>
-                </router-link>
-                    <div class="centered bills"><span class="element">Bills</span></div>
-                </div>
-                <div class="righttext text-right  d-flex flex-row">
-                    <div class="d-flex flex-column justify-content-center">
-                        <div class="">Username</div>
-                        <div class="">Restaurant Name</div>
-                        <div class="">  
-                            <span>27/03/2025</span>
-                            <span> | </span>
-                            <span>04:40 PM</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            <PosAppHeader />
             <!-- main box -->
             <div class="main_box">
                 <div class="left_panel">
@@ -621,9 +586,12 @@
                       @submit="handleDeliverySubmit"
                     />
                     <PaymentPopup 
-                    v-if="showpayPopup" 
-                      @close="closePopup"
-                     
+                      v-if="showpayPopup" 
+                      @close="closePayPopup"
+                      @payment-success="handlePaymentSuccess"
+                      @payment-error="handlePaymentError"
+                      :grandTotal="grandTotal"
+                      :orderId="orderId"
                     />
                     <DriversPopup 
                       v-if="showdriversPopup" 
@@ -661,6 +629,7 @@ import RestaurantCustomerModal from './table_details_component.vue';
 import DeliveryPopup from "./delivery_process_component.vue";
 import PaymentPopup from "./payment_popup.vue";
 import DriversPopup from "./drivers_popup_component.vue";
+import PosAppHeader from "./pos_header_component.vue";
   import { BASE_API_URL } from '@/config'; 
   import $ from 'jquery';
   import axios from 'axios';
@@ -669,6 +638,7 @@ export default {
     DeliveryPopup,
     PaymentPopup,
     DriversPopup,
+    PosAppHeader,
     RestaurantCustomerModal
   },
     data() {
@@ -705,6 +675,18 @@ export default {
   };
 },
 methods: {
+
+  handlePaymentSuccess() {
+    // this.showSuccessMessage('Payment processed successfully');
+    this.$toast.success('Payment processed successfully');
+    this.closePayPopup();
+    this.orderItems=[];
+    this.oredrType = 0;
+    this.tableId = 0;
+  },
+  handlePaymentError(error) {
+    this.$toast.error(`Payment failed: ${error}`);
+  },
   checkItemsBeforeAction() {
     console.log(this.orderItems.length === 0);
   if (this.orderItems.length === 0) {
@@ -927,6 +909,9 @@ async takeawayOrder() {
       this.showdriversPopup = false;
 
     },
+    closePayPopup() {
+    this.showpayPopup = false;
+  },
     async handleAssignDriver(driverID) {
   try {
     const token = localStorage.getItem('authToken');

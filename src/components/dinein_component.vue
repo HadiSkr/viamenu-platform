@@ -1,48 +1,8 @@
 <template>
     <body class="class-1" id="dinein">
       <!-- header -->
-      <div class="header_row">
-        <div class="logo_container d-flex flex-row justify-content-between">
-          <router-link to="/home">
-          <img class="logo" src="../assets/LOGO _ HOME.png" alt="Home">
-        </router-link>
-          <div class="humbbar flex-column justify-content-center" id="humbbar">
-            <a href="javascript:void(0);" class="icon m-auto" @click="toggleMenu">
-              <svg xmlns="http://www.w3.org/2000/svg" height="36px" width="36px" viewBox="0 0 448 512">
-                <path d="M0 96C0 78.33 14.33 64 32 64H416C433.7 64 448 78.33 448 96C448 113.7 433.7 128 416 128H32C14.33 128 0 113.7 0 96zM0 256C0 238.3 14.33 224 32 224H416C433.7 224 448 238.3 448 256C448 273.7 433.7 288 416 288H32C14.33 288 0 273.7 0 256zM416 448H32C14.33 448 0 433.7 0 416C0 398.3 14.33 384 32 384H416C433.7 384 448 398.3 448 416C448 433.7 433.7 448 416 448z"/>
-              </svg>
-            </a>
-          </div>
-        </div>
-        
-        <div class="links flex-row" id="links" :style="{display: menuVisible ? 'flex' : 'none'}">
-          <router-link to="/pos" class="centered pos active">
-            <span class="element">POS</span>
-          </router-link>
-          <router-link to="/dinein" class="centered dinein">
-            <span class="element">Dine-In</span>
-        </router-link>
-        <router-link to="/takeaway" class="centered takeaway">
-            <span class="element">Takeaway</span>
-        </router-link>
-        <router-link to="/delivery" class="centered delivery">
-            <span class="element">Delivery</span>
-        </router-link>
-          <div class="centered bills"><span class="element">Bills</span></div>
-        </div>
-        
-        <div class="righttext text-right d-flex flex-row">
-          <div class="d-flex flex-column justify-content-center">
-            <div class="username_header">Username</div>
-            <div class="username_header">Restaurant Name</div>
-            <div class="username_header">  
-              <span>20/07/2022</span>
-              <span> | </span>
-              <span>04:40 PM</span>
-            </div>
-          </div>
-        </div>
-      </div>
+      <PosAppHeader />
+
   
       <!-- main box -->
       <div class="main_box">

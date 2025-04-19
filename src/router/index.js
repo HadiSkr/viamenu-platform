@@ -39,9 +39,10 @@ import DineinComponent from '../components/dinein_component.vue';
 import DeliveryLocComponent from '../components/delivery_process_component.vue'; 
 import DriverpopupLocComponent from '../components/drivers_popup_component.vue'; 
 import TablePopupComponent from '../components/table_details_component.vue'; 
-// import GenReportsComponent from '../components/GenReports.vue'; 
+import GenReportsComponent from '../components/GenReports.vue'; 
 import TablesComponent from '../components/tables_component.vue'; 
 import FindComponent from '../components/find_customer_component.vue'; 
+import ReportsComponent from '../components/show_reports_components.vue'; 
 
 const routes = [
   {
@@ -266,11 +267,16 @@ const routes = [
     name: 'FindComponent',
     component: FindComponent, 
   },
-  // {
-  //   path: '/reports', 
-  //   name: 'GenReportsComponent',
-  //   component: GenReportsComponent, 
-  // },
+  {
+    path: '/reports', 
+    name: 'ReportsComponent',
+    component: ReportsComponent, 
+  },
+  {
+    path: '/genreports/:listname', 
+    name: 'GenReportsComponent',
+    component: GenReportsComponent, 
+  },
 ];
 
 const router = createRouter({

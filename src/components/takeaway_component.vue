@@ -1,39 +1,9 @@
 <template>
+ <div class="pos class-1" id="pos"> 
+              
+              <PosAppHeader /> 
+  
     <body class="pos class-1" id="takeaway">
-      <!-- header -->
-      <div class="header_row">
-        <div class="logo_container">
-          <router-link to="/home">
-          <img class="logo" src="../assets/LOGO _ HOME.png" alt="Home">
-        </router-link>
-        </div>
-        <div class="links d-flex flex-row">
-          <router-link to="/pos" class="centered pos active">
-            <span class="element">POS</span>
-          </router-link>
-          <router-link to="/dinein" class="centered dinein">
-          <span class="element">Dine-In</span>
-        </router-link>
-        <router-link to="/takeaway" class="centered takeaway">
-          <span class="element">Takeaway</span>
-        </router-link>
-        <router-link to="/delivery" class="centered delivery">
-          <span class="element">Delivery</span>
-        </router-link>
-          <div class="centered bills"><span class="element">Bills</span></div>
-        </div>
-        <div class="righttext text-right d-flex flex-row">
-          <div class="d-flex flex-column justify-content-center">
-            <div class="">Username</div>
-            <div class="">Restaurant Name</div>
-            <div class="">  
-              <span>20/07/2022</span>
-              <span> | </span>
-              <span>04:40 PM</span>
-            </div>
-          </div>
-        </div>
-      </div>
       <!-- main box -->
       <div class="main_box">
         <div class="left_panel">
@@ -187,6 +157,7 @@
         </div>
       </div>
     </body>
+  </div>
   </template>
   
   <script>

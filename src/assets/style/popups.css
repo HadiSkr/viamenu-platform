@@ -1141,9 +1141,9 @@ body {
   font-weight: 700;
 }
 
-#payment .modal-content .modal-body1 {
+/* #payment .modal-content .modal-body1 {
   padding: 0 16px;
-}
+} */
 
 #payment .modal-content .modal-body1 .totalvalue1 {
   border-radius: 5px;
