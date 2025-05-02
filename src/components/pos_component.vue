@@ -480,11 +480,11 @@
                                         <div class="">DISCOUNT:</div>
                                         <div class="d-flex flex-row">
                                             <div class="d-flex">
-                                                <input type="text" id="first">
+                                                <input type="text" id="first" v-model="firstvalue">
                                                 <label for="first">#</label>
                                             </div>
                                             <div class="d-flex">
-                                                <input type="text" id="second">
+                                                <input type="text" id="second" v-model="secondvalue">
                                                 <label for="second">%</label>
                                             </div>
                                         </div>
@@ -543,7 +543,38 @@
   </div>
 </div>
 
-                        
+                        <!-- Add this anywhere in your template -->
+<div class="modal fade" id="orderNotesModal" tabindex="-1" role="dialog">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">ORDER NOTES</h5>
+      </div>
+      <div class="modal-body1 d-flex flex-column justify-content-between">
+        <div class="notes-section mb-3">
+          <label for="order-notes" class="form-label">Special Instructions for the whole order:</label>
+          <textarea 
+            id="order-notes" 
+            class="form-control" 
+            rows="3" 
+            v-model="orderNote"
+            placeholder="Add any special instructions for the entire order...">
+          </textarea>
+        </div>
+        
+        <div class="buttonsrow">
+          <div class="d-flex flex-row justify-content-between">
+            <div class="clear" @click="clearOrderNote"><span>CLEAR</span></div>
+            <div class="ml-auto d-flex flex-row">
+              <div class="cancle" data-dismiss="modal"><span>CANCEL</span></div>
+              <div class="done" @click="saveOrderNote" data-dismiss="modal"><span>DONE</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
                         <!-- <div class="line2">
                         </div>
                         <div class="line3"></div>
@@ -602,12 +633,12 @@
                         <svg xmlns="http://www.w3.org/2000/svg" class="dollarsign" width="27" height="48" viewBox="0 0 320 512"><!--! Font Awesome Free 6.1.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M160 0C177.7 0 192 14.33 192 32V67.68C193.6 67.89 195.1 68.12 196.7 68.35C207.3 69.93 238.9 75.02 251.9 78.31C268.1 82.65 279.4 100.1 275 117.2C270.7 134.3 253.3 144.7 236.1 140.4C226.8 137.1 198.5 133.3 187.3 131.7C155.2 126.9 127.7 129.3 108.8 136.5C90.52 143.5 82.93 153.4 80.92 164.5C78.98 175.2 80.45 181.3 82.21 185.1C84.1 189.1 87.79 193.6 95.14 198.5C111.4 209.2 136.2 216.4 168.4 225.1L171.2 225.9C199.6 233.6 234.4 243.1 260.2 260.2C274.3 269.6 287.6 282.3 295.8 299.9C304.1 317.7 305.9 337.7 302.1 358.1C295.1 397 268.1 422.4 236.4 435.6C222.8 441.2 207.8 444.8 192 446.6V480C192 497.7 177.7 512 160 512C142.3 512 128 497.7 128 480V445.1C127.6 445.1 127.1 444.1 126.7 444.9L126.5 444.9C102.2 441.1 62.07 430.6 35 418.6C18.85 411.4 11.58 392.5 18.76 376.3C25.94 360.2 44.85 352.9 60.1 360.1C81.9 369.4 116.3 378.5 136.2 381.6C168.2 386.4 194.5 383.6 212.3 376.4C229.2 369.5 236.9 359.5 239.1 347.5C241 336.8 239.6 330.7 237.8 326.9C235.9 322.9 232.2 318.4 224.9 313.5C208.6 302.8 183.8 295.6 151.6 286.9L148.8 286.1C120.4 278.4 85.58 268.9 59.76 251.8C45.65 242.4 32.43 229.7 24.22 212.1C15.89 194.3 14.08 174.3 17.95 153C25.03 114.1 53.05 89.29 85.96 76.73C98.98 71.76 113.1 68.49 128 66.73V32C128 14.33 142.3 0 160 0V0z"/></svg>
                         <div class="txt">Pay</div>
                     </div>
-                    <div class="right right4 d-flex flex-column justify-content-center align-items-center">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="52" height="52" viewBox="0 0 52 52" fill="none">
-                            <path d="M35.8214 33.1429H51V3.67857C51 2.1942 49.8058 1 48.3214 1H3.67857C2.1942 1 1 2.1942 1 3.67857V48.3214C1 49.8058 2.1942 51 3.67857 51H33.1429V35.8214C33.1429 34.3482 34.3482 33.1429 35.8214 33.1429ZM50.2188 39.2813L39.2813 50.2188C38.779 50.721 38.0982 51 37.3839 51H36.7143V36.7143H51V37.3951C51 38.0982 50.721 38.779 50.2188 39.2813Z" stroke="white" stroke-width="2"/>
-                        </svg>
-                        <div class="txt">NOTES</div>
-                    </div>
+                    <div class="right right4 d-flex flex-column justify-content-center align-items-center" @click="openNotesModal">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="52" height="52" viewBox="0 0 52 52" fill="none">
+                      <path d="M35.8214 33.1429H51V3.67857C51 2.1942 49.8058 1 48.3214 1H3.67857C2.1942 1 1 2.1942 1 3.67857V48.3214C1 49.8058 2.1942 51 3.67857 51H33.1429V35.8214C33.1429 34.3482 34.3482 33.1429 35.8214 33.1429ZM50.2188 39.2813L39.2813 50.2188C38.779 50.721 38.0982 51 37.3839 51H36.7143V36.7143H51V37.3951C51 38.0982 50.721 38.779 50.2188 39.2813Z" stroke="white" stroke-width="2"/>
+                    </svg>
+                    <div class="txt">NOTES</div>
+                  </div>
                     <div class="right right5 d-flex flex-column justify-content-center align-items-center" @click="handleLogout"
                     style="cursor: pointer;">
                         <img class=""  src="../assets/power-off 1.png" alt="log out">
@@ -649,6 +680,10 @@ export default {
     categories: [],
     activeTab: 'hotkeys', 
     loading: true,
+    secondvalue: '',
+    firstvalue: '',
+    orderNote: '',
+    showNotesModal: false,
     error: null,
     showLinks: false,
     showPopup: false,
@@ -674,8 +709,32 @@ export default {
     },
   };
 },
+watch: {
+    secondValue() {
+      this.updateGrandTotal();
+    }
+  },
 methods: {
+  updateGrandTotal(){
+    if(this.firstvalue){
+      this.grandTotal = this.grandTotal * (this.firstvalue/100);
+    }
+    if(this.secondvalue){
+      this.grandTotal = this.grandTotal - this.firstvalue;
+    }
+  },
+  openNotesModal() {
+    if (!this.checkItemsBeforeAction()) return;
+    this.showNotesModal = true;
+    this.$nextTick(() => {
+      $('#orderNotesModal').modal('show');
+    });
+  },
+  
 
+  clearOrderNote() {
+    this.orderNote = '';
+  },
   handlePaymentSuccess() {
     // this.showSuccessMessage('Payment processed successfully');
     this.$toast.success('Payment processed successfully');
@@ -725,6 +784,7 @@ async handleCustomerSubmit(formData) {
       type: 2,
       tax: this.tax,
       totalPay: this.grandTotal,
+      note: this.orderNote,
       branchId: localStorage.getItem('branchId') || 1,
       net_total: this.netTotal
     };
@@ -747,7 +807,27 @@ async handleCustomerSubmit(formData) {
       throw new Error(orderResponse.data.message || 'Failed to create order');
     }
 
-    const orderId = orderResponse.data.data.id; // Assuming the response contains the new order ID
+    const orderId = orderResponse.data.data.id;
+    
+    try {
+      const tableResponse = await axios.get(
+        `${BASE_API_URL}/api/tables/${formData.tableNumber}`,
+        {
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          }
+        }
+      );
+
+      // if (tableResponse.data.status && tableResponse.data.data.waiterId) {
+      //   waiterId = tableResponse.data.data.user.id;
+      // }
+      this.waiterId = tableResponse.data.data.user.id;
+
+    } catch (tableError) {
+      console.warn('Failed to fetch table details, using current user as waiter:', tableError);
+    }
 
     // Step 2: Assign order details (table, customers, etc.)
     const orderDetailsPayload = {
@@ -755,7 +835,7 @@ async handleCustomerSubmit(formData) {
       tableId: Number(formData.tableNumber),
       customersNumber: Number(formData.customerCount),
       reserved_at: formData.reserved_at || new Date().toISOString(),
-      waiterId: localStorage.getItem('userId'),
+      waiterId: Number(this.waiterId), 
       duration_hours: 1
     };
 
@@ -800,6 +880,7 @@ async handleCustomerSubmit(formData) {
     setTimeout(() => this.showToast = false, 3000);
     
     this.orderItems = [];
+    this.orderNote = '';
     
     this.closeModal();
 
@@ -825,6 +906,7 @@ async takeawayOrder() {
       uesrId: localStorage.getItem("userId"),
       totalPay: this.grandTotal,
       branchId: localStorage.getItem('branchId') || 1,
+      note: this.orderNote,
       net_total: this.netTotal
     };
 
@@ -898,6 +980,10 @@ async takeawayOrder() {
       }else{
         this.showPopup = true;
       }
+    },
+    addNote(){
+      if (!this.checkItemsBeforeAction()) return;
+
     },
     openPayPopup() {
     if (!this.orderId) return;
@@ -974,6 +1060,7 @@ async takeawayOrder() {
       build: deliveryData.build,
       floor: deliveryData.floor,
       flat: deliveryData.flat,
+      note: this.orderNote,
       totalPay: this.grandTotal,
       total: this.grandTotal,
       tax: this.tax,
@@ -1208,6 +1295,9 @@ async takeawayOrder() {
     // $(modal).modal('show');
   },
    clearCustomizations() {
+    if (this.orderItems) {
+      this.orderItems.note = ''; 
+    }
     if (this.selectedItem) {
       this.selectedItem.customizations = [];
     }
@@ -1246,7 +1336,7 @@ computed: {
       return this.netTotal * 0.05; 
     },
     grandTotal() {
-      return this.netTotal;
+      return (this.netTotal - this.firstvalue) - (this.secondvalue * this.netTotal/100);
     }
   },
   async mounted() {
@@ -1278,13 +1368,12 @@ computed: {
         const order = orderData.data;
         this.oredrType = order.type
         
-        // Convert products to orderItems format
         this.orderItems = order.products.map(product => ({
           id: product.id,
-          name: product.languages?.[0]?.name || `Product ${product.id}`, // Handle case where languages might not exist
+          name: product.languages?.[0]?.name || `Product ${product.id}`, 
           price: parseFloat(product.pivot.price),
           quantity: product.pivot.count,
-          customizations: [], // You might need to fetch customizations if they exist
+          customizations: [], 
           note: product.pivot.note || ''
         }));
         this.addressDetails = {

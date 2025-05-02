@@ -18,7 +18,6 @@ export async function setupResponseInterceptor(fetchPromise) {
         const jsonResponse = JSON.parse(decrypted);
         console.log('[Fetch Interceptor] Decrypted JSON:', jsonResponse);
         
-        // Create new response with decrypted data
         return new Response(JSON.stringify(jsonResponse), {
           status: response.status,
           headers: response.headers
@@ -34,6 +33,6 @@ export async function setupResponseInterceptor(fetchPromise) {
     
   } catch (error) {
     console.error('[Fetch Interceptor] Error processing response:', error);
-    return fetchPromise; // Return the original promise if we can't process
+    return fetchPromise;
   }
 }

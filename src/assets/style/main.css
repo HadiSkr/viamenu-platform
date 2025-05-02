@@ -66,12 +66,12 @@ body {
 
 #pos .modal-dialog {
   max-width: 676px;
-  min-height: 725px;
+  /* min-height: 725px; */
 }
 
 #pos .modal-content {
   height: calc(100% - 56px);
-  min-height: 725px;
+  /* min-height: 725px; */
   border: none;
 }
 
@@ -703,7 +703,7 @@ body {
 }
 
 #pos .main_box .left_panel .content_table .center-panel .table_footer input {
-  width: 33px;
+  width: 95px;
   height: 23px;
   border-radius: 5px;
 }

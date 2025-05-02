@@ -1,85 +1,173 @@
 <template>
   <div>
     <app-header v-if="isWaiterLogin" />
-      <div class="login_container d-flex" id="login">
-    <!-- Login Form (shown by default) -->
-    <div v-if="!showBranchSelection" class="login_form d-flex flex-column justify-content-center align-items-center">
-      <!-- Logo -->
-      <div class="login_logo">
-        <img class="logo_icon" src="../assets/LOGO _ HOME.png" alt="">
-      </div>
+    <div class="login_container d-flex" id="login">
+      <!-- Login Form (shown by default) -->
+      <div v-if="!showBranchSelection" class="login_form d-flex flex-column justify-content-center align-items-center">
+        <!-- Logo -->
+        <div class="login_logo">
+          <img class="logo_icon" src="../assets/LOGO _ HOME.png" alt="">
+        </div>
 
-      <!-- Login Title -->
-      <div class="login_txt mt-2">
-        <span>Login</span>
-      </div>
+        <!-- Login Title -->
+        <div class="login_txt mt-2">
+          <span>Login</span>
+        </div>
 
-      <!-- Username Input -->
-      <div class="login_username d-flex flex-row mt-4">
-        <input class="p-2" type="text" placeholder="Username" v-model="form.username" required>
-        <div class="key_button p-2 ml-2">
-          <img src="../assets/Vector.png" alt="">
+        <!-- Username Input with Keypad -->
+        <div class="login_username d-flex flex-row mt-4">
+          <input 
+            class="p-2" 
+            type="text" 
+            placeholder="Username" 
+            v-model="form.username" 
+            required
+            ref="usernameInput"
+          >
+          <div class="key_button p-2 ml-2">
+            <img src="../assets/Vector.png" alt=""  @click="openKeypad('usernameInput')">
+          </div>
+        </div>
+
+        <!-- Password Input with Keypad -->
+        <div class="login_password d-flex flex-row mt-4">
+          <input 
+            class="p-2" 
+            type="password" 
+            placeholder="Password" 
+            v-model="form.password" 
+            required
+            ref="passwordInput"
+          >
+          <div class="key_button p-2 ml-2" @click="openKeypad('passwordInput')">
+            <img src="../assets/Vector.png" alt="">
+          </div>
+        </div>
+
+        <!-- Login Button -->
+        <div class="login_button d-flex flex-row mt-4">
+          <button class="log_button mx-auto" @click="handleLogin">LOGIN</button>
         </div>
       </div>
 
-      <!-- Password Input -->
-      <div class="login_password d-flex flex-row mt-4">
-        <input class="p-2" type="password" placeholder="Password" v-model="form.password" required>
-        <div class="key_button p-2 ml-2">
-          <img src="../assets/Vector.png" alt="">
+      <!-- Branch Selection (shown after login if multiple branches exist) -->
+      <div v-else class="branch_selection d-flex flex-column justify-content-center align-items-center">
+        <div class="login_logo">
+          <img class="logo_icon" src="../assets/LOGO _ HOME.png" alt="">
         </div>
-      </div>
 
-      <!-- Login Button -->
-      <div class="login_button d-flex flex-row mt-4">
-        <button class="log_button mx-auto" @click="handleLogin">LOGIN</button>
+        <h2 class="mt-3 mb-4">Select Branch</h2>
+
+        <div class="branch_options">
+          <div 
+            v-for="branch in branches" 
+            :key="branch.id" 
+            class="branch_option"
+            @click="selectBranch(branch)"
+          >
+            <img src="../assets/branch.svg" alt="Branch" class="branch_icon">
+            <span class="branch_name">{{ branch.name }}</span>
+          </div>
+        </div>
       </div>
     </div>
 
-    <!-- Branch Selection (shown after login if multiple branches exist) -->
-    <div v-else class="branch_selection d-flex flex-column justify-content-center align-items-center">
-      <div class="login_logo">
-        <img class="logo_icon" src="../assets/LOGO _ HOME.png" alt="">
-      </div>
-
-      <h2 class="mt-3 mb-4">Select Branch</h2>
-
-      <div class="branch_options">
-        <div 
-          v-for="branch in branches" 
-          :key="branch.id" 
-          class="branch_option"
-          @click="selectBranch(branch)"
-        >
-          <img src="../assets/branch.svg" alt="Branch" class="branch_icon">
-          <span class="branch_name">{{ branch.name }}</span>
-        </div>
-      </div>
-    </div>
+    <!-- Keypad Modal -->
+    <Keypad 
+    ref="keypad"
+    :target-input="$refs[inputRef]"
+    @cancel="closeKeypad"
+/>
   </div>
-</div>
 </template>
 
 <script>
 import { BASE_API_URL } from '@/config'; 
-
+import Keypad from './keypad_popup_component.vue';
+import { Modal } from 'bootstrap'; 
 export default {
+  components: {
+    Keypad
+  },
   data() {
     return {
-      form: {
-        username: '', 
-        password: '', 
-      },
+      isWaiterLogin: false,
       showBranchSelection: false,
       branches: [],
-      userData: null,
-      isWaiterLogin: false
-    };
+      form: {
+        username: '',
+        password: ''
+      },
+      showKeypad: false,
+      currentInput: null
+    }
   },
   created() {
     this.isWaiterLogin = this.$route.path === '/loginwaiter';
   },
+  mounted() {
+      this.$nextTick(() => {
+          const modalElement = this.$refs.keypad.$el;
+          this.keypadModal = new Modal(modalElement);
+      });
+  },
   methods: {
+    openKeypad(inputRef) {
+          this.$refs.keypad.setTargetInput(this.$refs[inputRef]);
+          this.keypadModal.show();
+      },
+      closeKeypad() {
+    this.keypadModal.hide();
+  
+  this.removeBackdrop();
+},
+removeBackdrop() {
+  const backdrops = document.querySelectorAll('.modal-backdrop');
+  backdrops.forEach(backdrop => backdrop.remove());
+  document.body.classList.remove('modal-open');
+  document.body.style.paddingRight = '';
+},
+    updateInputValue(value) {
+      if (this.currentInput) {
+        this.currentInput.value = value;
+        // Trigger Vue's reactivity
+        if (this.currentInput === this.$refs.usernameInput) {
+          this.form.username = value;
+        } else if (this.currentInput === this.$refs.passwordInput) {
+          this.form.password = value;
+        }
+      }
+    },
+    async fetchAndStoreLanguages() {
+  try {
+    const token = localStorage.getItem('authToken');
+    console.log("token".token);
+    const response = await fetch(`${BASE_API_URL}/api/languages`, {
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Accept': 'application/json',
+      },
+    });
+
+    const data = await response.json();
+    
+    if (data.status && data.data) {
+      // Extract only the needed fields
+      const minimalLanguageData = data.data.map(lang => ({
+        id: lang.id,
+        shortName: lang.shortName,
+        fullName: lang.fullName
+      }));
+      
+      // Store only the essential language data
+      localStorage.setItem('languages', JSON.stringify(minimalLanguageData));
+    } else {
+      console.error('Failed to fetch languages:', data.message);
+    }
+  } catch (error) {
+    console.error('Error fetching languages:', error);
+  }
+},
     async handleLogin() {
       // Validate form inputs
       if (!this.form.username || !this.form.password) {
@@ -115,23 +203,36 @@ export default {
         this.userData = loginData.data;
 
         // Store user data
+        
         localStorage.setItem('userPermissions', JSON.stringify(this.userData.user.permissions));
         localStorage.setItem('authToken', this.userData.token);
         localStorage.setItem('lang', this.userData.user.langId);
         localStorage.setItem('userId', this.userData.user.id);
         localStorage.setItem('username', this.userData.user.name); 
-        const appBranches = this.userData.user.apps['1']; 
-        
+        const apps = this.userData.user.apps;
+        console.log(apps);
+        if(apps.length>0){
+        const firstKey = Object.keys(apps)[0]; 
+        const appId = apps[firstKey][0]; 
+        localStorage.setItem('appId', appId);
+        }
+        const appBranches = this.userData.user.apps['1'];
+        if(!this.isWaiterLogin){
+          await this.fetchAndStoreLanguages();
+
+        } 
+        if(appBranches){
         if (appBranches.length === 1) {
-          // Single branch - store both ID and name then proceed
           await this.storeBranchDetails(appBranches[0]);
           this.redirectAfterLogin();
         } else {
-          // Multiple branches - fetch their details
           await this.fetchBranchDetails(appBranches);
           this.showBranchSelection = true;
         }
-
+      }
+      else{
+        this.redirectAfterLogin();  
+      }
       } catch (error) {
         console.error('Login Error:', error);
         this.$toast.error(error.message || 'An error occurred. Please try again.');
@@ -280,7 +381,18 @@ export default {
   width: 20px;
   height: auto;
 }
+.key_button {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f0f0f0;
+  border-radius: 4px;
+}
 
+.key_button:hover {
+  background: #e0e0e0;
+}
 .log_button {
   background-color: #298b61;
   color: #fff;

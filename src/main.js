@@ -12,13 +12,13 @@ import 'bootstrap/dist/js/bootstrap.bundle.min';
 import AppHeader from '@/components/header_component.vue'
 import PosAppHeader from '@/components/pos_header_component.vue'
 import NotyfPlugin from './plugins/notyf';
-import { encryptedFetch } from './utils/encryptedFetch'
-import { setupResponseInterceptor } from './utils/responseInterceptor';
+// import { encryptedFetch } from './utils/encryptedFetch'
+// import { setupResponseInterceptor } from './utils/responseInterceptor';
 
-window.fetch = async function(input, init) {
-  const encryptedRequest = await encryptedFetch(input, init);
-  return setupResponseInterceptor(encryptedRequest);
-};
+// window.fetch = async function(input, init) {
+//   const encryptedRequest = await encryptedFetch(input, init);
+//   return setupResponseInterceptor(encryptedRequest);
+// };
 
 // jQuery setup
 window.$ = window.jQuery = $;

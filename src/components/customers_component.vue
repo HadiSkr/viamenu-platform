@@ -24,7 +24,7 @@
             <td>{{ customer.id }}</td>
             <td>{{ customer.name }}</td>
             <td>{{ customer.phone }}</td>
-            <td>{{ customer.address }}</td>
+            <td>{{ customer.area +  customer.street + customer.build + customer.flat + customer.floor}}</td>
             <td>{{ formatDate(customer.registration_date) }}</td>
             <td :class="customer.isSuspend ? 'text-danger' : 'text-success'">
               {{ customer.isSuspend ? 'Suspended' : 'Active' }}
@@ -154,31 +154,35 @@
         }
       },
       async handleToggleStatus(customer) {
-        try {
-          const token = localStorage.getItem('authToken');
-          const endpoint = customer.isSuspend 
-            ? `/api/customers/set_active/${customer.id}`
-            : `/api/customers/set_suspend/${customer.id}`;
-
-          const response = await fetch(`${this.$BASE_API_URL}${endpoint}`, {
+    try {
+        const token = localStorage.getItem('authToken');
+        const endpoint = `/api/customers/set_suspend/${customer.id}`;
+        const newStatus = !customer.isSuspend;  
+        
+        const response = await fetch(`${this.$BASE_API_URL}${endpoint}`, {
             method: 'POST',
             headers: {
-              'Content-Type': 'application/json',
-              'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`,
             },
-          });
+            body: JSON.stringify({
+                isSuspend: newStatus  
+            })
+        });
 
-          if (!response.ok) {
+        if (!response.ok) {
             throw new Error('Failed to update customer status');
-          }
-
-          customer.isSuspend = !customer.isSuspend;
-          this.$forceUpdate();
-        } catch (error) {
-          console.error('Error updating customer status:', error);
-          this.$toast.error('Failed to update customer status');
         }
-      }
+
+        // Update local state only after successful API call
+        customer.isSuspend = newStatus;
+        this.$forceUpdate();
+        
+    } catch (error) {
+        console.error('Error updating customer status:', error);
+        this.$toast.error('Failed to update customer status');
+    }
+}
     },
   };
   </script>

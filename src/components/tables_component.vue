@@ -128,9 +128,20 @@
   this.currentTableId = null;
   this.isEditing = false;
 },
+      // openKeypad() {
+      //   this.showKeypad = true;
+      // },
       openKeypad() {
-        this.showKeypad = true;
-      },
+  this.showKeypad = true;
+  // Focus the input and move cursor to end
+  this.$nextTick(() => {
+    const input = this.$refs.tableNameInput;
+    if (input) {
+      input.focus();
+      input.selectionStart = input.selectionEnd = input.value.length;
+    }
+  });
+},
       closeKeypad() {
         this.showKeypad = false;
       },
@@ -147,8 +158,8 @@
   try {
     const token = localStorage.getItem('authToken');
     const url = this.isEditing 
-      ? `${this.$BASE_API_URL}/api/tables/${this.currentTableId}`
-      : `${this.$BASE_API_URL}/api/tables`;
+      ? `${this.$BASE_API_URL}/api/tables/${this.currentTableId}?appId=${1}`
+      : `${this.$BASE_API_URL}/api/tables?appId=${1}`;
       
     const method = this.isEditing ? 'PUT' : 'POST';
     
@@ -180,13 +191,16 @@
 },
         async fetchTables() {
           try {
+            console.log("13");
             const token = localStorage.getItem('authToken');
-            const response = await fetch(`${this.$BASE_API_URL}/api/tables`, {
+            //const appId = localStorage.getItem('appId');
+            const response = await fetch(`${this.$BASE_API_URL}/api/tables?appId=${1}`, {
               method: 'GET',
               headers: {
                 'Content-Type': 'application/json',
                 Authorization: `Bearer ${token}`,
               },
+              
             });
     
             if (!response.ok) throw new Error('Failed to fetch tables');
@@ -260,7 +274,7 @@
         async handleEdit(table) {
   try {
     const token = localStorage.getItem('authToken');
-    const response = await fetch(`${this.$BASE_API_URL}/api/tables/${table.id}`, {
+    const response = await fetch(`${this.$BASE_API_URL}/api/tables/${table.id}?appId=${1}`, {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
@@ -285,7 +299,7 @@
           
           try {
             const token = localStorage.getItem('authToken');
-            const response = await fetch(`${this.$BASE_API_URL}/api/tables/${table.id}`, {
+            const response = await fetch(`${this.$BASE_API_URL}/api/tables/${table.id}?appId=${1}`, {
               method: 'DELETE',
               headers: {
                 'Content-Type': 'application/json',

@@ -196,41 +196,48 @@
     methods: {
       // Fetch category data
       async fetchCategoryData() {
-        try {
-          const token = localStorage.getItem('authToken');
-          const response = await fetch(`${this.$BASE_API_URL}/api/categories/${this.categoryId}`, {
-            method: 'GET',
-            headers: {
-              Authorization: `Bearer ${token}`,
-              Accept: 'application/json',
-            },
-          });
-  
-          if (response.ok) {
-            const data = await response.json();
-  
-            // Populate the form with fetched data
-            this.form = {
-              names: data.names.reduce((acc, name) => {
-                acc[name.langId] = name.name;
-                return acc;
-              }, {}),
-              printerIds: data.printerIds,
-              erpWarehouse: data.ERP_warehouse,
-              parentId: data.parentId,
-              isGroup: data.isGroup,
-              isSuspend: data.isSuspend,
-              is_process: data.is_process,
-              categoryImage: null, // You may need to handle image separately
-              branchId: data.branchId,
-            };
-          } else {
-            console.error('Failed to fetch category data');
-          }
-        } catch (error) {
-          console.error('Error fetching category data:', error);
-        }
+  try {
+    const token = localStorage.getItem('authToken');
+    const response = await fetch(`${this.$BASE_API_URL}/api/categories/${this.categoryId}`, {
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/json',
       },
+    });
+
+    if (response.ok) {
+      const data = await response.json();
+      const category = data.data;
+
+      // Map names to { langId: name } format
+      const names = {};
+      category.languages.forEach(lang => {
+        names[lang.langId] = lang.name;
+      });
+
+      // Map printer IDs
+      const printerIds = category.printers.map(printer => printer.id.toString());
+
+      // Update form
+      this.form = {
+        names: names,
+        printerIds: printerIds,
+        erpWarehouse: category.ERP_warehouse,
+        parentId: category.parentId.toString(),
+        isGroup: category.isGroup === 1,
+        isSuspend: category.isSuspend === 1,
+        is_process: category.is_process === 1,
+        categoryImage: null, // Handle image separately if needed
+        branchId: category.branchId,
+      };
+    } else {
+      console.error('Failed to fetch category data');
+    }
+  } catch (error) {
+    console.error('Error fetching category data:', error);
+  }
+},
       // Handle image upload
       handleImageUpload(event) {
         const file = event.target.files[0];
@@ -244,8 +251,8 @@
     const formData = new FormData();
 
     // Booleans as STRINGS ("1" or "0")
-    formData.append('isSuspend', this.form.isSuspend ? 1 : 0);
-    formData.append('isGroup', this.form.isGroup ? 1 : 0);
+    formData.append('isSuspend', this.form.isSuspend ?'1' : '0');
+    formData.append('isGroup', this.form.isGroup ? '1' : '0');
 
     // Other fields
     formData.append('ERP_warehouse', this.form.erpWarehouse);
@@ -275,8 +282,8 @@
     }
 
     const token = localStorage.getItem('authToken');
-    const response = await fetch(`${this.$BASE_API_URL}/api/categories/${this.categoryId}`, {
-      method: 'PUT',
+    const response = await fetch(`${this.$BASE_API_URL}/api/categories/update/${this.categoryId}`, {
+      method: 'POST',
       headers: {
         Authorization: `Bearer ${token}`,
         Accept: 'application/json',

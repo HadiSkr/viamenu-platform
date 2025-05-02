@@ -14,17 +14,14 @@ kiFOMu+noH7vNM+BaSA3x8ulqv3RlVevHOhweq8g8DH4dGhssqprUalPOSVsl3Dy
 
 const AES_KEY = "ThisIsA32ByteKeyForAES256!@#zxsx"; 
 
-// RSA Encryption (for requests)
 export function encryptWithRSA(data) {
   const encryptor = new JSEncrypt();
   encryptor.setPublicKey(RSA_PUBLIC_KEY);
   return encryptor.encrypt(JSON.stringify(data));
 }
 
-// AES Decryption (for responses)
 export function decryptWithAES(encryptedBase64) {
   try {
-    // Direct decrypt without separate Base64 parsing
     const decrypted = CryptoJS.AES.decrypt(
       encryptedBase64,
       CryptoJS.enc.Utf8.parse(AES_KEY),

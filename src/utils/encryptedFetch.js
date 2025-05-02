@@ -16,24 +16,27 @@ const originalFetch = window.fetch;
 export async function encryptedFetch(input, init = {}) {
   const options = {...init};
   
-  if (options.body && ['POST', 'PUT', 'PATCH'].includes(options.method?.toUpperCase())) {
+  if (['POST', 'PUT', 'PATCH'].includes(options.method?.toUpperCase())) {
     try {
-      const bodyObj = typeof options.body === 'string' ? 
-                     JSON.parse(options.body) : 
-                     options.body;
-      
-      // 1. Create encryptor
       const encryptor = new JSEncrypt();
       encryptor.setPublicKey(PUBLIC_KEY);
       
-      // 2. Encrypt (JSEncrypt handles Base64 internally)
-      const encrypted = encryptor.encrypt(JSON.stringify(bodyObj));
+      // Handle cases with and without body
+      let encrypted;
+      if (options.body) {
+        const bodyObj = typeof options.body === 'string' ? 
+                       JSON.parse(options.body) : 
+                       options.body;
+        encrypted = encryptor.encrypt(JSON.stringify(bodyObj));
+      } else {
+        encrypted = encryptor.encrypt("");
+      }
       
+      console.log("encrypted",encrypted);
       if (!encrypted) throw new Error('Encryption failed');
-      
-      // 3. Create payload structure matching Python
+      console.log("encrypted2",encrypted);
       options.body = JSON.stringify({
-        data: encrypted // Direct Base64 string from JSEncrypt
+        data: encrypted 
       });
       
       options.headers = {

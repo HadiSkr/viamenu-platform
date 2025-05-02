@@ -842,7 +842,7 @@ body {
 }
 
 #takeawayproc .modal-dialog, #takeawayproc .modal-content {
-  background-color: #303030 !important;
+  background-color: transparent !important;
 }
 
 #takeawayproc .modal-dialog {

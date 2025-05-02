@@ -473,6 +473,7 @@
     <button 
       class="add-address-btn"
       @click="addAddress"
+      type="button"  
     >
       + Add Another Address
     </button>
@@ -568,7 +569,8 @@ export default {
     });
   },
   methods: {
-    addAddress() {
+    addAddress(e) {
+      e.preventDefault();  
       if (!this.showAddress2) {
         this.showAddress2 = true;
       } else if (!this.showAddress3) {

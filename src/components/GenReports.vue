@@ -1,4 +1,7 @@
 <template>
+  <div>
+    <AppHeader />
+ 
   <div class="container">
     <div class="container left">
       <div class="row" style="padding-left: 15px">
@@ -263,6 +266,7 @@
       </div>
     </div>
   </div>
+</div>
 </template>
 
 <script>

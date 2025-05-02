@@ -694,7 +694,7 @@
                                     </svg>
                                     <div class="txt ">Drivers</div>
                                 </div>
-                                <div class="left_card left5 d-flex flex-column justify-content-center align-items-center">
+                                <div class="left_card left5 d-flex flex-column justify-content-center align-items-center"  @click="$router.push('/delivery_companies')">
                                     <svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
                                         viewBox="0 0 512 512" style="enable-background:new 0 0 512 512;" xml:space="preserve">
                                     <image style="overflow:visible;" width="512" height="512" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAYAAAD0eNT6AAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJ
