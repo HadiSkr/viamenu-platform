@@ -59,7 +59,6 @@
                     class="form-control"
                     id="prepare"
                     v-model="form.prepare"
-                    required
                   >
                 </div>
               </div>
@@ -119,7 +118,14 @@
                     class="form-control-file"
                     id="productImage"
                     @change="handleImageUpload"
+                    required
                   >
+                  <img 
+                  v-if="imagePreview" 
+                  :src="imagePreview" 
+                  class="mt-2 img-thumbnail" 
+                  style="max-height: 200px;"
+                >
                 </div>
               </div>
   
@@ -136,11 +142,6 @@
       </div>
   
       <!-- Footer -->
-      <div class="home_body d-flex flex-column justify-content-between">
-        <div class="txtfooter d-flex flex-row justify-content-center align-items-center">
-          Powered By: UNiFi Middle East
-        </div>
-      </div>
     </div>
   </template>
   
@@ -152,6 +153,7 @@
         categories: [],
         currentDate: "",
         currentTime: "",
+        imagePreview: null,
         form: {
           catId: "",
           cost: "",
@@ -199,11 +201,21 @@
       },
       
       handleImageUpload(event) {
-        const file = event.target.files[0];
-        if (file) {
-          this.form.image = file;
-        }
-      },
+  const file = event.target.files[0];
+  
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      this.imagePreview = e.target.result;
+    };
+    reader.readAsDataURL(file);
+    
+    this.form.image = file;
+  } else {
+    this.imagePreview = null;
+    this.form.image = null;
+  }
+},
       
       cancelForm() {
         this.$router.go(-1);

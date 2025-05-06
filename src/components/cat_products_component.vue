@@ -106,23 +106,28 @@
 handleCustomize(product) {
   this.$router.push({ name: "CustomProductComponent", params: { id: product.id, price: product.price} });
 },
-      async fetchProducts() {
-        try {
-          const response = await axios.get(`${this.$BASE_API_URL}/api/products`, {
-            headers: {
-              Authorization: `Bearer ${this.token}`,
-            },
-          });
-          
-          if (response.data.status) {
-            this.products = this.catId 
-              ? response.data.data.filter(product => product.catId == this.catId)
-              : response.data.data;
-          }
-        } catch (error) {
-          console.error("Error fetching products:", error);
-        }
+async fetchProducts() {
+  try {
+    const response = await axios.get(`${this.$BASE_API_URL}/api/products`, {
+      headers: {
+        Authorization: `Bearer ${this.token}`,
       },
+    });
+    
+    if (response.data.status) {
+      const allProducts = response.data.data || [];
+      
+      this.products = this.catId 
+        ? allProducts.filter(product => product.catId == this.catId)
+        : allProducts;
+      
+      console.log('Fetched products:', this.products);
+    }
+  } catch (error) {
+    console.error("Error fetching products:", error);
+    this.$toast.error("Failed to load products");
+  }
+},
       
       getProductName(product) {
         if (product.languages && product.languages.length > 0) {
@@ -206,8 +211,8 @@ handleCustomize(product) {
           );
   
           if (response.status >= 200 && response.status < 300) {
-            product.isDeliveryMenu = !product.isDeliveryMenu; // Toggle the state locally
-            this.$forceUpdate(); // Force UI update
+            product.isDeliveryMenu = !product.isDeliveryMenu; 
+            this.$forceUpdate(); 
           } else {
             this.$toast.error('Failed to update delivery menu: ' + (response.data?.message || 'Unknown error'));
           }
@@ -219,7 +224,6 @@ handleCustomize(product) {
       
       async handleDelete(product) {
         if (confirm(`Are you sure you want to delete ${this.getProductName(product)}?`)) {
-          try {
             const response = await axios.delete(
               `${this.$BASE_API_URL}/api/products/${product.id}`,
               {
@@ -229,16 +233,13 @@ handleCustomize(product) {
               }
             );
   
-            if (response.status >= 200 && response.status < 300) {
-              this.fetchProducts();
-              this.$toast.warning('Product deleted successfully!');
-            } else {
+            if (response.error) {
               this.$toast.error('Failed to delete product: ' + (response.data?.message || 'Unknown error'));
+            } else {
+              this.fetchProducts();
+              this.$toast.success('Product deleted successfully!');
             }
-          } catch (error) {
-            console.error('Error deleting product:', error);
-            this.$toast.error(error.response?.data?.message || 'Error deleting product. Please try again.');
-          }
+         
         }
       }
     },

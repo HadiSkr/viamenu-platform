@@ -77,6 +77,7 @@
                     id="parentCategory"
                     v-model="form.parentId"
                   >
+                  <option value=""><Select></Select></option>
                     <option value="1">Category 1</option>
                     <option value="2">Category 2</option>
                     <option value="3">Category 3</option>
@@ -139,6 +140,12 @@
                     id="categoryImage"
                     @change="handleImageUpload"
                   >
+                  <img 
+                  v-if="imagePreview" 
+                  :src="imagePreview" 
+                  class="mt-2 img-thumbnail" 
+                  style="max-height: 200px;"
+                >
                 </div>
               </div>
   
@@ -155,11 +162,6 @@
       </div>
   
       <!-- Footer -->
-      <div class="home_body d-flex flex-column justify-content-between">
-        <div class="txtfooter d-flex flex-row justify-content-center align-items-center">
-          Powered By: UNiFi Middle East
-        </div>
-      </div>
     </div>
   </template>
   
@@ -167,18 +169,19 @@
   export default {
     data() {
       return {
-        categoryId: null, // ID of the category to update
-        languages: [], // Array to store languages from local storage
+        categoryId: null,
+        languages: [], 
+        imagePreview: null,
         form: {
-          names: {}, // Object to store names for each language
-          printerIds: [], // Array to hold selected printer IDs
+          names: {}, 
+          printerIds: [], 
           erpWarehouse: '',
           parentId: '',
-          isGroup: false, // Boolean for isGroup
-          isSuspend: false, // Boolean for isSuspend
-          is_process: false, // Boolean for is_process
+          isGroup: false, 
+          isSuspend: false, 
+          is_process: false, 
           categoryImage: null,
-          branchId: 1, // Default branch ID
+          branchId: 1, 
         },
       };
     },
@@ -228,7 +231,7 @@
         isGroup: category.isGroup === 1,
         isSuspend: category.isSuspend === 1,
         is_process: category.is_process === 1,
-        categoryImage: null, // Handle image separately if needed
+        categoryImage: null, 
         branchId: category.branchId,
       };
     } else {
@@ -238,45 +241,47 @@
     console.error('Error fetching category data:', error);
   }
 },
-      // Handle image upload
-      handleImageUpload(event) {
-        const file = event.target.files[0];
-        if (file) {
-          this.form.categoryImage = file;
-          console.log('Image Uploaded:', file);
-        }
-      },
+handleImageUpload(event) {
+  const file = event.target.files[0];
+  
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      this.imagePreview = e.target.result;
+    };
+    reader.readAsDataURL(file);
+    
+    this.form.categoryImage = file;
+  } else {
+    this.imagePreview = null;
+    this.form.categoryImage = null;
+  }
+},
       async submitForm() {
   try {
     const formData = new FormData();
 
-    // Booleans as STRINGS ("1" or "0")
     formData.append('isSuspend', this.form.isSuspend ?'1' : '0');
     formData.append('isGroup', this.form.isGroup ? '1' : '0');
 
-    // Other fields
     formData.append('ERP_warehouse', this.form.erpWarehouse);
     formData.append('branchId', this.form.branchId.toString());
     formData.append('parentId', this.form.parentId.toString());
     formData.append('is_process', this.form.is_process ? "1" : "0");
 
-    // Printer IDs
     this.form.printerIds.forEach((printerId) => {
       formData.append('printerIds[]', printerId.toString());
     });
 
-    // Names (structured as array of objects)
     this.languages.forEach((language, index) => {
       formData.append(`names[${index}][langId]`, language.id.toString());
       formData.append(`names[${index}][name]`, this.form.names[language.id] || '');
     });
 
-    // Image (if provided)
     if (this.form.categoryImage) {
       formData.append('image', this.form.categoryImage);
     }
 
-    // Debug: Log FormData
     for (let [key, value] of formData.entries()) {
       console.log(key, value);
     }
@@ -287,7 +292,6 @@
       headers: {
         Authorization: `Bearer ${token}`,
         Accept: 'application/json',
-        // Do NOT set 'Content-Type' for FormData!
       },
       body: formData,
     });
@@ -298,14 +302,14 @@
     }
 
     this.$toast.success('Category updated successfully!');
-    this.$router.push({ name: 'Categories' });
+    this.$router.push({ name: 'CategoriesComponent' });
   } catch (error) {
     console.error('Error:', error);
     this.$toast.error(error.message || 'An error occurred.');
   }
 },
       cancelForm() {
-        this.$router.push({ name: 'Categories' });
+        this.$router.push({ name: 'CategoriesComponent' });
       },
     },
   };

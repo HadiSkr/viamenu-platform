@@ -54,11 +54,6 @@
       </div>
   
       <!-- Footer -->
-      <div class="home_body d-flex flex-column justify-content-between">
-        <div class="txtfooter d-flex flex-row justify-content-center align-items-center">
-          Powered By: UNiFi Middle East
-        </div>
-      </div>
     </div>
   </template>
   
@@ -131,7 +126,7 @@
       },
       async handleUpdate() {
         if (this.form.password && this.form.password !== this.form.password_confirmation) {
-          this.$toast.warning('Passwords do not match.');
+          this.$toast.error('Passwords do not match.');
           return;
         }
   

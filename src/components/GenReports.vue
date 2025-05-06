@@ -341,7 +341,7 @@ export default {
     const token = localStorage.getItem('authToken');
     if (!token) {
       console.error('No authentication token found');
-      this.$toast.warning('Please login again');
+      this.$toast.error('Please login again');
       return [];
     }
 

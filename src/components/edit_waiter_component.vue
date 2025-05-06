@@ -27,14 +27,13 @@
 
               <div class="form-row">
                 <div class="form-group col-md-12">
-                  <label for="name">Password</label>
+                  <label for="name">Set New Passowrd</label>
                   <input 
                     type="password" 
                     class="form-control" 
                     id="password" 
                     v-model="form.password" 
                     placeholder="Enter Password" 
-                    required
                   >
                 </div>
               </div>
@@ -94,11 +93,6 @@
       </div>
   
       <!-- Footer -->
-      <div class="home_body d-flex flex-column justify-content-between">
-        <div class="txtfooter d-flex flex-row justify-content-center align-items-center">
-          Powered By: UNiFi Middle East
-        </div>
-      </div>
     </div>
   </template>
   
@@ -186,7 +180,7 @@
           this.form = {
             name: data.name,
             branchId: data.branchId,
-            isSuspend: data.isSuspend
+            isSuspend: data.isSuspend? true : false
           };
         } catch (error) {
           console.error('Error fetching waiter:', error);
@@ -211,7 +205,7 @@
             this.$toast.success('Waiter updated successfully!');
             this.$router.push('/waiters');
           } else {
-            this.$toast.errors('Update failed: ' + (data.message || 'Unknown error'));
+            this.$toast.errors('Update failed: ' + (data.errors[0][0] || 'Unknown error'));
           }
         } catch (error) {
           console.error('Error:', error);

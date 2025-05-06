@@ -830,11 +830,13 @@ async handleCustomerSubmit(formData) {
     }
 
     // Step 2: Assign order details (table, customers, etc.)
+
+    const formattedDate = new Date().toISOString().replace('T', ' ').split('.')[0];
     const orderDetailsPayload = {
       type: 2,
       tableId: Number(formData.tableNumber),
       customersNumber: Number(formData.customerCount),
-      reserved_at: formData.reserved_at || new Date().toISOString(),
+      reserved_at: formData.reserved_at || formattedDate,
       waiterId: Number(this.waiterId), 
       duration_hours: 1
     };
@@ -854,7 +856,8 @@ async handleCustomerSubmit(formData) {
     const productsPayload = {
       products: this.orderItems.map(item => ({
         productId: item.id,
-        quantity: item.quantity,
+        count: item.quantity,
+        //quantity: item.quantity,
         price: item.price,
         note: item.note || '',
         customizations: item.customizations.map(custom => ({

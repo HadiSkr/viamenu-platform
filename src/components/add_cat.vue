@@ -80,24 +80,29 @@
 
             <!-- Parent Category Select -->
             <div class="form-row">
-              <div class="form-group col-md-12">
-                <label for="parentCategory">Parent Category</label>
-                <div class="searchbyphone d-flex flex-row">
-                  <div class="infobox fieldOuter w-100">
-                    <select
-                      class="form-control"
-                      id="parentCategory"
-                      v-model="form.parentId"
-                      ref="parentCategory"
-                    >
-                      <option value="1">Category 1</option>
-                      <option value="2">Category 2</option>
-                      <option value="3">Category 3</option>
-                    </select>
-                  </div>
-                </div>
-              </div>
-            </div>
+  <div class="form-group col-md-12">
+    <label for="parentCategory">Parent Category</label>
+    <div class="searchbyphone d-flex flex-row">
+      <div class="infobox fieldOuter w-100">
+        <select
+  class="form-control"
+  id="parentCategory"
+  v-model="form.parentId"
+  ref="parentCategory"
+>
+  <option value="">Select a category</option>
+  <option 
+    v-for="category in categories" 
+    :key="category.id" 
+    :value="category.id"
+  >
+    {{ category.ERP_warehouse || `Category ${category.id}` }}
+  </option>
+</select>
+      </div>
+    </div>
+  </div>
+</div>
 
             <!-- Group Checkbox -->
             <div class="form-row">
@@ -155,6 +160,12 @@
                   @change="handleImageUpload"
                   required
                 >
+                <img 
+                  v-if="imagePreview" 
+                  :src="imagePreview" 
+                  class="mt-2 img-thumbnail" 
+                  style="max-height: 200px;"
+                >
               </div>
             </div>
 
@@ -170,13 +181,6 @@
       </div>
     </div>
 
-    <!-- Footer -->
-    <div class="home_body d-flex flex-column justify-content-between">
-      <div class="txtfooter d-flex flex-row justify-content-center align-items-center">
-        Powered By: UNiFi Middle East
-      </div>
-    </div>
-
     <Keypad 
       ref="keypad"
       :target-input="currentInputRef"
@@ -189,34 +193,37 @@
 <script>
 import Keypad from './keypad_popup_component.vue';
 import { Modal } from 'bootstrap'; 
-
+import axios from 'axios';
 export default {
   components: {
     Keypad
   },
   data() {
     return {
+      categories: [], 
       languages: [], 
       form: {
         names: {}, 
         printerIds: [], 
         erpWarehouse: '',
-        parentId: '',
         isGroup: false, 
         isSuspend: false,
         is_process: false, 
+        parentId: '',
         categoryImage: null,
         branchId: 1, 
       },
+      imagePreview: null,
       currentInputRef: null,
       currentInputName: null,
       keypadModal: null
     };
   },
   created() {
+    this.fetchCategories();
     const storedLanguages = localStorage.getItem('languages');
     if (storedLanguages) {
-      this.languages = JSON.parse(storedLanguages);
+      this.languages = JSON.parse(storedLanguages).reverse();
     }
   },
   mounted() {
@@ -281,13 +288,30 @@ export default {
         this.$toast.error('An error occurred. Please try again.');
       }
     },
-    handleImageUpload(event) {
-      const file = event.target.files[0];
-      if (file) {
-        this.form.categoryImage = file;
-        console.log('Image Uploaded:', file);
-      }
-    },
+    // handleImageUpload(event) {
+    //   const file = event.target.files[0];
+    //   if (file) {
+    //     this.form.categoryImage = file;
+    //     console.log('Image Uploaded:', file);
+    //   }
+    // },
+    async fetchCategories() {
+  const token = localStorage.getItem('authToken');
+  try {
+    const response = await axios.get(`${this.$BASE_API_URL}/api/categories/group`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+    console.log('API Response:', response.data); // Add this line
+    if (response.data.status && response.data.data) {
+      this.categories = response.data.data;
+      console.log('Categories set:', this.categories); // Add this line
+    }
+  } catch (error) {
+    console.error('Error fetching categories:', error);
+  }
+},
     cancelForm() {
       this.$router.go(-1);
       this.form = {
@@ -335,7 +359,23 @@ export default {
       backdrops.forEach(backdrop => backdrop.remove());
       document.body.classList.remove('modal-open');
       document.body.style.paddingRight = '';
-    }
+    },
+    handleImageUpload(event) {
+  const file = event.target.files[0];
+  
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      this.imagePreview = e.target.result;
+    };
+    reader.readAsDataURL(file);
+    
+    this.form.categoryImage = file;
+  } else {
+    this.imagePreview = null;
+    this.form.categoryImage = null;
+  }
+}
   }
 };
 </script>

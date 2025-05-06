@@ -2935,6 +2935,7 @@ body {
   -webkit-box-align: stretch;
       -ms-flex-align: stretch;
           align-items: stretch;
+          margin-bottom: 3rem;
 }
 
 #home .header_row {
@@ -4846,4 +4847,9 @@ td {
     font-size: 12px;
     margin-top: 5px;
     font-style: italic;
+  }
+  div#app{
+    display: grid;
+    grid-template-rows: 1fr auto; 
+    min-height: 100vh;
   }

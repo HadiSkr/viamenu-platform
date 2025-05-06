@@ -14,133 +14,25 @@
                         </div>
                     </div>
                     <div class="cards-container d-flex flex-row flex-wrap ">
-                        <div class="delivery-cards p-2 " v-for="order in deliveryOrders" :key="order.id">
-                            <div class="d-flex flex-column align-items-center" @click="navigateToPos(order.id)">
-                                <div class="symbol">
-                                    <svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
-                                            viewBox="0 0 512 512" style="enable-background:new 0 0 512 512;" xml:space="preserve">
-                                            <image style="overflow:visible;" width="512" height="512" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAYAAAD0eNT6AAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJ
-                                    bWFnZVJlYWR5ccllPAAAAyFpVFh0WE1MOmNvbS5hZG9iZS54bXAAAAAAADw/eHBhY2tldCBiZWdp
-                                    bj0i77u/IiBpZD0iVzVNME1wQ2VoaUh6cmVTek5UY3prYzlkIj8+IDx4OnhtcG1ldGEgeG1sbnM6
-                                    eD0iYWRvYmU6bnM6bWV0YS8iIHg6eG1wdGs9IkFkb2JlIFhNUCBDb3JlIDUuNS1jMDE0IDc5LjE1
-                                    MTQ4MSwgMjAxMy8wMy8xMy0xMjowOToxNSAgICAgICAgIj4gPHJkZjpSREYgeG1sbnM6cmRmPSJo
-                                    dHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIj4gPHJkZjpEZXNjcmlw
-                                    dGlvbiByZGY6YWJvdXQ9IiIgeG1sbnM6eG1wPSJodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAv
-                                    IiB4bWxuczp4bXBNTT0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL21tLyIgeG1sbnM6c3RS
-                                    ZWY9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC9zVHlwZS9SZXNvdXJjZVJlZiMiIHhtcDpD
-                                    cmVhdG9yVG9vbD0iQWRvYmUgUGhvdG9zaG9wIENDIChXaW5kb3dzKSIgeG1wTU06SW5zdGFuY2VJ
-                                    RD0ieG1wLmlpZDozNTUzNzgyNjA4QkYxMUVEODAyNEM0MzZCMTREQ0NGOCIgeG1wTU06RG9jdW1l
-                                    bnRJRD0ieG1wLmRpZDozNTUzNzgyNzA4QkYxMUVEODAyNEM0MzZCMTREQ0NGOCI+IDx4bXBNTTpE
-                                    ZXJpdmVkRnJvbSBzdFJlZjppbnN0YW5jZUlEPSJ4bXAuaWlkOjM1NTM3ODI0MDhCRjExRUQ4MDI0
-                                    QzQzNkIxNERDQ0Y4IiBzdFJlZjpkb2N1bWVudElEPSJ4bXAuZGlkOjM1NTM3ODI1MDhCRjExRUQ4
-                                    MDI0QzQzNkIxNERDQ0Y4Ii8+IDwvcmRmOkRlc2NyaXB0aW9uPiA8L3JkZjpSREY+IDwveDp4bXBt
-                                    ZXRhPiA8P3hwYWNrZXQgZW5kPSJyIj8+CrVGUwAAFMJJREFUeNrs3e1ua6cWBdBg+f1f9TwClSqd
-                                    9qhN4tjewPoYQ7r/blubDcwJdpIx5/wAAHq5GQIAUAAAAAUAAFAAAAAFAABQAAAABQAAUAAAAAUA
-                                    AFAAAAAFAABQAAAABQAAeM/9169fRgHiWvXnOoehheYFwBBA+bD/6X9LKQAFACgY+s++FoUAFACg
-                                    aOj/5HUqAqAAAMVD/9FrVwZAAQCKB79bAVAAgObBrwiAAgA0Dn5FABQAoHHwKwKQnN8ECMLfWIAb
-                                    AEDYuQ0ANwCA8DdG4AYAEGpuA8ANAAh/jB0oACDAMIagAIDgwlhCWL4DADkCaxR6P/PDdwJAAQDh
-                                    vzTwH/1758GxVQJAAQDhfygQx8H3rASAAgCtwz9KCJ4oA0oAKADQKvyjh97YOB5KABzgpwBgb/iP
-                                    ZGG36/X66QBQAKB0+GelBIACAMK/+Kn/5PtQAkABgBKG96QEQES+BIjTv+B/5/0Ja3ADAMK/Sfjv
-                                    eK+KBSgAIPyVAEABgH5B6L0DCgAEPVkKwDVj4BYAFAAQ/koAoABA3cAzJoACAIFPkoJu39i4BQAF
-                                    AJxyjRGgAMD+E6RgOzNWbgFAAQAAFABw+ncLACgAkCDIjB2gAECS0z8xSoBnCgoAOMECKACw5qQo
-                                    /N0CgAIAACgA4MSKMQUFAMJwRewZAwoAOKkaW0ABAAAFAMpxNdznFsCzBgUAwoUTgAIAACgA4PSP
-                                    sQYFAC7jM2HPHFAAAAAFAIjIxwCgAIAwAlAAAAAFAOALvggICgBCAIBH7oYAWpWIEfh1KXCgAACb
-                                    Co4vPUJTPgIAhQBQAICmJUARAAUAcBsAKACAEgAoAIASACgAAIACALgFABQAAEABAAAUALia32p3
-                                    LR8DgAIAACgA4BYAQAEAJQBAAYAoJUARAPiCPwdM59uAufjfH4Ev8gFuAABFBVAAoPrpH0ABAJQx
-                                    QAEAAAUAAFAAAHbyBUBQAAAABQAAUAAAPuEnAEABAJLx+T8oAACAAgAAKABAOR3+GBMoAACAAgBO
-                                    sMYOUAAAnub6HxQAECAACgAQmet/UABAmBmvl7i9AQUAAFAAwC2AcQIUAHjAVbJnBgoAgNM/KACA
-                                    gIs2Nk7/oACAUAFQAMAtgNM/oACAEmAsAAUAnC5zh7/nAwoAOPl6/4ACADFPmV1DcAZ/LoACAE7C
-                                    wh8UAGBN4HQpAa79QQEAnPyd/kEBALcAlU/Hwh8UAOBBUM6C7wlQAMAtQJPQXF1mnP5BAQAloFHw
-                                    C39QAKC8bB8J7Hitwh8UACh/C5DlNmBXURH+oABAyxLgC3WAAgANS4AiACgA0LgE/FkEOpUBxQcU
-                                    AKBpGVACYKO7IYCnbwFOBdV88LoqBOn85P0AbgAgTAlwU+A2ABQAUAJQAkABgE4lQBFQAkABALcB
-                                    KAGgAIASgBIACgAoASgBoABA3RKgCCgBoACA24BWxWfXr0wGFABwGxDsPSoBoAAARYvAo/e04z0r
-                                    AaAAgCIQ9D0oAaAAAEmLwLuf7ysBEJA/BgRngzVqiI1F/z5hDQoAEKgMjI3/nRXvb3748UtQAEAZ
-                                    CBP4SgAoAECAQhHpNSkBcJAvAQLVionvGYACAELW6wMUAKBLCXALAAoApNUpxJQAUAAANwGAAgB0
-                                    CtSrX7NbAFAAgKaUAFAAgIa3AIACAE6tTUuAWwBQAAAlAPCrgEF4Rn8fgns/Y95gXSsAQLdg8x0D
-                                    oV/hGb09jxUAwC2AUKFhGVAAwIb/TBBXKAFuAQR/xWf59JxWAMBmv+3EgfBn+TP98dr0UwBQf1OY
-                                    C/+9O4NkXPz6hT+tn68CAII/U6AoATnmBAlKgAIATmjCxZyiYeFTAIBsQeMWwHvkAgoA0L0EeBa0
-                                    nAMKALBq05mJXiu0KwEKAJCVWwDFhjfmgwIACKF6YSn8eUgBADKHkVsAeHEtKgCAE6mxpuH88KuA
-                                    geyu+jsB/kbAc2NO8gKnAAA7NzbBkTM8PLdz5WpZIfARACCgDpy+EoWR8K/3DKYCAIDgz3kz8DYf
-                                    AYBNpcqJuPt3AeamOUH+Of7hBgCc8E6cBF2zw/mCNt0A5G3wWnrv5797AxkfOYI7y+usHi4kmOcK
-                                    QN6Nf1q0wn/z5t4pXDv+xIJ9pBkfAdTY+OeHv8cu/Pds7hm+bS/IUNgUgJYbvzJgDqwOxOHZeK24
-                                    ASD+pqAMCH+nI0ABaNzYlQHhL2DxPPmHLwEKHwtf8PP98zKeRC5uL+8pbgB6nP7dDAh/p1rADQBu
-                                    BoQ/0J0bANwMCH+3AOefH7gBwM2A8Bf+gAKAMiD8hT+wgI8AeDfgfEzw9bhUDv9sfyWw0/sFNwC4
-                                    GXDqB1AAUAaEf7/TP6AAoAykD8NK4b/7vVzxlwz9UiAUAChaBiKfbJ38AQWAEn+XfUcZmIWet/AH
-                                    FAD+FwpdysBs/pyrhP84OJaKDCgAykCCMuCZeh4R56fvAaAAoAwg/JO+N1AADIEygPBvdOr3MUC/
-                                    Z44CIFgsduF/OAic/kEBQBkgWDiaB8+NlTKDAoAygPB3+gcFAGUAwR89/H0PABQAlAHh7+QPCgAo
-                                    A/VDsdvfLlg5jsoNCgDKAMIfUABQBogV/rPJ+3z2NZqzKACA4G8U/oACQOKg6R7uwj/GGCs8KAAg
-                                    1FuXMUEIydwMAZQ6kQp/pQXcAFAudEbA1yT4AQUABIrwBxQAECaCH1AAAOFf8llUGBfPtuF+oABg
-                                    4xH8nZ+RXwhEW34KAIS/ggYNuQEAwS/4QQEAmoe/4IcmfAQAMYNf+Ctq4AYABIngBxQAap04ptd0
-                                    lPD3kwAoAIDgB7rwHQAQ/oAbAEDwA24AAAAFAIBP+RIhCgAAoAAAZOD7EbTjS4AA+AjDDQBgkwcU
-                                    AABAAQAAFABe5wtHACgAwDa+BwAoAG4BSDZfzBnlChQAmzrKIsYZXuf3AOTceObm/96u048N+Gdj
-                                    5KQJuAFoaBZ9TcK/9xwCFAAAQAEAABSA5iJetbv+3894AQoAcKy4AQoAAKAAEJXrfwD+5vcA5OHK
-                                    lv8WJ3OCqIcDEmSDGwCwcQANKQA4dQAoABQ+qUX8/B8FClAAgKTlElAAwOmV1vNSoUIBoHTY2uQA
-                                    kvNjgPEJWx6Vu2mOAW4AAAA3AIQ9tfI+J3dAAbDBbwtboSP4AQUAEPqAAgAIfkAB4LjhNQl+gM/4
-                                    KQABIJSMM+AGABD8gBsAuJbrf+EPuAFgcRgIW8EP4AYAQWVMARQAEP6AAkA5rv+FP4ACIByUEs8X
-                                    QAFAaBlHoD0/BQD1w9/ti6IGCkCDjcdmL1DMAUABIITOgTSNM6AAgPAX+kCIPcaXAJ20I51gEf6A
-                                    GwBNDs9T8FuHsIobABD+eD64AcDGY0M0jkCHg4YbgPonRvI/S+EPXE4BQDER/kDDvUYBgLiEv8IL
-                                    q+bpUABqPExBUS88PFNg6T6jAOAEa9yAfocMPwUAwRam8M/7DD07UgT/77mqADgtAlA/9N0AdHzI
-                                    BV+b0z/WjNfOm3wHAGIQ/sIPtu41CgAg/KHhQUMBcGp0oj0fHk7/wHYKAOD0Dw0PjAoAOP17ftAs
-                                    /BWAoA9FcIDwh9U5owBAzgKI8Ie3+D0AMUJgvvDP2CTBnIaXc8INQL6ToFNjjTDxHIU/HM0UNwB5
-                                    bgJGtckHQh/O7b8KgOAEoQ8N80MBgP0ho+gJfDh+eFQAAOEKjYJfAQCEPTQLfQUACixewQ/2CQUA
-                                    EPx9ihvXzOP2z9TvAYBewSn8BQUoAAgIzxbhjwIAVA4T4S/8QQEAJ3+EP935EiA2TuGP+YsbAADh
-                                    D24AAKd/wQ8KAAhTBD8oAIDCIvhBAQCEjvEHBQBA4IMCAGzT6fpf0IMCkHJztnkhXAEFoOGJTBlA
-                                    +ANH+EVA58L/1f8fCH9AASgS/koAAApA0/AHAAVAcQAABUCIg7kHKAAAgAIAXMVPAIACAAAh+ahL
-                                    ATAxAeyxvMJvAgRsrns/+hBguAEACFR85qb/DigATk/HTyLAnoDeVTCwzyoAAE7poAAAKBSgAITl
-                                    WgqENvZZBcCGAYDwVwAAAAWAoNyEAE7/CoDQMzkBhL8CAADCXwHAYgHrAM9RATBJAesb464ApOFL
-                                    byA4hBEKAIDwVwIczuLz54BrbzhArHU4hBMKgIYJCqlxZu3+Oo3113wEAAAKAIRp7kBvV53c7UcK
-                                    QMiQczUFgAIAAA5JCgAWHcAVfAygAAhZAHslCoA2CYACAAAObgoAAMTgYwAFoEyLHMYJAAUAgGfK
-                                    9Z//cwvgYPISfwuA7xabxQL7Qn3XP+s6HQUgcYsFeob9qv++fUkBIPjCBewbO15j1EJwxc2kvxCo
-                                    ALBpU7HQEPr5X791rAAAUDT0f/LeFAEFwOJ+kcUD9oUq7/fUfuYLygqAhWyhgf3CrcDLr739gexu
-                                    0QLYQ5oWAQXAQt12msYmieenCKAAWKRtNoVhLmFPUQQuPlB5NgqASYC5hLngRoAuBcDi3KdD0zaf
-                                    MB/6FYH2XwS8W5jYmMB8ELj93BJNHIvTxmqzx/5irH9TJooXgEoL0wZjTmFdYtzDuJsc29+X1mpe
-                                    YT5cfeqdicffnqgAtNmgM5aACl8EFP5kmAtj4T83Az8PJaBxAej4+7SH92x+0X4ujMP/rRnouSgB
-                                    DQtA183ZhDe/6DcXoq35EWh8TuyJrffhe/PFqATY8DEXuoV+5DLw7PcC/EbAN9waLkYbU+1NDKKs
-                                    sZF43YzDr19GFC0AHmzfMZnGlAZrK3PwR3o/1vBidw/zpROuiWnTxxx4df/IXAROFHm3j8kLgD/N
-                                    a6KD8FcE7I3NCkDFb96u+uJJ9Ime4Qs3M9lcql62K7//7qG0swgoAQvcCi3Gzybnys+uRsExE1CP
-                                    5xOYC2eKkI/2EhWAk1++GcknvokeZ9xs9sqlU3+cdWJvTFAAZtHJpwTY0OgZ/uZDnIJkbwxcAHZ/
-                                    BjcKT/pZdIHP4GNloxf+5oOypAAEDayIE8xNgBMMtcJfkMVdS/bFYAVg1+dvo+GEN9mFP/vDHyVA
-                                    AQgU/p0n/Cz2HqeNAOGvBFj759wTPACLEad/zIMa4yqwC90ACP++twBQ7fQv/BUsBSBAGFX48o0S
-                                    4Fkh/DHW5QqAz9+UgCjfA1CIsOcYczbfAJgUSgBkP/0LIvu9AhAgeIaJrgTYhBD+1h8xC4DwVwKu
-                                    fk9KDIIHktwAWIhKAGQ+/Qt/ZYwnC4ArOCUAhD9KQBH3Q4uw+wMfhQL7ivdyciwUJyGDfdENgIXo
-                                    tATmM0qaArBqEXrAa8fBpgn2HQh3A2AR1iwBniuR57D5aV/khQJgESoBAEpAswIgQJQAcPqHpjcA
-                                    FqES4BljTVH1+bWeIzcNXAmAQGvVXEV+FLsBQAkAwQGNCoBF2GvcPG9zDszNxAVgemhluQWgw/y0
-                                    90CAGwDibWIz6evGM8McZWEB0MCVAMwxp39wA4ASgLkF5mv1AqCBKwEWao+5NIo+I/MO8+UJd3Mg
-                                    1WRdEdjTQrDBHeY2itP7oAKgUSkBQgxlB3q4aeA2ukVzwIYMkKAA2PCVgKhFUDmtzfNF1hQoAFgE
-                                    FirmGTQsAPOP/+FEBkDwArDqS2UKQd6TT7RnZg4BV+997feVXR8BTKWgbQlwPcvKOWZ+QfAC4JbA
-                                    TYC2DqAAKATNSoBTGpBlz1MAFAILIuDp2zxAAECDAvCoEAiDniUAwL7WrAC4JchdApzWABQAtwSJ
-                                    S4DGjueIfU4BcEtg47ZYAbIWgG6bcqdCUPX7AIocyiRcdAPQeTFV/9jAlwIB+LIAaNS1bwkilYBx
-                                    8L8NwCcF4PfmrAjULARuAgDsYf+4PxEWNvrvxyLLn+edhRaQOWkNAhcXgJ+UAgvw+/GIWgiGZwfA
-                                    /Y1/digCaQuBEgCgAHCoEJwuBUoAgAJAkFKwuxAoAQAKAAoBAArA3lPodyGoEKwtBW4BABSAEBSC
-                                    50rBuGjMjTOAAqAQNCwESgCAApCqECgFj8diPDG2xhLopO13re5FH6AQe/2WQAkAUAAUAoUAwOlf
-                                    Aaj1kJUCYwGgAGh+QhDA6V8BMBmUAgDBrwAsNT9i/+U8hQBA6CsAJpFCYLERzDRfPTvOFIDOPzbm
-                                    YwOoEUKCJF/44wbALQEAPOumCW4pBH/+r1sBAnMOz90NAB8+NoCIfAyAAvBGqAmx60qBsQSqFy7c
-                                    AGjgCgEAnQsAPy8ESgH8f428uyYcQvKc/j2nC9wKTozOpcBrAmB7AbD5A06n4AbAAmw2Tgog5iD2
-                                    dwUAGy8IKew3nQrAsABTbVBX/JIiixGwryfkpwB4FOZT8JNsDl8RNH4iIO6hhcAFwAKs1aI9A4CC
-                                    on8HwJXRuvEQ7GD/MY4KQOhTo8kDKLd4rs1uAHD6B6dX40eyAuAWwPuHCqdF68+hRQEQgiXet4UE
-                                    9h/jxfICMEwq7xcK3ALgOSoAQjH1+7SQwN5jnNhWAIYJJvyhyOlRuO0dH/tWgRsAJcD7AiVA+Av/
-                                    hgVg5YSbhRbPqvdiIYESYDw4VgCGyXfk9Qt/cAuZbf+ybxW8AVhdAqbFYxGBEuDkT7wCsCOUZqKF
-                                    Y/GAEPS+HVyOuBefmKPRorGI4GfrYi5c1x3WnVtLNwApHnKkU/bO12IRwZn14UeU7VtuAA428UeT
-                                    dhRZLBYRxA3JUfR9oQCkLAG7ysA8PJ7A+b2n0kcCc9PzoFkBOFUCvpvYI9jCsIAg796TuQj4yFIB
-                                    KF8CIoe6BQQ19p5MRWBuHn8OuQVbiBg3qLyGIv/47+7XZu9SAEwI4wXt1lLXn1CydwVyD7wQfePU
-                                    AoLda6ral5J/8t+1dykAFqPgB+vrI86XksfCf7f9i/C/CVAJsHig674zE71W+1dCtySTpvvEMQYg
-                                    rCKf7IW/AmACed+geGMPy+CedCJNiwbYuBZ9FGkPcwOgmXtvIMwwXm4A3AhYMNAt1NwG2MfcADg1
-                                    O/GDkMO4uAGINgGnhQK4DbCf0aMARC4DFgkoAsIfBeDwJPX3rYGr1/ts9n5RAEpN3mkhAG4D7HcK
-                                    gGIA8M4+4ieUUAAA3AoIfhQAALcCQh8FAKBlGThdCAS+AgBAg0Ig8Pl3Mszp91gAQDc3QwAACgAA
-                                    oAAAAAoAAKAAAAAKAACgAAAACgAAoAAAAAoAAKAAAAAKAACgAAAA7/lLgAEAAvBCG9O0l6EAAAAA
-                                    SUVORK5CYII=" transform="matrix(1 0 0 1 -0.0233 0.3488)">
-                                    </image>
-                                        </svg>
+                        <div class="delivery-cards p-2" v-for="order in deliveryOrders" :key="order.id">
+                            <!-- Scrollable content within each card -->
+                            <div class="card-scrollable-content" @click="navigateToPos(order.id)">
+                                <div class="symbol"></div>
+                                <div class="order-no">
+                                    <span class="light">Order #: </span>
+                                    <span class="order-id heavy">{{ order.id }}</span>
                                 </div>
-                                <div class="order-no">  <span class="light">Order #: </span><span class="order-id heavy">{{ order.id }}</span></div>
-                                <div class="customer d-flex flex-column align-items-center mt-2 ">
+                                <div class="customer d-flex flex-column align-items-center mt-2">
                                     <span class="light">Area: </span>
                                     <span class="customer-name heavy">{{ order.area }}</span>
                                 </div>
-                                <div class="amount mt-2 "><span class="light">Amount: </span><span class="amount-value heavy">{{ order.totalPay }} AED</span></div> 
-                                <div class="driver d-flex flex-column align-items-center mt-2 ">
+                                <div class="amount mt-2">
+                                    <span class="light">Amount: </span>
+                                    <span class="amount-value heavy">{{ order.totalPay }} AED</span>
+                                </div>
+                                <div class="driver d-flex flex-column align-items-center mt-2">
                                     <span class="light">Address: </span>
-                                    <span class="customer-name heavy"> {{ order.build }}, Floor {{ order.floor }}, Flat {{ order.flat }}</span>
+                                    <span class="customer-name heavy">{{ order.build }}, Floor {{ order.floor }}, Flat {{ order.flat }}</span>
                                 </div>
                                 <div class="opencard mt-1">
                                     <span>OPEN</span>
@@ -234,6 +126,76 @@ export default {
 }
 </script>
 
+
 <style scoped>
-/* Your existing styles here */
+.delivery-cards {
+    width: 250px; 
+    height: 300px; 
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    margin: 10px;
+    overflow: hidden; 
+    display: flex;
+    flex-direction: column;
+}
+
+.card-scrollable-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+    justify-content: space-around;
+    overflow-x: hidden;
+}
+
+.card-scrollable-content::-webkit-scrollbar {
+    width: 6px;
+}
+
+.card-scrollable-content::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 3px;
+}
+
+.card-scrollable-content::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 3px;
+}
+
+.card-scrollable-content::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}
+
+.order-no, .customer, .amount, .driver {
+    width: 100%;
+    text-align: center;
+}
+
+.opencard {
+    background: #4CAF50;
+    color: white;
+    padding: 6px 12px;
+    border-radius: 4px;
+    font-weight: bold;
+    margin-top: 8px;
+    text-align: center;
+}
+
+.heavy {
+    font-weight: 600;
+}
+
+.light {
+    color: #666;
+    font-size: 0.9em;
+}
+
+.cards-container {
+    display: flex;
+    flex-wrap: wrap;
+    padding: 10px;
+}
 </style>

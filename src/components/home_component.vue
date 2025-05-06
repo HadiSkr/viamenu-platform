@@ -1279,10 +1279,7 @@
                     
                 </div>
             </div>
-            
-            <div class="txtfooter d-flex flex-row justify-content-center align-items-center">
-                Powered By: VIA UNiFi INFORMATION TECHNOLOGY
-            </div>
+          
         </div>
     </div>
 

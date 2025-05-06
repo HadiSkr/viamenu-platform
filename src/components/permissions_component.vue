@@ -51,13 +51,6 @@
         </div>
       </div>
     </div>
-
-    <!-- Footer -->
-    <div class="home_body d-flex flex-column justify-content-between">
-      <div class="txtfooter d-flex flex-row justify-content-center align-items-center">
-        Powered By: UNiFi Middle East
-      </div>
-    </div>
   </div>
 </template>
 
@@ -179,7 +172,7 @@ export default {
       try {
         const token = localStorage.getItem('authToken');
         if (!token) {
-          this.$toast.warning('No token found. Please log in again.');
+          this.$toast.error('No token found. Please log in again.');
           return;
         }
 

@@ -72,13 +72,6 @@
           </div>
         </div>
       </div>
-  
-      <!-- Footer -->
-      <div class="home_body d-flex flex-column justify-content-between">
-        <div class="txtfooter d-flex flex-row justify-content-center align-items-center">
-          Powered By: UNiFi Middle East
-        </div>
-      </div>
     </div>
   </template>
   

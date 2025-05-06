@@ -108,6 +108,7 @@
         return {
     showTableModal: false,
     showKeypad: false,
+    isSuspend: false,
     tableName: '',
     branchId: localStorage.getItem('branchId'),
     tables: [],
@@ -117,6 +118,7 @@
       },
       mounted() {
         this.fetchTables();
+        this.isSuspend = localStorage.getItem('isWaiterSuspended');
       },
       methods: {
               openTableModal() {
@@ -133,7 +135,6 @@
       // },
       openKeypad() {
   this.showKeypad = true;
-  // Focus the input and move cursor to end
   this.$nextTick(() => {
     const input = this.$refs.tableNameInput;
     if (input) {
@@ -150,13 +151,18 @@
         this.closeKeypad();
       },
       async handleSubmit() {
+        console.log(this.isSuspend);
+        if(this.isSuspend == 1){
+          this.$toast.error('your account is not activated');
+          return;
+        }
   if (!this.tableName.trim()) {
-    this.$toast.warning('Please enter a table name');
+    this.$toast.error('Please enter a table name');
     return;
   }
 
   try {
-    const token = localStorage.getItem('authToken');
+    const token = localStorage.getItem('waiterToken');
     const url = this.isEditing 
       ? `${this.$BASE_API_URL}/api/tables/${this.currentTableId}?appId=${1}`
       : `${this.$BASE_API_URL}/api/tables?appId=${1}`;
@@ -171,6 +177,7 @@
       },
       body: JSON.stringify({
         branchId: this.branchId,
+        waiterId: localStorage.getItem('waiterId'),
         name: this.tableName
       })
     });
@@ -191,10 +198,11 @@
 },
         async fetchTables() {
           try {
-            console.log("13");
             const token = localStorage.getItem('authToken');
-            //const appId = localStorage.getItem('appId');
-            const response = await fetch(`${this.$BASE_API_URL}/api/tables?appId=${1}`, {
+            console.log(token);
+
+            const appId = localStorage.getItem('appId');
+            const response = await fetch(`${this.$BASE_API_URL}/api/tables?appId=${appId}`, {
               method: 'GET',
               headers: {
                 'Content-Type': 'application/json',
@@ -272,6 +280,10 @@
           this.$router.push({ name: "AddTableComponent" });
         },
         async handleEdit(table) {
+          if(this.isSuspend){
+          this.$toast.error('your account is not activated');
+          return;
+        }
   try {
     const token = localStorage.getItem('authToken');
     const response = await fetch(`${this.$BASE_API_URL}/api/tables/${table.id}?appId=${1}`, {
@@ -298,7 +310,7 @@
           if (!confirm(`Are you sure you want to delete ${table.name}?`)) return;
           
           try {
-            const token = localStorage.getItem('authToken');
+            const token = localStorage.getItem('waiterToken');
             const response = await fetch(`${this.$BASE_API_URL}/api/tables/${table.id}?appId=${1}`, {
               method: 'DELETE',
               headers: {

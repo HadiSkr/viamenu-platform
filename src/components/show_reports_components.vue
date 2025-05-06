@@ -57,7 +57,7 @@
         // const userPermissions = JSON.parse(localStorage.getItem('userPermissions') || '[]');
         
         // if (!userPermissions.includes(report.permissionId)) {
-        //   this.$toast.warning('You do not have permission to access this report');
+        //   this.$toast.error('You do not have permission to access this report');
         //   return;
         // }
         this.$router.push({ 

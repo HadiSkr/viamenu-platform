@@ -51,7 +51,7 @@ export default {
     async handleSubmit() {
       // Validate password confirmation
       if (this.form.password !== this.form.confirmPassword) {
-        this.$toast.warning('Passwords do not match!');
+        this.$toast.error('Passwords do not match!');
         return;
       }
 

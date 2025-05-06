@@ -171,15 +171,19 @@ removeBackdrop() {
     async handleLogin() {
       // Validate form inputs
       if (!this.form.username || !this.form.password) {
-        this.$toast.warning('Please fill in all fields.');
+        this.$toast.error('Please fill in all fields.');
         return;
       }
 
       const payload = {
         email: this.form.username,
         password: this.form.password,
+        isWaiterLogin: false,
       };
-
+      if(this.isWaiterLogin){
+        payload.appId = localStorage.getItem('appId');
+        payload.isWaiterLogin = true;
+      }
       const headers = {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
@@ -203,19 +207,26 @@ removeBackdrop() {
         this.userData = loginData.data;
 
         // Store user data
-        
+        if(this.isWaiterLogin){
+          localStorage.setItem('waiterId', this.userData.user.waiter.id);
+          localStorage.setItem('waiterToken', this.userData.token);
+          localStorage.setItem('isWaiterSuspended', this.userData.user.waiter.isSuspend ? '1' : '0');
+        }
+        else{
         localStorage.setItem('userPermissions', JSON.stringify(this.userData.user.permissions));
         localStorage.setItem('authToken', this.userData.token);
         localStorage.setItem('lang', this.userData.user.langId);
         localStorage.setItem('userId', this.userData.user.id);
         localStorage.setItem('username', this.userData.user.name); 
+        const expiresInHours = 2; 
+        const expiryTimestamp = Date.now() + (expiresInHours * 60 * 60 * 1000);
+        localStorage.setItem('tokenExpiry', expiryTimestamp);
+
+        }
+       
         const apps = this.userData.user.apps;
         console.log(apps);
-        if(apps.length>0){
-        const firstKey = Object.keys(apps)[0]; 
-        const appId = apps[firstKey][0]; 
-        localStorage.setItem('appId', appId);
-        }
+       
         const appBranches = this.userData.user.apps['1'];
         if(!this.isWaiterLogin){
           await this.fetchAndStoreLanguages();
@@ -240,79 +251,93 @@ removeBackdrop() {
     },
 
     async storeBranchDetails(branchId) {
-      try {
-        const token = localStorage.getItem('authToken');
-        const response = await fetch(`${BASE_API_URL}/api/branches/${branchId}`, {
-          method: 'GET',
-          headers: {
-            'Authorization': `Bearer ${token}`,
-            'Accept': 'application/json',
-          },
-        });
+  try {
+    const token = localStorage.getItem('authToken');
+    const response = await fetch(`${BASE_API_URL}/api/branches/${branchId}/name-id`, {
+      method: 'GET',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Accept': 'application/json',
+      },
+    });
 
-        let branchName = `Branch ${branchId}`; // Default name
-        
-        if (response.ok) {
-          const branchData = await response.json();
-          branchName = branchData.data.name || branchName;
-        }
+    let branchName = `Branch ${branchId}`;
+    let appId = null;
+    
+    if (response.ok) {
+      console.log(response);
+      const branchData = await response.json();
+      branchName = branchData.data.name || branchName;
+      appId = branchData.data.appId; 
+    }
 
-        // Store branch details in localStorage
-        localStorage.setItem('branchId', branchId);
-        localStorage.setItem('branchName', branchName);
+    // Store branch details in localStorage
+    localStorage.setItem('branchId', branchId);
+    localStorage.setItem('branchName', branchName);
+    if (appId) {
+      localStorage.setItem('appId', appId);
+    }
 
-      } catch (error) {
-        console.error('Error fetching branch details:', error);
-        // Fallback - store just the ID and default name
-        localStorage.setItem('branchId', branchId);
-        localStorage.setItem('branchName', `Branch ${branchId}`);
-      }
-    },
+  } catch (error) {
+    console.error('Error fetching branch details:', error);
+    // Fallback - store just the ID and default name
+    localStorage.setItem('branchId', branchId);
+    localStorage.setItem('branchName', `Branch ${branchId}`);
+  }
+},
 
     async fetchBranchDetails(branchIds) {
-      try {
-        const token = localStorage.getItem('authToken');
-        const branches = [];
+  try {
+    const token = localStorage.getItem('authToken');
+    const branches = [];
 
-        // Fetch details for each branch
-        for (const branchId of branchIds) {
-          const response = await fetch(`${BASE_API_URL}/api/branches/${branchId}`, {
-            method: 'GET',
-            headers: {
-              'Authorization': `Bearer ${token}`,
-              'Accept': 'application/json',
-            },
-          });
+    for (const branchId of branchIds) {
+     const response = await fetch(`${BASE_API_URL}/api/branches/${branchId}/name-id`, {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Accept': 'application/json',
+        },
+      });
 
-          if (response.ok) {
-            const branchData = await response.json();
-            branches.push({
-              id: branchData.data.id,
-              name: branchData.data.name || `Branch ${branchData.data.id}`,
-            });
-          } else {
-            console.error(`Failed to fetch branch ${branchId}:`, response.statusText);
-            branches.push({
-              id: branchId,
-              name: `Branch ${branchId}`,
-            });
-          }
-        }
-
-        this.branches = branches;
-      } catch (error) {
-        console.error('Error fetching branches:', error);
-        // Fallback - create basic branch objects with just IDs
-        this.branches = branchIds.map(id => ({ id, name: `Branch ${id}` }));
+      if (response.ok) {
+        const branchData = await response.json();
+        branches.push({
+          id: branchData.data.id,
+          name: branchData.data.name || `Branch ${branchData.data.id}`,
+          appId: branchData.data.appId 
+        });
+      } else {
+        console.error(`Failed to fetch branch ${branchId}:`, response.statusText);
+        branches.push({
+          id: branchId,
+          name: `Branch ${branchId}`,
+          appId: null
+        });
       }
-    },
+    }
 
-    selectBranch(branch) {
-      // Store selected branch details
-      localStorage.setItem('branchId', branch.id);
-      localStorage.setItem('branchName', branch.name);
-      this.redirectAfterLogin();
-    },
+    this.branches = branches;
+  } catch (error) {
+    console.error('Error fetching branches:', error);
+    this.branches = branchIds.map(id => ({ 
+      id, 
+      name: `Branch ${id}`,
+      appId: null 
+    }));
+  }
+},
+
+selectBranch(branch) {
+  localStorage.setItem('branchId', branch.id);
+  localStorage.setItem('branchName', branch.name);
+  
+  if (branch.appId) {
+    localStorage.setItem('appId', branch.appId);
+  }
+  
+  this.redirectAfterLogin();
+},
 
     redirectAfterLogin() {
       if (this.isWaiterLogin) {

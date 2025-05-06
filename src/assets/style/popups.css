@@ -968,6 +968,10 @@ body {
   width: 675px;
   height: 210px;
   max-width: 675px;
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translate(-50%, 0%);
 }
 
 #keypad .modal-content {

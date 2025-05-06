@@ -24,7 +24,7 @@
             <td>{{ customer.id }}</td>
             <td>{{ customer.name }}</td>
             <td>{{ customer.phone }}</td>
-            <td>{{ customer.area +  customer.street + customer.build + customer.flat + customer.floor}}</td>
+            <td>{{ customer.area + ' - ' +  customer.street + ' - ' + customer.build + ' - ' + customer.flat + ' - ' + customer.floor}}</td>
             <td>{{ formatDate(customer.registration_date) }}</td>
             <td :class="customer.isSuspend ? 'text-danger' : 'text-success'">
               {{ customer.isSuspend ? 'Suspended' : 'Active' }}
