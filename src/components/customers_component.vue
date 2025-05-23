@@ -10,7 +10,7 @@
       <table id="customerTable">
         <thead>
           <tr>
-            <th>ID</th>
+            <!-- <th>ID</th> -->
             <th>Name</th>
             <th>Phone</th>
             <th>Address</th>
@@ -21,7 +21,7 @@
         </thead>
         <tbody>
           <tr v-for="(customer, index) in customers" :key="index">
-            <td>{{ customer.id }}</td>
+            <!-- <td>{{ customer.id }}</td> -->
             <td>{{ customer.name }}</td>
             <td>{{ customer.phone }}</td>
             <td>{{ customer.area + ' - ' +  customer.street + ' - ' + customer.build + ' - ' + customer.flat + ' - ' + customer.floor}}</td>
@@ -45,10 +45,11 @@
                 @click="handleToggleStatus(customer)"
                 :class="customer.isSuspend ? 'activate-btn' : 'suspend-btn'"
               >
+
                 <img 
-                  :src="customer.isSuspend ? 
-                    'https://cdn-icons-png.flaticon.com/512/1828/1828640.png' : 
-                    'https://cdn-icons-png.flaticon.com/512/1828/1828765.png'" 
+                  :src="customer.isSuspend 
+                    ? require('@/assets/activate_icon.png') 
+                    : require('@/assets/suspend_icon.png')" 
                   :alt="customer.isSuspend ? 'Activate' : 'Suspend'"
                 >
                 {{ customer.isSuspend ? 'Activate' : 'Suspend' }}
@@ -90,6 +91,8 @@
       },
       async fetchCustomers() {
         try {
+          this.$root.isLoading = true; 
+          this.loading = true;
           const token = localStorage.getItem('authToken'); 
           const response = await fetch(`${this.$BASE_API_URL}/api/customers`, {
             method: 'GET',
@@ -109,6 +112,10 @@
           console.error('Error fetching customers:', error);
           this.$toast.error('Failed to load customer data');
         }
+        finally {
+      this.$root.isLoading = false;
+      this.loading = false;
+    }
       },
       formatDate(dateString) {
         const date = new Date(dateString);
@@ -119,20 +126,34 @@
         });
       },
       navigateToAddCustomer() {
+        if (!this.$hasPermission('create customers')){
+        this.$toast.error('Not Permitted');
+        return;
+    }
         this.$router.push({ name: "AddCustomerComponent" });
       },
       handleEdit(customer) {
+          if (!this.$hasPermission('edit customers')){
+        this.$toast.error('Not Permitted');
+        return;
+    }
         this.$router.push({ 
           name: "EditCustomerComponent", 
           params: { id: customer.id } 
         });
       },
       async handleDelete(customer) {
+          if (!this.$hasPermission('delete customers')){
+        this.$toast.error('Not Permitted');
+        return;
+    }
         if (!confirm(`Are you sure you want to delete ${customer.name}?`)) {
           return;
         }
         
         try {
+          this.$root.isLoading = true; 
+          this.loading = true;
           const token = localStorage.getItem('authToken');
           const response = await fetch(`${this.$BASE_API_URL}/api/customers/${customer.id}`, {
             method: 'DELETE',
@@ -152,9 +173,19 @@
           console.error('Error deleting customer:', error);
           this.$toast.error('Failed to delete customer');
         }
+        finally {
+      this.$root.isLoading = false;
+      this.loading = false;
+    }
       },
       async handleToggleStatus(customer) {
     try {
+        if (!this.$hasPermission('suspend customers') && !this.$hasPermission('activate customers')){
+        this.$toast.error('Not Permitted');
+        return;
+    }
+      this.$root.isLoading = true; 
+          this.loading = true;
         const token = localStorage.getItem('authToken');
         const endpoint = `/api/customers/set_suspend/${customer.id}`;
         const newStatus = !customer.isSuspend;  
@@ -181,6 +212,10 @@
     } catch (error) {
         console.error('Error updating customer status:', error);
         this.$toast.error('Failed to update customer status');
+    }
+    finally {
+      this.$root.isLoading = false;
+      this.loading = false;
     }
 }
     },
@@ -210,42 +245,7 @@
     border-radius: 5px;
     margin-top: 0.5rem;
   }
-  .action-buttons {
-    display: flex;
-    gap: 8px;
-  }
-  .action-buttons button {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    padding: 4px 8px;
-    border-radius: 4px;
-    background-color: #f8f9fa;
-    border: none;
-    cursor: pointer;
-    transition: all 0.2s ease;
-  }
-  .action-buttons button:hover {
-    background-color: #e9ecef;
-    transform: scale(1.05);
-  }
-  .action-buttons button:hover::after {
-    content: attr(data-tooltip);
-    position: absolute;
-    bottom: -25px;
-    left: 50%;
-    transform: translateX(-50%);
-    background-color: #333;
-    color: #fff;
-    padding: 5px;
-    border-radius: 4px;
-    font-size: 12px;
-    white-space: nowrap;
-  }
-  .action-buttons button img {
-    width: 20px;
-    height: 20px;
-  }
+
   /* Status colors */
   .text-success {
     color: #28a745;
@@ -262,5 +262,9 @@
   }
   .activate-btn {
     color: #28a745;
+  }
+  .action-buttons button[data-tooltip="Suspend"] img {
+
+    filter: none; 
   }
   </style>

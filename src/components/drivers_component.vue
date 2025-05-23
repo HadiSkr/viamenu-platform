@@ -85,42 +85,68 @@
         });
       },
       async fetchDrivers() {
-        try {
-          const token = localStorage.getItem('authToken'); 
-          const response = await fetch(`${this.$BASE_API_URL}/api/drivers`, {
+    try {
+        this.$root.isLoading = true;
+        this.loading = true;
+        const token = localStorage.getItem('authToken');
+        const branchId = localStorage.getItem('branchId'); 
+        const appId = localStorage.getItem('appId'); 
+        
+        if (!branchId) {
+            throw new Error('Branch ID not found in localStorage');
+        }
+
+        const response = await fetch(`${this.$BASE_API_URL}/api/drivers?appId=${appId}?branchId=${branchId}`, {
             method: 'GET',
             headers: {
-              'Content-Type': 'application/json',
-              Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${token}`,
             },
-          });
-  
-          if (!response.ok) {
+        });
+
+        if (!response.ok) {
             throw new Error('Failed to fetch drivers');
-          }
-  
-          const { data } = await response.json();
-          this.drivers = data;
-        } catch (error) {
-          console.error('Error fetching drivers:', error);
-          this.$toast.error('Failed to load drivers data');
         }
-      },
+
+        const { data } = await response.json();
+        this.drivers = data;
+    } catch (error) {
+        console.error('Error fetching drivers:', error);
+        this.$toast.error('Failed to load drivers data');
+    } finally {
+        this.$root.isLoading = false;
+        this.loading = false;
+    }
+},
       navigateToAddDriver() {
+         if (!this.$hasPermission('create drivers')){
+        this.$toast.error('Not Permitted');
+        return;
+    }
         this.$router.push({ name: "AddDriverCompamiesComponent" });
       },
       handleEdit(driver) {
+         if (!this.$hasPermission('edit drivers')){
+        this.$toast.error('Not Permitted');
+        return;
+    }
         this.$router.push({ 
           name: "EditDriverCompamiesComponent", 
           params: { id: driver.id } 
         });
       },
       async handleDelete(driver) {
+         if (!this.$hasPermission('delete drivers')){
+        this.$toast.error('Not Permitted');
+        return;
+    }
         if (!confirm(`Are you sure you want to delete ${driver.name}?`)) {
           return;
         }
         
         try {
+          this.$root.isLoading = true; 
+          this.loading = true;
           const token = localStorage.getItem('authToken');
           const response = await fetch(`${this.$BASE_API_URL}/api/drivers/${driver.id}`, {
             method: 'DELETE',
@@ -140,9 +166,15 @@
           console.error('Error deleting driver:', error);
           this.$toast.error('Failed to delete driver');
         }
+        finally {
+      this.$root.isLoading = false;
+      this.loading = false;
+    }
       },
       async handleToggleStatus(driver) {
         try {
+          this.$root.isLoading = true; 
+          this.loading = true;
           const token = localStorage.getItem('authToken');
           const endpoint = driver.isSuspend 
             ? `/api/drivers/activate/${driver.id}`
@@ -166,6 +198,10 @@
           console.error('Error updating driver status:', error);
           this.$toast.error('Failed to update driver status');
         }
+        finally {
+      this.$root.isLoading = false;
+      this.loading = false;
+    }
       }
     },
   };
@@ -204,13 +240,11 @@
     gap: 4px;
     padding: 4px 8px;
     border-radius: 4px;
-    background-color: #f8f9fa;
     border: none;
     cursor: pointer;
     transition: all 0.2s ease;
   }
   .action-buttons button:hover {
-    background-color: #e9ecef;
     transform: scale(1.05);
   }
   .action-buttons button:hover::after {

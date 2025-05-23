@@ -21,7 +21,7 @@
               <div class="form-row">
                 <div class="form-group col-md-12">
                   <label for="email">Email</label>
-                  <input type="email" class="form-control" id="email" v-model="form.email" placeholder="Enter Email Address" required>
+                  <input type="email" class="form-control" id="email" v-model="form.email" placeholder="Enter Email Address">
                 </div>
               </div>
   
@@ -96,45 +96,59 @@
         }, 1000);
       },
       async handleRegister() {
-        // Validate passwords match
-        if (this.form.password !== this.form.password_confirmation) {
-          this.$toast.error('Passwords do not match.');
-          return;
-        }
-  
-        // Prepare payload
-        const payload = {
-          name: this.form.name,
-          email: this.form.email,
-          password: this.form.password,
-          password_confirmation: this.form.password_confirmation,
-        };
-  
-        try {
-          const token = localStorage.getItem('authToken'); 
-  
-          const response = await fetch(`${this.$BASE_API_URL}/api/users`, {
+    if (this.form.password !== this.form.password_confirmation) {
+        this.$toast.error('Passwords do not match.');
+        return;
+    }
+
+    const branchId = localStorage.getItem('branchId');
+    const appId = localStorage.getItem('appId');
+    
+    if (!appId) {
+        this.$toast.error('App ID is required');
+        return;
+    }
+
+    // Prepare payload
+    const payload = {
+        name: this.form.name,
+        email: this.form.email,
+        password: this.form.password,
+        password_confirmation: this.form.password_confirmation,
+        appId: appId, // Include appId from localStorage
+        branchId: branchId // Include branchId if exists
+    };
+
+    try {
+        this.$root.isLoading = true;
+        this.loading = true;
+        const token = localStorage.getItem('authToken');
+
+        const response = await fetch(`${this.$BASE_API_URL}/api/users`, {
             method: 'POST',
             headers: {
-              'Content-Type': 'application/json',
-              Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${token}`,
             },
             body: JSON.stringify(payload),
-          });
-  
-          const data = await response.json();
-  
-          if (response.ok) {
-            this.$toast.success('Registration successful!');
-            this.$router.push('/users'); 
-          } else {
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            this.$toast.success('User created successfully!');
+            this.$router.push('/users');
+        } else {
             this.$toast.error('Registration failed: ' + (data.message || 'Unknown error'));
-          }
-        } catch (error) {
-          console.error('Error:', error);
-          this.$toast.error('An error occurred. Please try again.');
         }
-      },
+    } catch (error) {
+        console.error('Error:', error);
+        this.$toast.error('An error occurred. Please try again.');
+    } finally {
+        this.$root.isLoading = false;
+        this.loading = false;
+    }
+},
       clearForm() {
         this.$router.go(-1);
         this.form = {

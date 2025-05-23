@@ -84,6 +84,8 @@ export default {
       this.error = null;
       
       try {
+        this.$root.isLoading = true; 
+          this.loading = true;
         const token = localStorage.getItem('authToken');
         const response = await fetch(`${this.$BASE_API_URL}/api/drivers`, {
           method: 'GET',
@@ -108,8 +110,9 @@ export default {
         console.error('Error fetching drivers:', error);
         this.error = error.message;
       } finally {
-        this.loading = false;
-      }
+      this.$root.isLoading = false;
+      this.loading = false;
+    }
     },
     selectDriver(driverId) {
       this.selectedDriverId = driverId;

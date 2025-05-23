@@ -61,7 +61,7 @@
         <table id="tablesTable">
           <thead>
             <tr>
-              <th>ID</th>
+              <!-- <th>ID</th> -->
               <th>Name</th>
               <th>Waiter</th>
               <th>User</th>
@@ -70,7 +70,7 @@
           </thead>
           <tbody>
             <tr v-for="(table, index) in tables" :key="index">
-              <td>{{ table.id }}</td>
+              <!-- <td>{{ table.id }}</td> -->
               <td>{{ table.name }}</td>
               <td>
                 <span v-if="table.waiter">{{ table.waiter.name }}</span>
@@ -122,7 +122,13 @@
       },
       methods: {
               openTableModal() {
-        this.showTableModal = true;
+        //this.showTableModal = true;
+        if (!this.$hasPermission('create tables')){
+        this.$toast.error('Not Permitted');
+        return;
+    }
+        this.$router.push({ name: "PosComponent", params: { showmodal: true} });
+
       },
       closeTableModal() {
   this.showTableModal = false;
@@ -151,93 +157,101 @@
         this.closeKeypad();
       },
       async handleSubmit() {
-        console.log(this.isSuspend);
-        if(this.isSuspend == 1){
-          this.$toast.error('your account is not activated');
-          return;
-        }
-  if (!this.tableName.trim()) {
-    this.$toast.error('Please enter a table name');
-    return;
-  }
+        this.$router.push({ name: "PosComponent", params: { showmodal: true} });
 
-  try {
-    const token = localStorage.getItem('waiterToken');
-    const url = this.isEditing 
-      ? `${this.$BASE_API_URL}/api/tables/${this.currentTableId}?appId=${1}`
-      : `${this.$BASE_API_URL}/api/tables?appId=${1}`;
+  //       console.log(this.isSuspend);
+  //       if(this.isSuspend == 1){
+  //         this.$toast.error('your account is not activated');
+  //         return;
+  //       }
+  // if (!this.tableName.trim()) {
+  //   this.$toast.error('Please enter a table name');
+  //   return;
+  // }
+
+  // try {
+  //   const token = localStorage.getItem('waiterToken');
+  //   const url = this.isEditing 
+  //     ? `${this.$BASE_API_URL}/api/tables/${this.currentTableId}?appId=${1}`
+  //     : `${this.$BASE_API_URL}/api/tables?appId=${1}`;
       
-    const method = this.isEditing ? 'PUT' : 'POST';
+  //   const method = this.isEditing ? 'PUT' : 'POST';
     
-    const response = await fetch(url, {
-      method,
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`,
-      },
-      body: JSON.stringify({
-        branchId: this.branchId,
-        waiterId: localStorage.getItem('waiterId'),
-        name: this.tableName
-      })
-    });
+  //   const response = await fetch(url, {
+  //     method,
+  //     headers: {
+  //       'Content-Type': 'application/json',
+  //       'Authorization': `Bearer ${token}`,
+  //     },
+  //     body: JSON.stringify({
+  //       branchId: this.branchId,
+  //       waiterId: localStorage.getItem('waiterId'),
+  //       name: this.tableName
+  //     })
+  //   });
 
-    if (!response.ok) {
-      throw new Error(this.isEditing ? 'Failed to update table' : 'Failed to create table');
-    }
+  //   if (!response.ok) {
+  //     throw new Error(this.isEditing ? 'Failed to update table' : 'Failed to create table');
+  //   }
 
-    const data = await response.json();
-    this.$emit(this.isEditing ? 'table-updated' : 'table-added', data.data);
-    this.closeTableModal();
-    this.$toast.success(this.isEditing ? 'Table updated successfully' : 'Table created successfully');
-    this.fetchTables();
-  } catch (error) {
-    console.error(`Error ${this.isEditing ? 'updating' : 'creating'} table:`, error);
-    this.$toast.error(`Failed to ${this.isEditing ? 'update' : 'create'} table`);
-  }
+  //   const data = await response.json();
+  //   this.$emit(this.isEditing ? 'table-updated' : 'table-added', data.data);
+  //   this.closeTableModal();
+  //   this.$toast.success(this.isEditing ? 'Table updated successfully' : 'Table created successfully');
+  //   this.$router.push('/pos');
+  //   this.fetchTables();
+  // } catch (error) {
+  //   console.error(`Error ${this.isEditing ? 'updating' : 'creating'} table:`, error);
+  //   this.$toast.error(`Failed to ${this.isEditing ? 'update' : 'create'} table`);
+  // }
 },
         async fetchTables() {
-          try {
-            const token = localStorage.getItem('authToken');
-            console.log(token);
+  try {
+    this.$root.isLoading = true;
+    this.loading = true;
+    const token = localStorage.getItem('authToken');
+    const appId = localStorage.getItem('appId');
+    const branchId = localStorage.getItem('WaiterBranchId'); 
 
-            const appId = localStorage.getItem('appId');
-            const response = await fetch(`${this.$BASE_API_URL}/api/tables?appId=${appId}`, {
-              method: 'GET',
-              headers: {
-                'Content-Type': 'application/json',
-                Authorization: `Bearer ${token}`,
-              },
-              
-            });
+    if (!branchId) {
+      throw new Error('WaiterBranchId not found in localStorage');
+    }
+
+    const response = await fetch(`${this.$BASE_API_URL}/api/tables?appId=${appId}&branchId=${branchId}`, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    if (!response.ok) throw new Error('Failed to fetch tables');
+
+    const { data } = await response.json();
     
-            if (!response.ok) throw new Error('Failed to fetch tables');
-    
-            const { data } = await response.json();
-            
-            // Fetch additional details for each table
-            this.tables = await Promise.all(
-              data.map(async (table) => {
-                const tableWithDetails = { ...table };
-                
-                // Fetch waiter details if waiterId exists
-                if (table.waiterId) {
-                  tableWithDetails.waiter = await this.fetchWaiter(table.waiterId);
-                }
-    
-                // Fetch user details if userId exists
-                if (table.userId) {
-                  tableWithDetails.user = await this.fetchUser(table.userId);
-                }
-    
-                return tableWithDetails;
-              })
-            );
-          } catch (error) {
-            console.error('Error fetching tables:', error);
-            this.$toast.error('Failed to load table data');
-          }
-        },
+    this.tables = await Promise.all(
+      data.map(async (table) => {
+        const tableWithDetails = { ...table };
+        
+        if (table.waiterId) {
+          tableWithDetails.waiter = await this.fetchWaiter(table.waiterId);
+        }
+
+        if (table.userId) {
+          tableWithDetails.user = await this.fetchUser(table.userId);
+        }
+
+        return tableWithDetails;
+      })
+    );
+  } catch (error) {
+    console.error('Error fetching tables:', error);
+    this.$toast.error('Failed to load table data');
+  } finally {
+    this.$root.isLoading = false;
+    this.loading = false;
+  }
+},
         async fetchWaiter(waiterId) {
           try {
             const token = localStorage.getItem('authToken');
@@ -280,11 +294,17 @@
           this.$router.push({ name: "AddTableComponent" });
         },
         async handleEdit(table) {
+          if (!this.$hasPermission('edit tables')){
+        this.$toast.error('Not Permitted');
+        return;
+    }
           if(this.isSuspend){
           this.$toast.error('your account is not activated');
           return;
         }
   try {
+    this.$root.isLoading = true; 
+          this.loading = true;
     const token = localStorage.getItem('authToken');
     const response = await fetch(`${this.$BASE_API_URL}/api/tables/${table.id}?appId=${1}`, {
       method: 'GET',
@@ -305,11 +325,21 @@
     console.error('Error fetching table details:', error);
     this.$toast.error('Failed to load table details');
   }
+  finally {
+      this.$root.isLoading = false;
+      this.loading = false;
+    }
 },
         async handleDelete(table) {
+          if (!this.$hasPermission('delete tables')){
+        this.$toast.error('Not Permitted');
+        return;
+    }
           if (!confirm(`Are you sure you want to delete ${table.name}?`)) return;
           
           try {
+            this.$root.isLoading = true; 
+          this.loading = true;
             const token = localStorage.getItem('waiterToken');
             const response = await fetch(`${this.$BASE_API_URL}/api/tables/${table.id}?appId=${1}`, {
               method: 'DELETE',
@@ -326,6 +356,10 @@
             console.error('Error deleting table:', error);
             this.$toast.error('Failed to delete table');
           }
+          finally {
+      this.$root.isLoading = false;
+      this.loading = false;
+    }
         },
       },
     };
@@ -448,6 +482,7 @@
     }
     .add-table-btn, .add-customer-btn {
       float: right;
+      margin-right: 1rem;
       margin-bottom: 10px;
       padding: 10px;
       background-color: #4caf50;
@@ -469,14 +504,12 @@
       gap: 4px;
       padding: 4px 8px;
       border-radius: 4px;
-      background-color: #f8f9fa;
       border: none;
       cursor: pointer;
       transition: all 0.2s ease;
       position: relative; /* Required for tooltip */
     }
     .action-buttons button:hover {
-      background-color: #e9ecef;
       transform: scale(1.05);
     }
     .action-buttons button:hover::after {

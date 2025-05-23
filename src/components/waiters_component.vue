@@ -10,7 +10,7 @@
       <table id="waiterTable">
         <thead>
           <tr>
-            <th>ID</th>
+            <!-- <th>ID</th> -->
             <th>Name</th>
             <th>Status</th>
             <th>Operations</th>
@@ -18,7 +18,7 @@
         </thead>
         <tbody>
           <tr v-for="(waiter, index) in waiters" :key="index">
-            <td>{{ waiter.id }}</td>
+            <!-- <td>{{ waiter.id }}</td> -->
             <td>{{ waiter.name }}</td>
             <td :class="waiter.isSuspend ? 'text-danger' : 'text-success'">
               {{ waiter.isSuspend ? 'Suspended' : 'Active' }}
@@ -69,47 +69,73 @@
           hour12: true,
         });
       },
-      async fetchWaiters() {
-        try {
-          const token = localStorage.getItem('authToken'); 
-          const response = await fetch(`${this.$BASE_API_URL}/api/waiters`, {
-            method: 'GET',
-            headers: {
-              'Content-Type': 'application/json',
-              Authorization: `Bearer ${token}`,
-            },
-          });
-  
-          if (!response.ok) {
-            throw new Error('Failed to fetch waiters');
-          }
-  
-          const { data } = await response.json();
-          this.waiters = data.map(waiter => ({
-            id: waiter.id,
-            name: waiter.name,
-            isSuspend: waiter.isSuspend,
-          }));
-        } catch (error) {
-          console.error('Error fetching waiters:', error);
-          this.$toast.errors('Failed to load waiter data');
-        }
+  async fetchWaiters() {
+  try {
+    this.$root.isLoading = true;
+    this.loading = true;
+    const token = localStorage.getItem('authToken');
+    const branchId = localStorage.getItem('branchId'); 
+    
+    if (!branchId) {
+      throw new Error('Branch ID not found in localStorage');
+    }
+
+    const response = await fetch(`${this.$BASE_API_URL}/api/waiters?branchId=${branchId}`, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
       },
+    });
+
+    if (!response.ok) {
+      throw new Error('Failed to fetch waiters');
+    }
+
+    const { data } = await response.json();
+    this.waiters = data.map(waiter => ({
+      id: waiter.id,
+      name: waiter.name,
+      isSuspend: waiter.isSuspend,
+      // Add other fields you need
+    }));
+  } catch (error) {
+    console.error('Error fetching waiters:', error);
+    this.$toast.error('Failed to load waiter data');
+  } finally {
+    this.$root.isLoading = false;
+    this.loading = false;
+  }
+},
       navigateToAddWaiter() {
+         if (!this.$hasPermission('create waiters')){
+        this.$toast.error('Not Permitted');
+        return;
+    }
         this.$router.push({ name: "AddWaiterComponent" });
       },
       handleEdit(waiter) {
+         if (!this.$hasPermission('edit waiters')){
+        this.$toast.error('Not Permitted');
+        return;
+    }
         this.$router.push({ 
           name: "EditWaiterComponent", 
           params: { id: waiter.id } 
         });
       },
       async handleDelete(waiter) {
+         if (!this.$hasPermission('delete waiters')){
+        this.$toast.error('Not Permitted');
+        return;
+    }
         if (!confirm(`Are you sure you want to delete ${waiter.name}?`)) {
           return;
         }
         
         try {
+          this.$root.isLoading = true; 
+          this.loading = true;
           const token = localStorage.getItem('authToken');
           const response = await fetch(`${this.$BASE_API_URL}/api/waiters/${waiter.id}`, {
             method: 'DELETE',
@@ -129,6 +155,10 @@
           console.error('Error deleting waiter:', error);
           this.$toast.error('Failed to delete waiter');
         }
+        finally {
+      this.$root.isLoading = false;
+      this.loading = false;
+    }
       }
     },
   };
@@ -167,13 +197,11 @@
     gap: 4px;
     padding: 4px 8px;
     border-radius: 4px;
-    background-color: #f8f9fa;
     border: none;
     cursor: pointer;
     transition: all 0.2s ease;
   }
   .action-buttons button:hover {
-    background-color: #e9ecef;
     transform: scale(1.05);
   }
   .action-buttons button:hover::after {

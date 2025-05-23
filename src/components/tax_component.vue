@@ -56,6 +56,8 @@
     methods: {
       async fetchTaxes() {
         try {
+          this.$root.isLoading = true; 
+          this.loading = true;
           const response = await axios.get(
             `${this.$BASE_API_URL}/api/products/taxes/${this.productId}`,
             {
@@ -72,6 +74,10 @@
           console.error("Error fetching taxes:", error);
           this.$toast.error("Failed to load taxes. Please try again.");
         }
+        finally {
+      this.$root.isLoading = false;
+      this.loading = false;
+    }
       },
   
       updateDateTime() {
@@ -89,18 +95,32 @@
       },
   
       addNewTax() {
+        if (!this.$hasPermission('create taxes')){
+        this.$toast.error('Not Permitted');
+        return;
+    }
         this.$router.push({ name: 'AddTaxProductComponent', params: { id: this.productId } });
       },
   
       handleEdit(tax) {
+        if (!this.$hasPermission('edit taxes')){
+        this.$toast.error('Not Permitted');
+        return;
+    }
         // Redirect to an edit form (implement as needed)
         alert(`Edit tax ID: ${tax.id}, Percentage: ${tax.percentage}%`);
-        // Example: this.$router.push({ name: "EditTaxComponent", params: { id: tax.id } });
+        this.$router.push({ name: "TaxProductComponent", params: { id: tax.id } });
       },
   
       async handleDelete(tax) {
+        if (!this.$hasPermission('delete taxes')){
+        this.$toast.error('Not Permitted');
+        return;
+    }
         if (confirm(`Delete tax ${tax.id} (${tax.percentage}%)?`)) {
           try {
+            this.$root.isLoading = true; 
+          this.loading = true;
             const response = await axios.delete(
               `${this.$BASE_API_URL}/api/taxes/${tax.id}`,
               {
@@ -120,6 +140,10 @@
             console.error("Error deleting tax:", error);
             this.$toast.error(error.response?.data?.message || "Deletion failed. Please try again.");
           }
+          finally {
+      this.$root.isLoading = false;
+      this.loading = false;
+    }
         }
       },
     },

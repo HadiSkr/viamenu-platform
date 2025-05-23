@@ -1,15 +1,41 @@
 <template>
-  <div id="app">
+  <div id="app" :style="appStyle">
     <router-view></router-view>
+    <LoadingScreen :isLoading="globalLoading" />
     <SystemFooter/>
   </div>
 </template>
 
 <script>
 import SystemFooter from '@/components/footer_component.vue'
+import { ref, provide, watchEffect } from 'vue';
+import LoadingScreen from './components/LoadingScreen.vue';
+
 export default {
   components: {
-    SystemFooter
+    SystemFooter,
+    LoadingScreen
+  },
+  setup() {
+    const isLoading = ref(false);
+    provide('isLoading', isLoading);
+    
+    const appStyle = ref({ 
+      '--bg-color': localStorage.getItem('appBackgroundColor') || '#303030'
+    });
+
+    watchEffect(() => {
+      const bgColor = window.__globalAppSettings?.backgroundColor || 
+                     localStorage.getItem('appBackgroundColor') || 
+                     '#303030';
+      appStyle.value = { '--bg-color': bgColor };
+    });
+
+    return { 
+      isLoading,
+      globalLoading: isLoading,
+      appStyle
+    };
   },
   name: 'App',
   data() {
@@ -41,7 +67,7 @@ export default {
       localStorage.removeItem('authToken');
       localStorage.removeItem('tokenExpiry');
       if (this.$route.path !== '/login') {
-        this.$router.push('/login?session_expired=1');
+        this.$router.push('/login');
       }
     },
     
@@ -63,6 +89,12 @@ export default {
     this.resetInactivityTimer();
     window.addEventListener('mousemove', this.resetInactivityTimer);
     window.addEventListener('keypress', this.resetInactivityTimer);
+
+    // Initialize with any saved color
+    const savedColor = localStorage.getItem('appBackgroundColor');
+    if (savedColor) {
+      window.__globalAppSettings.backgroundColor = savedColor;
+    }
   },
   beforeUnmount() {  
     clearInterval(this.checkInterval);
@@ -78,10 +110,11 @@ body {
     font-family: Poppins;
     font-size: 18px;
     color: #FFFFFF !important;
-    background-color: #303030 !important;
+    background-color: var(--bg-color) !important;
     margin: 0;
     min-height: 100vh;
     display: flex;
     flex-flow: column;
+    transition: background-color 0.3s ease; 
 }
 </style>

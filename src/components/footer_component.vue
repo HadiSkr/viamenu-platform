@@ -2,7 +2,9 @@
     <footer class="system-footer">
       <div class="footer-content">
         <span>Powered By:</span>
-        <span class="company-name">VIA UNiFi INFORMATION TECHNOLOGY</span>
+        <a href="http://unifi-me.com" target="_blank" rel="noopener noreferrer">
+  <span class="company-name">VIA UNiFi INFORMATION TECHNOLOGY</span>
+</a>
       </div>
     </footer>
   </template>
@@ -25,6 +27,7 @@
     z-index: 100;
     box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
     border-top: 1px solid rgba(255, 255, 255, 0.1);
+    background-color: #303030;
   }
   
   .footer-content {

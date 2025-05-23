@@ -205,10 +205,16 @@
 
       },
       navigateToPos(order) {
+         if (!this.$hasPermission('edit orders')){
+        this.$toast.error('Not Permitted');
+        return;
+    }
       this.$router.push({ name: "PosComponent" , params: { orderId: order.id, tableId: order.tableId}});
     },
       async fetchDineInOrders() {
         try {
+          this.$root.isLoading = true; 
+          this.loading = true;
             const token = localStorage.getItem('authToken'); 
             const response = await fetch(`${this.$BASE_API_URL}/api/orders/types?types=2`, {
             method: 'GET',
@@ -225,13 +231,16 @@
         } catch (error) {
           console.error('Error fetching dine-in orders:', error);
         }
+        finally {
+      this.$root.isLoading = false;
+      this.loading = false;
+    }
       },
       calculateTableStats() {
         this.totalTables = this.orders.length;
         this.availableTables = this.orders.filter(order => order.tablesold === 0).length;
         this.busyTables = this.orders.filter(order => order.tablesold === 1).length;
-        // Assuming reserved tables have a different status if available in API
-        this.reservedTables = 0; // Update this if API provides reserved status
+        this.reservedTables = 0; 
       }
     },
     async created() {

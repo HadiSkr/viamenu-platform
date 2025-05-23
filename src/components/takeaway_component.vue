@@ -169,11 +169,17 @@
     },
     methods: {
       navigateToPos(orderId) {
+         if (!this.$hasPermission('edit orders')){
+        this.$toast.error('Not Permitted');
+        return;
+    }
       this.$router.push({ name: "PosComponent" , params: { orderId: orderId}});
     },
     },
     async created() {
       try {
+        this.$root.isLoading = true; 
+          this.loading = true;
         const response = await fetch(`${this.$BASE_API_URL}/api/orders/types?types=3`, {
       method: 'GET',
       headers: {
@@ -188,6 +194,10 @@
       } catch (error) {
         console.error('Error fetching orders:', error);
       }
+      finally {
+      this.$root.isLoading = false;
+      this.loading = false;
+    }
     }
   }
   </script>

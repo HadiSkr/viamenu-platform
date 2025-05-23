@@ -5,11 +5,11 @@
          aria-labelledby="restaurantCustomerModal" aria-hidden="true">
       <div class="modal-dialog" role="document">
         <div class="modal-content">
-          <div class="modal-header bg-primary text-white">
+          <div class="modal-header text-white">
             <h5 class="modal-title">RESTAURANT CUSTOMER</h5>
-            <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close" @click="closeModal">
+            <!-- <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close" @click="closeModal">
               <span aria-hidden="true">&times;</span>
-            </button>
+            </button> -->
           </div>
           <div class="modal-body">
             <!-- Table Number Field -->
@@ -82,20 +82,16 @@ export default {
     };
   },
   mounted() {
-    // Initialize modal with jQuery
     $('#restaurantCustomerModal').modal({
       backdrop: 'static',
       keyboard: false,
       show: true
     });
-    
-    // Handle close event
-    $('#restaurantCustomerModal').on('hidden.bs.modal', () => {
+        $('#restaurantCustomerModal').on('hidden.bs.modal', () => {
       this.$emit('close');
     });
   },
   beforeUnmount() {
-    // Clean up
     $('#restaurantCustomerModal').off('hidden.bs.modal');
     $('#restaurantCustomerModal').modal('hide');
   },
@@ -132,4 +128,10 @@ export default {
   }
 };
 </script>
+<style>
+.modal-header{
+     width: -webkit-fill-available;
+    justify-content: center;
+}
 
+</style>

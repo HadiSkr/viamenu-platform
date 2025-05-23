@@ -13,22 +13,22 @@
     <table id="userTable">
       <thead>
         <tr>
-          <th>Num.</th>
+          <!-- <th>Num.</th> -->
           <th>Login Name</th>
-          <th>Branch</th>
+          <!-- <th>Branch</th> -->
           <th>Status</th>
           <th>Operations</th>
         </tr>
       </thead>
       <tbody>
         <tr v-for="(user, index) in users" :key="index">
-          <td>{{ user.userId}}</td>
+          <!-- <td>{{ user.userId}}</td> -->
           <td>{{ user.loginName }}</td>
-          <td>{{ user.branch }}</td>
+          <!-- <td>{{ user.branch }}</td> -->
           <td>{{ user.status }}</td>
           <td class="action-buttons">
             <button data-tooltip="Update Permission" @click="handleUpdatePermission(user)">
-              <img src="https://cdn-icons-png.flaticon.com/512/1159/1159633.png" alt="Update Permission">
+              <img :src="require('@/assets/Update_Permissions.png')" alt="Update Permission">
             </button>
             <button data-tooltip="Update" @click="handleUpdate(user)">
               <img src="https://cdn-icons-png.flaticon.com/512/1159/1159633.png" alt="Update">
@@ -36,13 +36,15 @@
             <button data-tooltip="Set as Default" @click="handleSetAsDefault(user)">
               <img src="https://cdn-icons-png.flaticon.com/512/1828/1828843.png" alt="Set as Default">
             </button>
+            <button data-tooltip="Delete" @click="confirmDelete(user)">
+              <img src="https://cdn-icons-png.flaticon.com/512/1214/1214428.png" alt="Delete">
+            </button>
           </td>
         </tr>
       </tbody>
     </table>
   </div>
 </template>
-
 <script>
 export default {
   data() {
@@ -72,43 +74,99 @@ export default {
         hour12: true,
       });
     },
-    async fetchUsers() {
-      try {
-        const token = localStorage.getItem('authToken'); 
-        const response = await fetch(`${this.$BASE_API_URL}/api/users`, {
-          method: 'GET',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`,
-          },
-        });
+   async fetchUsers() {
+  try {
+    this.$root.isLoading = true;
+    this.loading = true;
+    const token = localStorage.getItem('authToken');
+    const branchId = localStorage.getItem('branchId');
+    
+    const response = await fetch(`${this.$BASE_API_URL}/api/users?branchId=${branchId}`, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+    });
 
-        if (!response.ok) {
-          throw new Error('Network response was not ok');
-        }
+    if (!response.ok) {
+      throw new Error('Network response was not ok');
+    }
 
-        const data = await response.json();
-        this.users = data.data.map(user => ({
-          loginName: user.name,
-          branch: user.app ? user.app.name : 'N/A', 
-          userId: user.id, 
-          status: user.email_verified_at ? 'Active' : 'Inactive',
-        }));
-      } catch (error) {
-        console.error('Error fetching users:', error);
+    const data = await response.json();
+    this.users = data.data.map(user => ({
+      loginName: user.name,
+      branch: user.app ? user.app.name : 'N/A',
+      userId: user.id,
+      status: user.email_verified_at ? 'Active' : 'Inactive',
+    }));
+  } catch (error) {
+    console.error('Error fetching users:', error);
+  } finally {
+    this.$root.isLoading = false;
+    this.loading = false;
+  }
+},
+async confirmDelete(user) {
+  if (!this.$hasPermission('delete users')) {
+        this.$toast.error('Not Permitted');
+        return
+    }
+  if (confirm(`Are you sure you want to delete ${user.loginName}?`)) {
+    try {
+      this.$root.isLoading = true;
+      const token = localStorage.getItem('authToken');
+      
+      const response = await fetch(`${this.$BASE_API_URL}/api/users/${user.userId}`, {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to delete user');
       }
-    },
+
+      this.$toast.success('User deleted successfully');
+      this.fetchUsers(); 
+    } catch (error) {
+      console.error('Error deleting user:', error);
+      this.$toast.error('Failed to delete user');
+    } finally {
+      this.$root.isLoading = false;
+    }
+  }
+},
     navigateToWaitersList() {
+        if (!this.$hasPermission('view waiters')){
+        this.$toast.error('Not Permitted');
+        return;
+    }
       this.$router.push({ name: "WaitersComponent" });
     },
     navigateToAddUser() {
-      this.$router.push({ name: "UserComponent" });
+      if (this.$hasPermission('create users')) {
+      this.$router.push({ name: "UserComponent" }); 
+    } else {
+      this.$toast.error('Not Permitted');
+    }
     },
     handleUpdatePermission(user) {
+       if (this.$hasPermission('assign permissions')) {
       this.$router.push({ name: "PermissionsComponent", params: { id: user.userId} });
+    } else {
+      this.$toast.error('Not Permitted');
+    }
     },
     handleUpdate(user) {
-      this.$router.push({ name: "UpdateUsersComponent", params: { id: user.userId, appId: user.appId} });
+      // this.$router.push({ name: "UpdateUsersComponent", params: { id: user.userId, appId: user.appId} });
+       if (this.$hasPermission('edit users')) {
+       this.$router.push({ name: "UpdateUsersComponent", params: { id: user.userId, appId: user.appId} });
+    } else {
+      this.$toast.error('Not Permitted');
+    }
     },
     handleSetAsDefault(user) {
       alert(`Set as Default clicked for: ${user.loginName}`);

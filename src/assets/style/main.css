@@ -4,7 +4,7 @@
 }
 
 body.class-1 {
-  background: #303030;
+  /* background: #303030; */
   color: #FFFFFF;
 }
 
@@ -35,7 +35,7 @@ body {
   font-family: "Poppins";
   font-size: 18px;
   color: #FFFFFF;
-  background-color: #303030;
+  /* background-color: #303030; */
   margin: 0;
   min-height: 100vh;
   display: -webkit-box;
@@ -78,9 +78,53 @@ body {
 #pos .modal-content .modal-header {
   border-bottom: none;
   padding-left: 0;
-  margin-left: 25px;
 }
-
+  .action-buttons button img {
+    width: 20px;
+    height: 20px;
+  }
+  .action-buttons button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    margin: 0 5px;
+    position: relative;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+  }
+  .action-buttons button:hover {
+    transform: scale(1.2); 
+    opacity: 0.8; 
+  }
+  .action-buttons button:hover::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: -25px;
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: #333;
+    color: #fff;
+    padding: 5px;
+    border-radius: 4px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  /* Icon Colors */
+  .action-buttons button[data-tooltip="Menu"] img {
+    filter: invert(50%) sepia(100%) saturate(500%) hue-rotate(180deg); /* Blue */
+  }
+  .action-buttons button[data-tooltip="Update"] img {
+    filter: invert(50%) sepia(100%) saturate(500%) hue-rotate(90deg); /* Green */
+  }
+  .action-buttons button[data-tooltip="Edit"] img {
+    filter: invert(50%) sepia(100%) saturate(500%) hue-rotate(90deg); /* Green */
+  }
+  .action-buttons button[data-tooltip="Suspend"] img {
+    filter: invert(50%) sepia(100%) saturate(500%) hue-rotate(45deg); /* Orange */
+  }
+  .action-buttons button[data-tooltip="Delete"] img {
+    filter: invert(32%) sepia(100%) saturate(1000%) hue-rotate(-34deg)
+    /* Red */
+  }
 #pos .modal-content .modal-body1 {
   height: calc(100% - 56px);
   margin-left: 27px;
@@ -4818,7 +4862,18 @@ td {
   .class-1 {
     font-family: 'Poppins', sans-serif;
   }
-  
+  .action-buttons button[data-tooltip="Menu"] img {
+  filter: invert(50%) sepia(100%) saturate(500%) hue-rotate(180deg);
+}
+.action-buttons button[data-tooltip="Update"] img {
+  filter: invert(50%) sepia(100%) saturate(500%) hue-rotate(90deg);
+}
+.action-buttons button[data-tooltip="Suspend"] img {
+  filter: invert(50%) sepia(100%) saturate(500%) hue-rotate(45deg);
+}
+.action-buttons button[data-tooltip="Delete"] img {
+  filter: invert(20%) sepia(100%) saturate(500%) hue-rotate(330deg);
+}
   .logo_icon {
     width: 100px;
     height: auto;
@@ -4851,5 +4906,6 @@ td {
   div#app{
     display: grid;
     grid-template-rows: 1fr auto; 
+    background-color: var(--bg-color) !important;
     min-height: 100vh;
   }

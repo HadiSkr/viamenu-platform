@@ -146,6 +146,8 @@
       },
       async handleSubmit() {
         try {
+          this.$root.isLoading = true; 
+          this.loading = true;
           const token = localStorage.getItem('authToken');
           const response = await fetch(`${this.$BASE_API_URL}/api/customizations`, {
             method: 'POST',
@@ -172,6 +174,10 @@
           console.error('Error:', error);
           this.$toast.error(`Error: ${error.message}`);
         }
+        finally {
+      this.$root.isLoading = false;
+      this.loading = false;
+    }
       },
       cancelForm() {
         this.$router.go(-1);

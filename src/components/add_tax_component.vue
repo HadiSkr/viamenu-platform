@@ -97,6 +97,8 @@
         const branchId = 1; // Hardcoded as per requirements
   
         try {
+          this.$root.isLoading = true; 
+          this.loading = true;
           // Step 1: Create the tax
           const taxResponse = await fetch(`${this.$BASE_API_URL}/api/taxes`, {
             method: 'POST',
@@ -142,6 +144,10 @@
           console.error('Error:', error);
           this.$toast.error(`Error: ${error.message}`);
         }
+        finally {
+      this.$root.isLoading = false;
+      this.loading = false;
+    }
       },
       cancelForm() {
         this.$router.go(-1); // Go back to previous page

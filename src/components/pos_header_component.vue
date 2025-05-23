@@ -1,5 +1,5 @@
 <template>
-    <div class="header_row">
+    <div class="header_row header-container">
       <div class="logo_container d-flex flex-row justify-content-between">
         <router-link to="/home">
           <img class="logo logo_icon" src="../assets/LOGO _ HOME.png" alt="Home">
@@ -13,23 +13,51 @@
         </div>
       </div>
       
-      <div class="links flex-row" id="links" :class="{ 'mobile-visible': menuVisible }">
-        <div class="centered pos" :class="{ 'active': $route.path === '/pos' }">
-          <router-link to="/pos" class="element">POS</router-link>
-        </div>
-        <router-link to="/dinein" class="centered dinein" :class="{ 'active': $route.path === '/dinein' }">
-          <span class="element">Dine-In</span>
-        </router-link>
-        <router-link to="/takeaway" class="centered takeaway" :class="{ 'active': $route.path === '/takeaway' }">
-          <span class="element">Takeaway</span>
-        </router-link>
-        <router-link to="/delivery" class="centered delivery" :class="{ 'active': $route.path === '/delivery' }">
-          <span class="element">Delivery</span>
-        </router-link>
-        <div class="centered bills" :class="{ 'active': $route.path === '/bills' }">
-          <router-link to="/bills" class="element">Bills</router-link>
-        </div>
-      </div>
+   <div class="links flex-row" id="links" :class="{ 'mobile-visible': menuVisible }" style="width: -webkit-fill-available">
+  <!-- POS -->
+  <div class="centered pos" :class="{ 'active': $route.path === '/pos' }" v-if="$hasPermission('view orders')">
+    <router-link to="/pos" class="element">
+      POS
+    </router-link>
+  </div>
+
+  <!-- Dine-In -->
+  <router-link 
+    v-if="$hasPermission('dienin order')" 
+    to="/dinein" 
+    class="centered dinein" 
+    :class="{ 'active': $route.path === '/dinein' }"
+  >
+    <span class="element">Dine-In</span>
+  </router-link>
+
+  <!-- Takeaway -->
+  <router-link 
+    v-if="$hasPermission('takeaway order')" 
+    to="/takeaway" 
+    class="centered takeaway" 
+    :class="{ 'active': $route.path === '/takeaway' }"
+  >
+    <span class="element">Takeaway</span>
+  </router-link>
+
+  <!-- Delivery -->
+  <router-link 
+    v-if="$hasPermission('delivery order')" 
+    to="/delivery" 
+    class="centered delivery" 
+    :class="{ 'active': $route.path === '/delivery' }"
+  >
+    <span class="element">Delivery</span>
+  </router-link>
+
+  <!-- Bills -->
+  <div class="centered bills" :class="{ 'active': $route.path === '/bills' }" v-if="$hasPermission('view orders')">
+    <router-link to="/bills" class="element">
+      Bills
+    </router-link>
+  </div>
+</div>  
       
       <div class="righttext text-right d-flex flex-row">
         <div class="d-flex flex-column justify-content-center">
@@ -86,7 +114,3 @@
     }
   };
   </script>
-  
-  <style scoped>
- 
-  </style>

@@ -8,44 +8,69 @@
       <div class="row">
         <div class="col-12">
           <h2>Permissions</h2>
-          <!-- Branch Selection Dropdown -->
-          <div class="mb-4">
-            <label for="branchSelect">Select Branch:</label>
-            <select id="branchSelect" v-model="selectedBranch" class="form-control">
-              <option value="">Select a Branch</option>
-              <option v-for="branch in branches" :key="branch.id" :value="branch.id">
-                {{ branch.name || 'Unnamed Branch' }}
-              </option>
-            </select>
-          </div>
 
           <div v-if="loading" class="text-center">Loading permissions...</div>
           <div v-else>
-            <!-- Categories List -->
-            <div v-for="(permissions, category) in groupedPermissions" :key="category" class="mb-4">
-              <div class="category-header d-flex justify-content-between align-items-center p-3 rounded" @click="toggleCategory(category)">
-                <h5 class="mb-0">{{ category }}</h5>
-                <span>{{ isCategoryOpen(category) ? '▲' : '▼' }}</span>
-              </div>
-              <!-- Permissions List -->
-              <div v-if="isCategoryOpen(category)" class="permissions-list mt-2">
-                <div v-for="permission in permissions" :key="permission.id" class="permission-item p-2 border-bottom">
-                  <label class="d-flex align-items-center">
+            <!-- Categories Grid -->
+            <div class="categories-grid mb-4">
+              <div 
+                v-for="(permissions, category) in groupedPermissions" 
+                :key="category" 
+                class="category-card"
+                :class="{ 'active': isCategoryOpen(category) }"
+                @click="toggleCategory(category)"
+              >
+                 <div class="card-body">
+                  <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">{{ category }}</h5>
+                    <span :class="{ 'text-success': isCategoryOpen(category) }">
+                      {{ isCategoryOpen(category) ? '▲' : '▼' }}
+                    </span>
+                  </div>
+                  <div class="form-check mt-2">
                     <input
                       type="checkbox"
-                      v-model="selectedPermissions"
-                      :value="permission.id"
-                      class="mr-2"
+                      class="form-check-input"
+                      :checked="areAllPermissionsSelected(category)"
+                      @click.stop
+                      @change="toggleAllPermissions(category, $event)"
                     />
-                    {{ permission.name }}
-                  </label>
+                    <label class="form-check-label">Select All</label>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Permissions Display Area -->
+            <div v-if="openCategories.length > 0" class="permissions-display">
+              <div v-for="category in openCategories" :key="category" class="mb-4">
+                <h4 class="mb-3">{{ category }} Permissions</h4>
+                <div class="permissions-list">
+                  <div 
+                    v-for="permission in groupedPermissions[category]" 
+                    :key="permission.id" 
+                    class="permission-item"
+                  >
+                    <div class="form-check">
+                      <input
+                        type="checkbox"
+                        class="form-check-input"
+                        v-model="selectedPermissions"
+                        :value="permission.id"
+                        :id="'perm-' + permission.id"
+                      />
+                      <label class="form-check-label" :for="'perm-' + permission.id">
+                        {{ permission.name }}
+                      </label>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
 
           <!-- Save Changes Button -->
-          <div class="text-right mt-4">
+          <div class="text-right mt-4 mb-4">
             <button class="btn btn-primary" @click="saveChanges">Save Changes</button>
           </div>
         </div>
@@ -59,22 +84,21 @@ export default {
   data() {
     return {
       groupedPermissions: {},
-      selectedPermissions: [], // Stores selected permission IDs
+      selectedPermissions: [], 
       openCategories: [],
       loading: true,
       currentDate: '',
       currentTime: '',
-      userId: null, // To store the user ID
-      userPermissions: [], // Store user's permissions from local storage
-      branches: [], // Stores branches data
-      selectedBranch: '', // Stores selected branch ID
+      userId: null, 
+      userPermissions: [], 
+      branches: [],
+      selectedBranch: '', 
     };
   },
   mounted() {
     this.updateDateTime();
     this.startDateTimeUpdate();
     this.fetchPermissions();
-    this.fetchBranches(); // Fetch branches data
     this.userId = this.$route.params.id;
 
     const storedPermissions = localStorage.getItem('userPermissions');
@@ -83,8 +107,34 @@ export default {
     }
   },
   methods: {
+      areAllPermissionsSelected(category) {
+    const categoryPermissions = this.groupedPermissions[category] || [];
+    return categoryPermissions.length > 0 && 
+           categoryPermissions.every(permission => 
+             this.selectedPermissions.includes(permission.id)
+           );
+  },
+
+  toggleAllPermissions(category, event) {
+    const categoryPermissions = this.groupedPermissions[category] || [];
+    const permissionIds = categoryPermissions.map(p => p.id);
+    
+    if (event.target.checked) {
+      permissionIds.forEach(id => {
+        if (!this.selectedPermissions.includes(id)) {
+          this.selectedPermissions.push(id);
+        }
+      });
+    } else {
+      this.selectedPermissions = this.selectedPermissions.filter(
+        id => !permissionIds.includes(id)
+      );
+    }
+  },
     async fetchPermissions() {
       try {
+        this.$root.isLoading = true; 
+          this.loading = true;
         const token = localStorage.getItem('authToken');
         const response = await fetch(`${this.$BASE_API_URL}/api/selection/permissions_grouped_by_cateogry`, {
           method: 'GET',
@@ -115,38 +165,18 @@ export default {
         console.error('Error fetching permissions:', error);
         this.$toast.error('Failed to load permissions. Please try again.');
       } finally {
-        this.loading = false;
-      }
+      this.$root.isLoading = false;
+      this.loading = false;
+    }
     },
-    async fetchBranches() {
-      try {
-        const token = localStorage.getItem('authToken');
-        const response = await fetch(`${this.$BASE_API_URL}/api/branches`, {
-          method: 'GET',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`,
-          },
-        });
-
-        if (!response.ok) {
-          throw new Error('Failed to fetch branches');
-        }
-
-        const data = await response.json();
-        this.branches = data.data; // Store branches data
-      } catch (error) {
-        console.error('Error fetching branches:', error);
-        this.$toast.error('Failed to load branches. Please try again.');
-      }
-    },
-    toggleCategory(category) {
-      if (this.isCategoryOpen(category)) {
-        this.openCategories = this.openCategories.filter((cat) => cat !== category);
-      } else {
-        this.openCategories.push(category);
-      }
-    },
+   toggleCategory(category) {
+  if (this.isCategoryOpen(category)) {
+    this.openCategories = [];
+  } 
+  else {
+    this.openCategories = [category];
+  }
+},
     isCategoryOpen(category) {
       return this.openCategories.includes(category);
     },
@@ -170,13 +200,13 @@ export default {
     },
     async saveChanges() {
       try {
+        this.$root.isLoading = true; 
+        this.loading = true;
         const token = localStorage.getItem('authToken');
         if (!token) {
           this.$toast.error('No token found. Please log in again.');
           return;
         }
-
-        // Save permissions
         const permissionsPayload = {
           permissions: this.selectedPermissions,
         };
@@ -223,66 +253,77 @@ export default {
         console.error('Error saving changes:', error);
         this.$toast.error('Failed to save changes. Please try again.');
       }
+      finally {
+      this.$root.isLoading = false;
+      this.loading = false;
+    }
     },
   },
 };
 </script>
 
 <style scoped>
-/* Add your custom styles here */
-.class-1 {
-  font-family: 'Poppins', sans-serif;
+.category-card.active span {
+  color: #28a745; 
+  transition: color 0.3s ease;
 }
 
-.logo_icon {
-  width: 100px;
-  height: auto;
+.category-card span {
+  transition: transform 0.3s ease, color 0.3s ease;
 }
 
-.container {
-  max-width: 800px;
-  margin: 0 auto;
+.category-card.active span {
+  transform: rotate(180deg);
+}
+.categories-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 1rem;
 }
 
-.category-header {
+.category-card {
+  border: 1px solid #dee2e6;
+  border-radius: 0.5rem;
+  padding: 1rem;
   cursor: pointer;
-  transition: background-color 0.3s ease;
+  transition: all 0.3s ease;
 }
 
-.category-header:hover {
-  background-color: #808183;
+.category-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.category-card.active {
+  border-color: #adb5bd;
+}
+
+.permissions-display {
+  border: 1px solid #dee2e6;
+  border-radius: 0.5rem;
+  padding: 1.5rem;
+  margin-top: 1rem;
 }
 
 .permissions-list {
-  padding: 10px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 0.5rem;
 }
 
 .permission-item {
-  transition: background-color 0.3s ease;
+  padding: 0.5rem;
+  border-radius: 0.25rem;
+  transition: background-color 0.2s ease;
 }
 
-.permission-item:hover {
-  background-color: #808183;
-}
 
-.txtfooter {
-  margin-top: 2rem;
-}
-
-.btn-primary {
-  background-color: #4caf50;
-  border: none;
-  color: white;
-  padding: 0.5rem 1rem;
-  border-radius: 5px;
+.form-check-input {
   cursor: pointer;
 }
 
-.btn-primary:hover {
-  background-color: #45a049;
-}
-
-.form-control {
-  margin-bottom: 1rem;
+.form-check-label {
+  cursor: pointer;
+  user-select: none;
 }
 </style>

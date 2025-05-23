@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div class="main">
     <app-header v-if="isWaiterLogin" />
     <div class="login_container d-flex" id="login">
       <!-- Login Form (shown by default) -->
@@ -38,6 +38,7 @@
             v-model="form.password" 
             required
             ref="passwordInput"
+            @keyup.enter="handleLogin"
           >
           <div class="key_button p-2 ml-2" @click="openKeypad('passwordInput')">
             <img src="../assets/Vector.png" alt="">
@@ -130,7 +131,6 @@ removeBackdrop() {
     updateInputValue(value) {
       if (this.currentInput) {
         this.currentInput.value = value;
-        // Trigger Vue's reactivity
         if (this.currentInput === this.$refs.usernameInput) {
           this.form.username = value;
         } else if (this.currentInput === this.$refs.passwordInput) {
@@ -140,9 +140,11 @@ removeBackdrop() {
     },
     async fetchAndStoreLanguages() {
   try {
+    this.$root.isLoading = true; 
+          this.loading = true;
     const token = localStorage.getItem('authToken');
     console.log("token".token);
-    const response = await fetch(`${BASE_API_URL}/api/languages`, {
+    const response = await fetch(`${BASE_API_URL}/api/languages?appId=${localStorage.getItem('appId')}`, {
       headers: {
         'Authorization': `Bearer ${token}`,
         'Accept': 'application/json',
@@ -167,21 +169,24 @@ removeBackdrop() {
   } catch (error) {
     console.error('Error fetching languages:', error);
   }
+  finally {
+      this.$root.isLoading = false;
+      this.loading = false;
+    }
 },
     async handleLogin() {
-      // Validate form inputs
       if (!this.form.username || !this.form.password) {
         this.$toast.error('Please fill in all fields.');
         return;
       }
 
       const payload = {
-        email: this.form.username,
+        name: this.form.username,
         password: this.form.password,
         isWaiterLogin: false,
       };
       if(this.isWaiterLogin){
-        payload.appId = localStorage.getItem('appId');
+        payload.appId = 1;
         payload.isWaiterLogin = true;
       }
       const headers = {
@@ -192,7 +197,8 @@ removeBackdrop() {
       const loginUrl = `${BASE_API_URL}/api/auth/login`;
 
       try {
-        // Step 1: Login API call
+        this.$root.isLoading = true; 
+        this.loading = true;
         const loginResponse = await fetch(loginUrl, {
           method: 'POST',
           headers: headers,
@@ -211,6 +217,11 @@ removeBackdrop() {
           localStorage.setItem('waiterId', this.userData.user.waiter.id);
           localStorage.setItem('waiterToken', this.userData.token);
           localStorage.setItem('isWaiterSuspended', this.userData.user.waiter.isSuspend ? '1' : '0');
+          localStorage.setItem('WaiterBranchId', this.userData.user.waiter.branchId);
+          if(this.userData.user.waiter.isSuspend == 1){
+            this.$toast.error('your account is not activated');
+            return;
+          }
         }
         else{
         localStorage.setItem('userPermissions', JSON.stringify(this.userData.user.permissions));
@@ -221,13 +232,20 @@ removeBackdrop() {
         const expiresInHours = 2; 
         const expiryTimestamp = Date.now() + (expiresInHours * 60 * 60 * 1000);
         localStorage.setItem('tokenExpiry', expiryTimestamp);
-
-        }
+        const apps = this.userData.user.apps; 
+        const appId = Object.keys(apps)[0];
+        localStorage.setItem('appId', appId);
+       const backgroundColor = this.userData.user.app_colors[appId]; 
+        this.$globalAppSettings.backgroundColor = backgroundColor;
+        window.__globalAppSettings.backgroundColor = backgroundColor;
+        localStorage.setItem('appBackgroundColor', backgroundColor);
+}
        
         const apps = this.userData.user.apps;
         console.log(apps);
        
         const appBranches = this.userData.user.apps['1'];
+        console.log(appBranches);
         if(!this.isWaiterLogin){
           await this.fetchAndStoreLanguages();
 
@@ -248,12 +266,18 @@ removeBackdrop() {
         console.error('Login Error:', error);
         this.$toast.error(error.message || 'An error occurred. Please try again.');
       }
+      finally {
+      this.$root.isLoading = false;
+      this.loading = false;
+    }
     },
 
     async storeBranchDetails(branchId) {
   try {
+    this.$root.isLoading = true; 
+          this.loading = true;
     const token = localStorage.getItem('authToken');
-    const response = await fetch(`${BASE_API_URL}/api/branches/${branchId}/name-id`, {
+const response = await fetch(`${BASE_API_URL}/api/branches/${branchId}/name-id?appId=${localStorage.getItem('appId')}`, {
       method: 'GET',
       headers: {
         'Authorization': `Bearer ${token}`,
@@ -262,13 +286,13 @@ removeBackdrop() {
     });
 
     let branchName = `Branch ${branchId}`;
-    let appId = null;
+    let appId = 1;
     
     if (response.ok) {
       console.log(response);
       const branchData = await response.json();
       branchName = branchData.data.name || branchName;
-      appId = branchData.data.appId; 
+      appId = 1; 
     }
 
     // Store branch details in localStorage
@@ -280,19 +304,24 @@ removeBackdrop() {
 
   } catch (error) {
     console.error('Error fetching branch details:', error);
-    // Fallback - store just the ID and default name
     localStorage.setItem('branchId', branchId);
     localStorage.setItem('branchName', `Branch ${branchId}`);
   }
+  finally {
+      this.$root.isLoading = false;
+      this.loading = false;
+    }
 },
 
     async fetchBranchDetails(branchIds) {
   try {
+    this.$root.isLoading = true; 
+          this.loading = true;
     const token = localStorage.getItem('authToken');
     const branches = [];
 
     for (const branchId of branchIds) {
-     const response = await fetch(`${BASE_API_URL}/api/branches/${branchId}/name-id`, {
+     const response = await fetch(`${BASE_API_URL}/api/branches/${branchId}/name-id?appId=${localStorage.getItem('appId')}`, {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -305,7 +334,7 @@ removeBackdrop() {
         branches.push({
           id: branchData.data.id,
           name: branchData.data.name || `Branch ${branchData.data.id}`,
-          appId: branchData.data.appId 
+          appId: 1
         });
       } else {
         console.error(`Failed to fetch branch ${branchId}:`, response.statusText);
@@ -326,6 +355,10 @@ removeBackdrop() {
       appId: null 
     }));
   }
+  finally {
+      this.$root.isLoading = false;
+      this.loading = false;
+    }
 },
 
 selectBranch(branch) {
@@ -351,9 +384,11 @@ selectBranch(branch) {
 </script>
 
 <style scoped>
+.main{
+  margin-top: -2.87rem;
+}
 .login_container {
   font-family: 'Roboto', sans-serif;
-  height: 100vh;
   background-color: #f8f9fa;
   display: flex;
   justify-content: center;
@@ -451,7 +486,6 @@ selectBranch(branch) {
 }
 
 .branch_option:hover {
-  background-color: #f0f0f0;
   transform: translateY(-2px);
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }

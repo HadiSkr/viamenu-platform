@@ -78,6 +78,8 @@
     methods: {
       async fetchCustomizations() {
         try {
+          this.$root.isLoading = true; 
+          this.loading = true;
           const response = await axios.get(
             `${this.$BASE_API_URL}/api/product_customizations/${this.productId}`,
             {
@@ -94,6 +96,10 @@
           console.error("Error fetching customizations:", error);
           this.$toast.error("Failed to load customizations. Please try again.");
         }
+        finally {
+      this.$root.isLoading = false;
+      this.loading = false;
+    }
       },
   
       getLocalizedName(languages) {
@@ -117,6 +123,10 @@
       },
   
       addNewCustomization() {
+        if (!this.$hasPermission('create customizations')){
+        this.$toast.error('Not Permitted');
+        return;
+    }
         this.$router.push({ 
           name: 'AddCustomProductComponent', 
           params: { prodId: this.productId, price: this.price } 
@@ -124,6 +134,10 @@
       },
   
       handleEdit(customization) {
+         if (!this.$hasPermission('edit customizations')){
+        this.$toast.error('Not Permitted');
+        return;
+    }
         this.$router.push({ 
           name: 'EditCustomProductComponent', 
           params: { id: customization.id } 
@@ -131,8 +145,14 @@
       },
   
       async handleDelete(customization) {
+         if (!this.$hasPermission('delete customizations')){
+        this.$toast.error('Not Permitted');
+        return;
+    }
         if (confirm(`Delete customization "${this.getLocalizedName(customization.languages)}"?`)) {
           try {
+            this.$root.isLoading = true; 
+            this.loading = true;
             const response = await axios.delete(
               `${this.$BASE_API_URL}/api/customizations/${customization.id}`,
               {
@@ -153,6 +173,10 @@
             console.error("Error deleting customization:", error);
             this.$toast.error(error.response?.data?.message || "Deletion failed. Please try again.");
           }
+          finally {
+      this.$root.isLoading = false;
+      this.loading = false;
+    }
         }
       },
     },

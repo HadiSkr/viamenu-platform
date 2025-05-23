@@ -10,7 +10,7 @@
       <table id="deliveryCompanyTable">
         <thead>
           <tr>
-            <th>ID</th>
+            <!-- <th>ID</th> -->
             <th>Name (English)</th>
             <th>Name (Arabic)</th>
             <th>Status</th>
@@ -19,7 +19,7 @@
         </thead>
         <tbody>
           <tr v-for="(company, index) in deliveryCompanies" :key="index">
-            <td>{{ company.id }}</td>
+            <!-- <td>{{ company.id }}</td> -->
             <td>{{ company.name_en }}</td>
             <td>{{ company.name_ar }}</td>
             <td :class="company.is_active ? 'text-success' : 'text-danger'">
@@ -43,8 +43,8 @@
               >
                 <img 
                   :src="company.is_active ? 
-                    'https://cdn-icons-png.flaticon.com/512/1828/1828765.png' : 
-                    'https://cdn-icons-png.flaticon.com/512/1828/1828640.png'" 
+                    require('@/assets/suspend_icon.png') : 
+                    require('@/assets/activate_icon.png')" 
                   :alt="company.is_active ? 'Deactivate' : 'Activate'"
                 >
                 {{ company.is_active ? 'Deactivate' : 'Activate' }}
@@ -54,8 +54,7 @@
         </tbody>
       </table>
     </div>
-  </template>
-  
+</template>
   <script>
   export default {
     data() {
@@ -85,42 +84,70 @@
         });
       },
       async fetchDeliveryCompanies() {
-        try {
-          const token = localStorage.getItem('authToken'); 
-          const response = await fetch(`${this.$BASE_API_URL}/api/delivery_companies`, {
-            method: 'GET',
-            headers: {
-              'Content-Type': 'application/json',
-              Authorization: `Bearer ${token}`,
-            },
-          });
-  
-          if (!response.ok) {
-            throw new Error('Failed to fetch delivery companies');
-          }
-  
-          const { data } = await response.json();
-          this.deliveryCompanies = data;
-        } catch (error) {
-          console.error('Error fetching delivery companies:', error);
-          this.$toast.error('Failed to load delivery companies data');
+    try {
+        this.$root.isLoading = true;
+        this.loading = true;
+        const token = localStorage.getItem('authToken');
+        const branchId = localStorage.getItem('branchId'); 
+        
+        if (!branchId) {
+            throw new Error('Branch ID not found in localStorage');
         }
-      },
+
+        const response = await fetch(
+            `${this.$BASE_API_URL}/api/delivery_companies?branchId=${branchId}`, 
+            {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${token}`,
+                },
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error('Failed to fetch delivery companies');
+        }
+
+        const { data } = await response.json();
+        this.deliveryCompanies = data;
+    } catch (error) {
+        console.error('Error fetching delivery companies:', error);
+        this.$toast.error(error.message || 'Failed to load delivery companies data');
+    } finally {
+        this.$root.isLoading = false;
+        this.loading = false;
+    }
+},
       navigateToAddDeliveryCompany() {
+          if (!this.$hasPermission('create delivery companies')){
+        this.$toast.error('Not Permitted');
+        return;
+    }
         this.$router.push({ name: "AddDeliverCompamiesComponent" });
       },
       handleEdit(company) {
+        if (!this.$hasPermission('edit delivery companies')){
+        this.$toast.error('Not Permitted');
+        return;
+    }
         this.$router.push({ 
           name: "EditDeliverCompamiesComponent", 
           params: { id: company.id } 
         });
       },
       async handleDelete(company) {
+        if (!this.$hasPermission('delete delivery companies')){
+        this.$toast.error('Not Permitted');
+        return;
+    }
         if (!confirm(`Are you sure you want to delete ${company.name_en}?`)) {
           return;
         }
         
         try {
+          this.$root.isLoading = true; 
+          this.loading = true;
           const token = localStorage.getItem('authToken');
           const response = await fetch(`${this.$BASE_API_URL}/api/delivery_companies/${company.id}`, {
             method: 'DELETE',
@@ -140,9 +167,26 @@
           console.error('Error deleting delivery company:', error);
           this.$toast.error('Failed to delete delivery company');
         }
+        finally {
+      this.$root.isLoading = false;
+      this.loading = false;
+    }
       },
       async handleToggleStatus(company) {
         try {
+          if(company.is_active){
+            if (!this.$hasPermission('suspend delivery companies')){
+        this.$toast.error('Not Permitted');
+        return;
+    }
+          } else{
+            if (!this.$hasPermission('activate delivery companies')){
+        this.$toast.error('Not Permitted');
+        return;
+    }
+          }
+          this.$root.isLoading = true; 
+          this.loading = true;
           const token = localStorage.getItem('authToken');
           const endpoint = company.is_active 
             ? `/api/delivery_companies/suspend/${company.id}`
@@ -166,6 +210,10 @@
           console.error('Error updating delivery company status:', error);
           this.$toast.error('Failed to update delivery company status');
         }
+        finally {
+      this.$root.isLoading = false;
+      this.loading = false;
+    }
       }
     },
   };
@@ -204,13 +252,11 @@
     gap: 4px;
     padding: 4px 8px;
     border-radius: 4px;
-    background-color: #f8f9fa;
     border: none;
     cursor: pointer;
     transition: all 0.2s ease;
   }
   .action-buttons button:hover {
-    background-color: #e9ecef;
     transform: scale(1.05);
   }
   .action-buttons button:hover::after {

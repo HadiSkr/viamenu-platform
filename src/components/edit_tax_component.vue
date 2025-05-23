@@ -99,6 +99,8 @@
       async fetchTax() {
         const token = localStorage.getItem('authToken');
         try {
+          this.$root.isLoading = true; 
+          this.loading = true;
           const response = await fetch(`${this.$BASE_API_URL}/api/taxes/${this.taxId}`, {
             headers: {
               Authorization: `Bearer ${token}`,
@@ -115,12 +117,18 @@
           console.error('Error:', error);
           this.$toast.errors(`Error: ${error.message}`);
         }
+        finally {
+      this.$root.isLoading = false;
+      this.loading = false;
+    }
       },
       async handleSubmit() {
         const token = localStorage.getItem('authToken');
-        const branchId = 1; // Hardcoded as per requirements
+        const branchId = 1; 
   
         try {
+          this.$root.isLoading = true; 
+          this.loading = true;
           const response = await fetch(`${this.$BASE_API_URL}/api/taxes/${this.taxId}`, {
             method: 'PUT',
             headers: {
@@ -145,6 +153,10 @@
           console.error('Error:', error);
           this.$toast.error(`Error: ${error.message}`);
         }
+        finally {
+      this.$root.isLoading = false;
+      this.loading = false;
+    }
       },
       cancelForm() {
         this.$router.go(-1);

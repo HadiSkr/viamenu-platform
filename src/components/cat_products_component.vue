@@ -10,9 +10,9 @@
       <table id="productTable">
         <thead>
           <tr>
-            <th>ID</th>
+            <!-- <th>ID</th> -->
             <th>Name</th>
-            <th>Category ID</th>
+            <!-- <th>Category ID</th> -->
             <th>Price</th>
             <th>Cost</th>
             <th>Status</th>
@@ -21,16 +21,16 @@
         </thead>
         <tbody>
           <tr v-for="(product) in products" :key="product.id">
-            <td>{{ product.id }}</td>
+            <!-- <td>{{ product.id }}</td> -->
             <td>{{ getProductName(product) }}</td>
-            <td>{{ product.catId }}</td>
+            <!-- <td>{{ product.catId }}</td> -->
             <td>{{ product.price }}</td>
             <td>{{ product.cost }}</td>
             <td>{{ product.isSuspend ? 'Suspended' : 'Active' }}</td>
             <td class="action-buttons">
-              <button data-tooltip="Menu" @click="handleMenu()">
+              <!-- <button data-tooltip="Menu" @click="handleMenu()">
                 <img src="https://cdn-icons-png.flaticon.com/512/1828/1828859.png" alt="Menu">
-              </button>
+              </button> -->
               <button data-tooltip="Update" @click="handleUpdate(product)">
                 <img src="https://cdn-icons-png.flaticon.com/512/1159/1159633.png" alt="Update">
               </button>
@@ -55,11 +55,11 @@
                 @click="toggleDeliveryMenu(product)"
               >
                 <img 
-                  :src="product.isDeliveryMenu 
-                    ? 'https://cdn-icons-png.flaticon.com/512/3480/3480612.png' 
-                    : 'https://cdn-icons-png.flaticon.com/512/2838/2838912.png'" 
-                  :alt="product.isDeliveryMenu ? 'Remove Delivery' : 'Add Delivery'"
-                >
+  :src="product.isDeliveryMenu 
+    ? require('@/assets/delivery_product.jpg') 
+    : require('@/assets/non_delivery.jpg')" 
+  :alt="product.isDeliveryMenu ? 'Delivery Product' : 'Non-Delivery Product'"
+>
               </button>
               <button data-tooltip="Delete" @click="handleDelete(product)">
                 <img src="https://cdn-icons-png.flaticon.com/512/1214/1214428.png" alt="Delete">
@@ -99,15 +99,25 @@
     },
     methods: {
       handleTax(product) {
+        if (!this.$hasPermission('view taxes')){
+        this.$toast.error('Not Permitted');
+        return;
+    }
         this.$router.push({ name: "TaxProductComponent", params: { id: product.id } });
 
 },
 
 handleCustomize(product) {
+  if (!this.$hasPermission('view customizations')){
+        this.$toast.error('Not Permitted');
+        return;
+    }
   this.$router.push({ name: "CustomProductComponent", params: { id: product.id, price: product.price} });
 },
 async fetchProducts() {
   try {
+    this.$root.isLoading = true; 
+          this.loading = true;
     const response = await axios.get(`${this.$BASE_API_URL}/api/products`, {
       headers: {
         Authorization: `Bearer ${this.token}`,
@@ -127,6 +137,10 @@ async fetchProducts() {
     console.error("Error fetching products:", error);
     this.$toast.error("Failed to load products");
   }
+  finally {
+      this.$root.isLoading = false;
+      this.loading = false;
+    }
 },
       
       getProductName(product) {
@@ -151,14 +165,22 @@ async fetchProducts() {
       },
       
       addNewProduct() {
+        if (!this.$hasPermission('create products')){
+        this.$toast.error('Not Permitted');
+        return;
+    }
         this.$router.push({ name: "AddProductComponent" });
       },
       
-      handleMenu() {
-        this.$router.push({ name: "AddProductComponent" , params: { id: this.catId}});
-      },
+      // handleMenu() {
+      //   this.$router.push({ name: "AddProductComponent" , params: { id: this.catId}});
+      // },
       
       handleUpdate(product) {
+         if (!this.$hasPermission('edit products')){
+        this.$toast.error('Not Permitted');
+        return;
+    }
         this.$router.push({ name: "EditProductComponent", params: { id: product.id } });
       },
       
@@ -167,7 +189,13 @@ async fetchProducts() {
       },
       
       async toggleHotKey(product) {
+        if (!this.$hasPermission('edit hotkeys')){
+        this.$toast.error('Not Permitted for this action');
+        return;
+    }
         try {
+          this.$root.isLoading = true; 
+          this.loading = true;
           const endpoint = product.isHotKey 
             ? `/api/products/unset_hotkey/${product.id}`
             : `/api/products/set_hotkey/${product.id}`;
@@ -192,10 +220,16 @@ async fetchProducts() {
           console.error('Error toggling hot key:', error);
           this.$toast.error(error.response?.data?.message || 'Error updating hot key. Please try again.');
         }
+        finally {
+      this.$root.isLoading = false;
+      this.loading = false;
+    }
       },
       
       async toggleDeliveryMenu(product) {
         try {
+          this.$root.isLoading = true; 
+          this.loading = true;
           const endpoint = product.isDeliveryMenu 
             ? `/api/products/unset_delivery_menu/${product.id}`
             : `/api/products/set_delivery_menu/${product.id}`;
@@ -220,10 +254,20 @@ async fetchProducts() {
           console.error('Error toggling delivery menu:', error);
           this.$toast.error(error.response?.data?.message || 'Error updating delivery menu. Please try again.');
         }
+        finally {
+      this.$root.isLoading = false;
+      this.loading = false;
+    }
       },
       
       async handleDelete(product) {
+         if (!this.$hasPermission('delete products')){
+        this.$toast.error('Not Permitted');
+        return;
+    }
         if (confirm(`Are you sure you want to delete ${this.getProductName(product)}?`)) {
+          this.$root.isLoading = true; 
+          this.loading = true;
             const response = await axios.delete(
               `${this.$BASE_API_URL}/api/products/${product.id}`,
               {
@@ -241,11 +285,15 @@ async fetchProducts() {
             }
          
         }
+      this.$root.isLoading = false;
+      this.loading = false;
       }
     },
   };
   </script>
-  
+    <!-- .action-buttons button[data-tooltip*="Delivery"] img {
+    filter: invert(50%) sepia(100%) saturate(500%) hue-rotate(270deg); /* Purple */
+  } -->
   <style scoped>
   table {
     width: 100%;
@@ -315,9 +363,7 @@ async fetchProducts() {
   .action-buttons button[data-tooltip*="Hot Key"] img {
     filter: invert(50%) sepia(100%) saturate(500%) hue-rotate(0deg); /* Red-Orange */
   }
-  .action-buttons button[data-tooltip*="Delivery"] img {
-    filter: invert(50%) sepia(100%) saturate(500%) hue-rotate(270deg); /* Purple */
-  }
+
 .action-buttons button[data-tooltip="Tax"] img {
   filter: invert(50%) sepia(100%) saturate(500%) hue-rotate(210deg); /* Blue-ish */
 }

@@ -73,15 +73,20 @@
                 <div class="form-group col-md-12">
                   <label for="parentCategory">Parent Category</label>
                   <select
-                    class="form-control"
-                    id="parentCategory"
-                    v-model="form.parentId"
-                  >
-                  <option value=""><Select></Select></option>
-                    <option value="1">Category 1</option>
-                    <option value="2">Category 2</option>
-                    <option value="3">Category 3</option>
-                  </select>
+  class="form-control"
+  id="parentCategory"
+  v-model="form.parentId"
+  ref="parentCategory"
+>
+  <option value="">Select a category</option>
+  <option 
+    v-for="category in groupCategories" 
+    :key="category.id" 
+    :value="category.id"
+  >
+  {{ getCategoryName(category) }}
+  </option>
+</select>
                 </div>
               </div>
   
@@ -166,11 +171,13 @@
   </template>
   
   <script>
+  import axios from 'axios';
   export default {
     data() {
       return {
         categoryId: null,
         languages: [], 
+        categories: [], 
         imagePreview: null,
         form: {
           names: {}, 
@@ -186,6 +193,7 @@
       };
     },
     created() {
+      this.fetchCategories()
       this.categoryId = this.$route.params.id;
   
       const storedLanguages = localStorage.getItem('languages');
@@ -196,10 +204,22 @@
       // Fetch the category data
       this.fetchCategoryData();
     },
+    computed: {
+  groupCategories() {
+    return this.categories.filter(category => category.isGroup === 1);
+  }
+},
     methods: {
-      // Fetch category data
+      getCategoryName(category) {
+    if (category.languages && category.languages.length > 0) {
+      return category.languages[0].name;
+    }
+    return `Category ${category.id}`;
+  },
       async fetchCategoryData() {
   try {
+    this.$root.isLoading = true; 
+          this.loading = true;
     const token = localStorage.getItem('authToken');
     const response = await fetch(`${this.$BASE_API_URL}/api/categories/${this.categoryId}`, {
       method: 'GET',
@@ -213,33 +233,44 @@
       const data = await response.json();
       const category = data.data;
 
-      // Map names to { langId: name } format
+      // Initialize names object with all languages
       const names = {};
-      category.languages.forEach(lang => {
-        names[lang.langId] = lang.name;
+      this.languages.forEach(language => {
+        // Find if this language exists in the category data
+        const langData = category.languages.find(lang => lang.langId === language.id);
+        names[language.id] = langData ? langData.name : '';
       });
 
-      // Map printer IDs
+      // Map printer IDs (convert numbers to strings for v-model compatibility)
       const printerIds = category.printers.map(printer => printer.id.toString());
 
       // Update form
       this.form = {
         names: names,
         printerIds: printerIds,
-        erpWarehouse: category.ERP_warehouse,
-        parentId: category.parentId.toString(),
+        erpWarehouse: category.ERP_warehouse || '',
+        parentId: category.parentId ? category.parentId.toString() : '',
         isGroup: category.isGroup === 1,
         isSuspend: category.isSuspend === 1,
         is_process: category.is_process === 1,
-        categoryImage: null, 
+        categoryImage: null,
         branchId: category.branchId,
       };
+
+      // Set image preview if image exists
+      if (category.image) {
+        this.imagePreview = category.image;
+      }
     } else {
       console.error('Failed to fetch category data');
     }
   } catch (error) {
     console.error('Error fetching category data:', error);
   }
+  finally {
+      this.$root.isLoading = false;
+      this.loading = false;
+    }
 },
 handleImageUpload(event) {
   const file = event.target.files[0];
@@ -257,8 +288,33 @@ handleImageUpload(event) {
     this.form.categoryImage = null;
   }
 },
+async fetchCategories() {
+  const token = localStorage.getItem('authToken');
+  try {
+    this.$root.isLoading = true; 
+    this.loading = true;
+    const response = await axios.get(`${this.$BASE_API_URL}/api/categories`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+    console.log('API Response:', response.data); 
+    if (response.data.status && response.data.data) {
+      this.categories = response.data.data;
+      console.log('Categories set:', this.categories); 
+    }
+  } catch (error) {
+    console.error('Error fetching categories:', error);
+  }
+  finally {
+      this.$root.isLoading = false;
+      this.loading = false;
+    }
+},
       async submitForm() {
   try {
+    this.$root.isLoading = true; 
+          this.loading = true;
     const formData = new FormData();
 
     formData.append('isSuspend', this.form.isSuspend ?'1' : '0');
@@ -285,7 +341,17 @@ handleImageUpload(event) {
     for (let [key, value] of formData.entries()) {
       console.log(key, value);
     }
-
+    const isDuplicate = this.categories.some(category => {
+    return this.languages.every(lang => {
+      const langName = category.languages.find(l => l.langId === lang.id)?.name;
+      return langName === this.form.names[lang.id];
+    });
+  });
+  
+  if (isDuplicate) {
+    this.$toast.error('A category with these exact names already exists');
+    return;
+  }
     const token = localStorage.getItem('authToken');
     const response = await fetch(`${this.$BASE_API_URL}/api/categories/update/${this.categoryId}`, {
       method: 'POST',
@@ -307,6 +373,10 @@ handleImageUpload(event) {
     console.error('Error:', error);
     this.$toast.error(error.message || 'An error occurred.');
   }
+  finally {
+      this.$root.isLoading = false;
+      this.loading = false;
+    }
 },
       cancelForm() {
         this.$router.push({ name: 'CategoriesComponent' });

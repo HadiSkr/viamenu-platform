@@ -266,7 +266,8 @@ export default {
   },
   methods: {
     async fetchCustomers() {
-      this.loading = true;
+      this.$root.isLoading = true; 
+          this.loading = true;
       try {
         const token = localStorage.getItem('authToken');
         const response = await fetch(`${this.$BASE_API_URL}/api/customers`, {
@@ -287,8 +288,9 @@ export default {
         console.error('Error fetching customers:', error);
         this.error = error.message;
       } finally {
-        this.loading = false;
-      }
+      this.$root.isLoading = false;
+      this.loading = false;
+    }
     },
     
     filterCustomers() {
@@ -306,6 +308,8 @@ export default {
     async selectCustomer(customer) {
       this.loading = true;
       try {
+        this.$root.isLoading = true; 
+          this.loading = true;
         const token = localStorage.getItem('authToken');
         const response = await fetch(`${this.$BASE_API_URL}/api/customers/${customer.id}`, {
           method: 'GET',
@@ -331,8 +335,9 @@ export default {
         console.error('Error fetching customer details:', error);
         this.error = error.message;
       } finally {
-        this.loading = false;
-      }
+      this.$root.isLoading = false;
+      this.loading = false;
+    }
     },
     
     selectAddress(address) {
@@ -431,6 +436,8 @@ export default {
   this.isSubmitting = true;
 
   try {
+    this.$root.isLoading = true; 
+    this.loading = true;
     const deliveryData = {
       area: this.selectedAddress.area,
       street: this.selectedAddress.street,
@@ -447,8 +454,9 @@ export default {
     this.error = error.message;
     this.$toast.error(`Order creation failed: ${error.message}`);
   } finally {
-    this.isSubmitting = false;
-  }
+      this.$root.isLoading = false;
+      this.loading = false;
+    }
 }
 
   }

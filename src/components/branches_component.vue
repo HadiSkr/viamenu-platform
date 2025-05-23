@@ -17,7 +17,7 @@
               <table class="table table-bordered">
                 <thead>
                   <tr>
-                    <th>ID</th>
+                    <!-- <th>ID</th> -->
                     <th>Name</th>
                     <th>Status</th>
                     <th>Actions</th>
@@ -25,7 +25,7 @@
                 </thead>
                 <tbody>
                   <tr v-for="branch in branches" :key="branch.id">
-                    <td>{{ branch.id }}</td>
+                    <!-- <td>{{ branch.id }}</td> -->
                     <td>{{ branch.name }}</td>
                     <td>
                       <span :class="{'text-success': branch.isSuspend === 0, 'text-danger': branch.isSuspend === 1}">
@@ -70,6 +70,8 @@
     methods: {
       async fetchBranches() {
         try {
+          this.$root.isLoading = true; 
+          this.loading = true;
           const token = localStorage.getItem('authToken');
           const response = await fetch(`${this.$BASE_API_URL}/api/branches`, {
             method: 'GET',
@@ -89,17 +91,29 @@
           console.error('Error fetching branches:', error);
           this.$toast.error('Failed to load branches. Please try again.');
         } finally {
-          this.loading = false; 
-        }
+      this.$root.isLoading = false;
+      this.loading = false;
+    }
       },
       createNewBranch() {
-        this.$toast.error('Navigate to the "Create New Branch" page or open a modal.');
+         if (this.$hasPermission('create branches')) {
+              this.$router.push({ name: "AddBrancheComponent" });
+    } else {
+      this.$toast.error('Not Permitted');
+    }
       },
       editBranch(branch) {
-        this.$router.push({ name: "EditBrancheComponent", params: { id: branch.id} });
-
+          if (this.$hasPermission('edit branches')) {
+            this.$router.push({ name: "EditBrancheComponent", params: { id: branch.id} });
+    } else {
+      this.$toast.error('Not Permitted');
+    }
       },
       async deleteBranch(branch) {
+          if (!this.$hasPermission('delete branches')) {
+                   this.$toast.error('Not Permitted');
+                   return;
+    } 
   if (confirm(`Are you sure you want to delete branch?`)) {
     try {
       const token = localStorage.getItem('authToken');

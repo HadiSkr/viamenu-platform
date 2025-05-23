@@ -137,6 +137,13 @@
         }
         
         try {
+          this.$root.isLoading = true; 
+          this.loading = true;
+          if(this.form.branchId != localStorage.getItem('branchId')){
+            const branchName = localStorage.getItem('branchName');
+            this.$toast.error(`You can only add waiter to ${branchName}`);
+            return;
+          }
           const token = localStorage.getItem('authToken'); 
           const payload = {
             name: this.form.name,
@@ -161,9 +168,7 @@
             this.$router.push('/waiters'); 
           } else {
             if (data.errors) {
-              // Set validation errors from response
               this.errors = data.errors;
-              // Show first error as toast
               const firstError = Object.values(data.errors)[0][0];
               this.$toast.error(firstError);
             } else {
@@ -174,6 +179,10 @@
           console.error('Error:', error);
           this.$toast.error('An error occurred. Please try again.');
         }
+        finally {
+      this.$root.isLoading = false;
+      this.loading = false;
+    }
       },
       clearForm() {
         this.$router.go(-1);

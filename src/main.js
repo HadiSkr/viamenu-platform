@@ -1,6 +1,9 @@
-import { createApp } from 'vue'
+import { createApp, reactive } from 'vue' // Import reactive instead of Vue
 import App from './App.vue'
 import router from './router';
+import store from './store'
+import '@/services/http'
+import './services/http' 
 import 'primeicons/primeicons.css';
 import './assets/style/main.css';
 import './assets/style/popups.css';
@@ -12,22 +15,38 @@ import 'bootstrap/dist/js/bootstrap.bundle.min';
 import AppHeader from '@/components/header_component.vue'
 import PosAppHeader from '@/components/pos_header_component.vue'
 import NotyfPlugin from './plugins/notyf';
-// import { encryptedFetch } from './utils/encryptedFetch'
-// import { setupResponseInterceptor } from './utils/responseInterceptor';
+import { api, setupAxiosInterceptors } from './utils/api';
 
-// window.fetch = async function(input, init) {
-//   const encryptedRequest = await encryptedFetch(input, init);
-//   return setupResponseInterceptor(encryptedRequest);
-// };
-
-// jQuery setup
+// Add this permission utility function
+const hasPermission = (permissionName) => {
+  const permissions = JSON.parse(localStorage.getItem('userPermissions')) || [];
+  return permissions.includes(permissionName);
+};
 window.$ = window.jQuery = $;
 
-// Vue app setup
+// Create a reactive object for global settings
+const globalAppSettings = reactive({
+  backgroundColor: null
+});
+window.__globalAppSettings = globalAppSettings;
 const app = createApp(App);
+app.config.globalProperties.$globalAppSettings = globalAppSettings;
+// Provide the global settings to the app
+app.config.globalProperties.$globalAppSettings = globalAppSettings;
+app.config.globalProperties.$axios = api;
 app.config.globalProperties.$BASE_API_URL = BASE_API_URL;
+app.config.globalProperties.$hasPermission = hasPermission; 
+
+setupAxiosInterceptors();
+app.use(store);
 app.use(NotyfPlugin);
 app.use(router);
 app.component('AppHeader', AppHeader);
 app.component('PosAppHeader', PosAppHeader);
+
 app.mount('#app');
+
+window.testLoading = () => {
+  store.dispatch('loading/startRequest')
+  setTimeout(() => store.dispatch('loading/finishRequest'), 2000)
+}

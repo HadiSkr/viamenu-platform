@@ -84,15 +84,15 @@
       return {
         form: {
           name: '',
-          lat: '0', // Hidden and set to 0 by default
-          lng: '0', // Hidden and set to 0 by default
+          lat: '0', 
+          lng: '0', 
           maxChairs: '',
           allChairs: '',
           ERP_CustomerName: '',
-          isPOS: false, // Checkbox for isPOS
-          isSuspend: 0, // Default status (0 = Active, 1 = Suspended)
-          printLang: 1, // Default value
-          id: null, // Branch ID to edit
+          isPOS: false, 
+          isSuspend: 0, 
+          printLang: 1, 
+          id: null, 
         },
         currentDate: '',
         currentTime: '',
@@ -127,6 +127,8 @@
       },
       async fetchBranchDetails() {
         try {
+          this.$root.isLoading = true; 
+          this.loading = true;
           const token = localStorage.getItem('authToken');
           const branchId = this.$route.params.id; 
   
@@ -152,9 +154,15 @@
           console.error('Error fetching branch details:', error);
           this.$toast.error('Failed to load branch details. Please try again.');
         }
+        finally {
+      this.$root.isLoading = false;
+      this.loading = false;
+    }
       },
       async handleEditBranch() {
         try {
+          this.$root.isLoading = true; 
+          this.loading = true;
           const token = localStorage.getItem('authToken');
           const branchId = this.$route.params.id; 
           const payload = {
@@ -194,6 +202,10 @@
           console.error('Error:', error);
           this.$toast.error('An error occurred. Please try again.');
         }
+        finally {
+      this.$root.isLoading = false;
+      this.loading = false;
+    }
       },
       cancelEdit() {
         this.$router.push('/branches'); 

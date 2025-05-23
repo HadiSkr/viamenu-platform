@@ -81,13 +81,13 @@
       return {
         form: {
           name: '',
-          lat: '0', // Hidden and set to 0 by default
-          lng: '0', // Hidden and set to 0 by default
+          lat: '0', 
+          lng: '0', 
           maxChairs: '',
           allChairs: '',
           ERP_CustomerName: '',
-          isPOS: false, // Checkbox for isPOS
-          isSuspend: 0, // Default status (0 = Active, 1 = Suspended)
+          isPOS: false, 
+          isSuspend: 0,
         },
         currentDate: '',
         currentTime: '',
@@ -118,6 +118,8 @@
       },
       async handleCreateBranch() {
         try {
+          this.$root.isLoading = true; 
+          this.loading = true;
           const token = localStorage.getItem('authToken');
           const appId = 1; 
   
@@ -156,6 +158,10 @@
           console.error('Error:', error);
           this.$toast.error('An error occurred. Please try again.');
         }
+        finally {
+      this.$root.isLoading = false;
+      this.loading = false;
+    }
       },
       clearForm() {
         this.$router.go(-1);

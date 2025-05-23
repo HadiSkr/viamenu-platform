@@ -8,6 +8,6 @@ export default {
     logout() {
       localStorage.removeItem('authToken');
       localStorage.removeItem('tokenExpiry');
-      router.push('/login?session_expired=1');
+      router.push('/login');
     }
   };

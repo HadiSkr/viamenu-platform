@@ -13,7 +13,7 @@
         <span>HOT KEYS</span>
       </div>
       <div class="ab" :class="{ active: activeTab === 'categories' }" @click="setActiveTab('categories')">
-        <span>MAIN MENU</span>
+        <span>MENU</span>
       </div>
     </div>
     <!-- ... keep your second_row as is ... -->
@@ -542,7 +542,6 @@
     </div>
   </div>
 </div>
-
                         <!-- Add this anywhere in your template -->
 <div class="modal fade" id="orderNotesModal" tabindex="-1" role="dialog">
   <div class="modal-dialog" role="document">
@@ -611,6 +610,18 @@
                         <img class=""  src="../assets/Delivery 1.png" alt="Delivery">
                         <div class="txt">Delivery</div>
                     </div>
+                    <div class="right right8 d-flex flex-column justify-content-center align-items-center" @click="saveOrder">
+    <svg xmlns="http://www.w3.org/2000/svg" width="52" height="52" viewBox="0 0 52 52" fill="none">
+        <path d="M43.5714 1H8.42857C4.30714 1 1 4.30714 1 8.42857V43.5714C1 47.6929 4.30714 51 8.42857 51H43.5714C47.6929 51 51 47.6929 51 43.5714V8.42857C51 4.30714 47.6929 1 43.5714 1ZM38.7143 21.2857L21.2857 38.7143C20.5 39.5 19.2143 39.5 18.4286 38.7143L13.2857 33.5714C12.5 32.7857 12.5 31.5 13.2857 30.7143L15.3571 28.6429C16.1429 27.8571 17.4286 27.8571 18.2143 28.6429L19.8571 30.2857L33.7857 16.3571C34.5714 15.5714 35.8571 15.5714 36.6429 16.3571L38.7143 18.4286C39.5 19.2143 39.5 20.5 38.7143 21.2857Z" stroke="white" stroke-width="2"/>
+    </svg>
+    <div class="txt">SAVE</div>
+</div>
+<div v-if="oredrType" class="right right9 d-flex flex-column justify-content-center align-items-center" @click="printOrder">
+    <svg xmlns="http://www.w3.org/2000/svg" width="52" height="52" viewBox="0 0 52 52" fill="none">
+        <path d="M43.5714 13H8.42857C5.98571 13 4 14.9857 4 17.4286V38.1429H8.42857V43.5714H43.5714V38.1429H48V17.4286C48 14.9857 46.0143 13 43.5714 13ZM39.1429 38.1429H12.8571V30.7143H39.1429V38.1429ZM39.1429 26H12.8571V21.5714H39.1429V26ZM43.5714 21.5714H48V17.4286C48 16.0857 46.9143 15 45.5714 15H43.5714V21.5714Z" stroke="white" stroke-width="2"/>
+    </svg>
+    <div class="txt">PRINT</div>
+</div>
                     <DeliveryPopup 
                     v-if="showPopup" 
                       @close="closePopup"
@@ -674,6 +685,11 @@ export default {
   },
     data() {
   return {
+    formData: {
+      tableNumber: '',
+      customerCount: 1,
+      reserved_at: new Date().toISOString().slice(0, 16) 
+    },
     tableData: null,
     addressDetails: {},
     hotkeys: [],
@@ -715,6 +731,171 @@ watch: {
     }
   },
 methods: {
+printOrder() {
+  if (!this.$hasPermission('print order')) {
+    this.$toast.error('Not Permitted');
+    return;
+  }
+  
+  if (!this.checkItemsBeforeAction()) return;
+  
+  // Get current date in the format you want
+  const now = new Date();
+  const printedDate = now.toLocaleString('en-US', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true
+  }).replace(',', '');
+
+  // Get branch name from localStorage
+  const branchName = localStorage.getItem('branchName') || 'Silicon Oasis, Dubai-UAE';
+  
+  // Determine order type text
+  let orderTypeText = '';
+  switch(this.oredrType) {
+    case 1:
+      orderTypeText = 'Delivery Order';
+      break;
+    case 2:
+      orderTypeText = 'Dine-In Order';
+      break;
+    case 3:
+      orderTypeText = 'Takeaway Order';
+      break;
+    default:
+      orderTypeText = 'Order';
+  }
+
+  // Create a printable HTML content
+  const printContent = `
+    <html>
+      <head>
+        <title>Order Invoice</title>
+        <style>
+          body { font-family: Arial, sans-serif; margin: 0; padding: 20px; }
+          .invoice-container { max-width: 800px; margin: 0 auto; }
+          .header { display: flex; flex-direction: column; align-items: center; margin-bottom: 20px; border-bottom: 1px solid #eee; padding-bottom: 20px; }
+          .logo { height: 80px; margin-bottom: 10px; }
+          .header-text { text-align: center; }
+          h1 { margin: 0 0 5px 0; color: #333; text-align: center; }
+          .order-type { font-size: 1.2em; font-weight: bold; margin-bottom: 10px; color: #E3655B; text-align: center; }
+          .invoice-info { display: flex; justify-content: space-between; margin-bottom: 20px; }
+          table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+          th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+          th { background-color: #f2f2f2; font-weight: bold; }
+          .total-row { font-weight: bold; }
+          .footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid #eee; font-size: 12px; text-align: center; color: #666; }
+          .footer p { margin: 5px 0; }
+          .note { margin-top: 20px; padding: 10px; background-color: #f9f9f9; border-left: 4px solid #E3655B; }
+        </style>
+      </head>
+      <body>
+        <div class="invoice-container">
+          <div class="header">
+            <img class="logo" src="https://unifi1.via-app.ca/viamenu/HOME.png" alt="Restaurant Logo">
+            <div class="header-text">
+              <h1>Restaurant Invoice</h1>
+              <div class="order-type">${orderTypeText}</div>
+              <p>${branchName}</p>
+            </div>
+          </div>
+          
+          <div class="invoice-info">
+            <div>
+              <p><strong>Invoice #:</strong> ${this.orderId || 'N/A'}</p>
+              ${this.oredrType === 2 ? `<p><strong>Table #:</strong> ${this.tableId || 'N/A'}</p>` : ''}
+            </div>
+            <div>
+              <p><strong>Date:</strong> ${new Date().toLocaleDateString()}</p>
+              <p><strong>Time:</strong> ${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</p>
+            </div>
+          </div>
+          
+          <table>
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Price (AED)</th>
+                <th>Qty</th>
+                <th>Total (AED)</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${this.orderItems.map(item => `
+                <tr>
+                  <td>
+                    ${item.name}
+                    ${item.note ? `<div class="note">Note: ${item.note}</div>` : ''}
+                    ${item.customizations.length > 0 ? `
+                      <div style="font-size: 0.9em; color: #666;">
+                        ${item.customizations.map(c => `${c.name}: ${c.option}`).join(', ')}
+                      </div>
+                    ` : ''}
+                  </td>
+                  <td>${item.price.toFixed(2)}</td>
+                  <td>${item.quantity}</td>
+                  <td>${(item.price * item.quantity).toFixed(2)}</td>
+                </tr>
+              `).join('')}
+              <tr class="total-row">
+                <td colspan="3">Subtotal:</td>
+                <td>${this.netTotal.toFixed(2)}</td>
+              </tr>
+              <tr>
+                <td colspan="3">Tax (5%):</td>
+                <td>${this.tax.toFixed(2)}</td>
+              </tr>
+              ${this.firstvalue ? `
+              <tr>
+                <td colspan="3">Discount (Fixed):</td>
+                <td>-${this.firstvalue}</td>
+              </tr>
+              ` : ''}
+              ${this.secondvalue ? `
+              <tr>
+                <td colspan="3">Discount (${this.secondvalue}%):</td>
+                <td>-${(this.netTotal * this.secondvalue/100).toFixed(2)}</td>
+              </tr>
+              ` : ''}
+              <tr class="total-row">
+                <td colspan="3">Grand Total:</td>
+                <td>${this.grandTotal.toFixed(2)}</td>
+              </tr>
+            </tbody>
+          </table>
+          
+          ${this.orderNote ? `
+          <div style="margin-top: 20px;">
+            <h4>Order Notes:</h4>
+            <p>${this.orderNote}</p>
+          </div>
+          ` : ''}
+          
+          <div class="footer">
+            <p>Printed: ${printedDate}</p>
+            <p>Office# 311, SIT Tower, Silicon Oasis, Dubai-UAE, P.O.Box: 6847</p>
+            <p>Phone: +971 4 320 7442 | Email: sales@unifi-me.com</p>
+            <p>www.unifi-me.com</p>
+          </div>
+        </div>
+      </body>
+    </html>
+  `;
+
+  const printWindow = window.open('', '_blank');
+  printWindow.document.open();
+  printWindow.document.write(printContent);
+  printWindow.document.close();
+  
+  printWindow.onload = function() {
+    setTimeout(() => {
+      printWindow.print();
+    }, 500);
+  };
+},
   updateGrandTotal(){
     if(this.firstvalue){
       this.grandTotal = this.grandTotal * (this.firstvalue/100);
@@ -724,6 +905,10 @@ methods: {
     }
   },
   openNotesModal() {
+     if (!this.$hasPermission('update order note')){
+        this.$toast.error('Not Permitted');
+        return;
+    }
     if (!this.checkItemsBeforeAction()) return;
     this.showNotesModal = true;
     this.$nextTick(() => {
@@ -736,7 +921,6 @@ methods: {
     this.orderNote = '';
   },
   handlePaymentSuccess() {
-    // this.showSuccessMessage('Payment processed successfully');
     this.$toast.success('Payment processed successfully');
     this.closePayPopup();
     this.orderItems=[];
@@ -757,7 +941,13 @@ methods: {
   return true;
 },
   showCustomerModal() {
-    if (!this.checkItemsBeforeAction()) return;
+  if (!this.$hasPermission('create orders')){
+        this.$toast.error('Not Permitted');
+        return;
+    }
+if(this.showmodal != true){
+  if (!this.checkItemsBeforeAction()) return;
+}
   this.showModal = true;
   this.$nextTick(() => {
     if (this.$refs.customerModal) {
@@ -770,16 +960,49 @@ closeModal() {
   this.showModal = false;
 },
 async handleCustomerSubmit(formData) {
-  console.log(formData.tableNumber);
+  this.formData = formData;
+},
+async saveOrder(){
   try {
+    this.$root.isLoading = true; 
+          this.loading = true;
     if (this.orderItems.length === 0) {
       this.toastMessage = 'Please add at least one item to create an order';
       this.showToast = true;
       setTimeout(() => this.showToast = false, 3000);
       return;
     }
+    try {
+     
+    const token = localStorage.getItem('waiterToken');
+    const url = this.isEditing 
+      ? `${this.$BASE_API_URL}/api/tables/${this.currentTableId}?appId=${1}`
+      : `${this.$BASE_API_URL}/api/tables?appId=${1}`;
+      
+    const method = this.isEditing ? 'PUT' : 'POST';
+    
+    const response = await fetch(url, {
+      method,
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        branchId: localStorage.getItem('branchId'),
+        waiterId: localStorage.getItem('waiterId'),
+        userId: localStorage.getItem('userId'),
+        name: `table${this.formData.tableNumber}`
+      })
+    });
 
-    // First create the basic order
+    const data = await response.json();
+    // this.$emit(this.isEditing ? 'table-updated' : 'table-added', data.data);
+    this.tableId = data.data.id;
+  } catch (error) {
+    console.error(`Error ${this.isEditing ? 'updating' : 'creating'} table:`, error);
+    this.$toast.error(`Failed to ${this.isEditing ? 'update' : 'create'} table`);
+  }
+
     const orderPayload = {
       type: 2,
       tax: this.tax,
@@ -791,7 +1014,6 @@ async handleCustomerSubmit(formData) {
 
     const token = localStorage.getItem('authToken');
     
-    // Step 1: Create the base order
     const orderResponse = await axios.post(
       `${BASE_API_URL}/api/orders`, 
       orderPayload,
@@ -809,35 +1031,35 @@ async handleCustomerSubmit(formData) {
 
     const orderId = orderResponse.data.data.id;
     
-    try {
-      const tableResponse = await axios.get(
-        `${BASE_API_URL}/api/tables/${formData.tableNumber}`,
-        {
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`
-          }
-        }
-      );
+    // try {
+    //   const tableResponse = await axios.get(
+    //     `${BASE_API_URL}/api/tables/${formData.tableNumber}`,
+    //     {
+    //       headers: {
+    //         'Content-Type': 'application/json',
+    //         'Authorization': `Bearer ${token}`
+    //       }
+    //     }
+    //   );
 
-      // if (tableResponse.data.status && tableResponse.data.data.waiterId) {
-      //   waiterId = tableResponse.data.data.user.id;
-      // }
-      this.waiterId = tableResponse.data.data.user.id;
+    //   // if (tableResponse.data.status && tableResponse.data.data.waiterId) {
+    //   //   waiterId = tableResponse.data.data.user.id;
+    //   // }
+    //   this.waiterId = tableResponse.data.data.user.id;
 
-    } catch (tableError) {
-      console.warn('Failed to fetch table details, using current user as waiter:', tableError);
-    }
+    // } catch (tableError) {
+    //   console.warn('Failed to fetch table details, using current user as waiter:', tableError);
+    // }
 
     // Step 2: Assign order details (table, customers, etc.)
 
     const formattedDate = new Date().toISOString().replace('T', ' ').split('.')[0];
     const orderDetailsPayload = {
       type: 2,
-      tableId: Number(formData.tableNumber),
-      customersNumber: Number(formData.customerCount),
-      reserved_at: formData.reserved_at || formattedDate,
-      waiterId: Number(this.waiterId), 
+      tableId: this.tableId,
+      customersNumber: Number(this.formData.customerCount),
+      reserved_at: this.formData.reserved_at || formattedDate,
+      waiterId: Number(localStorage.getItem('waiterId')), 
       duration_hours: 1
     };
 
@@ -881,7 +1103,8 @@ async handleCustomerSubmit(formData) {
     this.toastMessage = 'Order created successfully!';
     this.showToast = true;
     setTimeout(() => this.showToast = false, 3000);
-    
+    this.$router.push('/home');
+
     this.orderItems = [];
     this.orderNote = '';
     
@@ -893,9 +1116,19 @@ async handleCustomerSubmit(formData) {
     this.showToast = true;
     setTimeout(() => this.showToast = false, 3000);
   }
+  finally {
+      this.$root.isLoading = false;
+      this.loading = false;
+    }
 },
 async takeawayOrder() {
+  if (!this.$hasPermission('create orders')){
+        this.$toast.error('Not Permitted');
+        return;
+    }
   try {
+    this.$root.isLoading = true; 
+    this.loading = true;
     if (this.orderItems.length === 0) {
       this.toastMessage = 'Please add at least one item to create an order';
       this.showToast = true;
@@ -975,8 +1208,16 @@ async takeawayOrder() {
     this.showToast = true;
     setTimeout(() => this.showToast = false, 3000);
   }
+  finally {
+      this.$root.isLoading = false;
+      this.loading = false;
+    }
 },
   openPopup() {
+    if (!this.$hasPermission('create orders')){
+        this.$toast.error('Not Permitted');
+        return;
+    }
     if (!this.checkItemsBeforeAction()) return;
       if(this.oredrType == 1){
         this.showdriversPopup = true;
@@ -990,7 +1231,10 @@ async takeawayOrder() {
     },
     openPayPopup() {
     if (!this.orderId) return;
-     
+      if (!this.$hasPermission('pay order')){
+        this.$toast.error('Not Permitted');
+        return;
+    }
         this.showpayPopup = true;
     },
     closePopup() {
@@ -1003,6 +1247,8 @@ async takeawayOrder() {
   },
     async handleAssignDriver(driverID) {
   try {
+    this.$root.isLoading = true; 
+    this.loading = true;
     const token = localStorage.getItem('authToken');
     const orderId = this.$route.params.orderId;
 
@@ -1045,10 +1291,16 @@ async takeawayOrder() {
     this.showToast = true;
     setTimeout(() => this.showToast = false, 3000);
   }
+  finally {
+      this.$root.isLoading = false;
+      this.loading = false;
+    }
 },
 
     async handleDeliverySubmit(deliveryData) {
   try {
+    this.$root.isLoading = true; 
+    this.loading = true;
     if (this.orderItems.length === 0) {
       this.toastMessage = 'Please add at least one item to create an order';
       this.showToast = true;
@@ -1128,13 +1380,17 @@ async takeawayOrder() {
     this.showToast = true;
     setTimeout(() => this.showToast = false, 3000);
   }
+  finally {
+      this.$root.isLoading = false;
+      this.loading = false;
+    }
 },
   async handleLogout() {
       try {
+        this.$root.isLoading = true; 
+          this.loading = true;
         const token = localStorage.getItem('authToken');
-        
-        // Call logout API
-        await axios.post(
+                await axios.post(
           `${this.$BASE_API_URL}/api/auth/logout`, 
           {},
           {
@@ -1156,6 +1412,10 @@ async takeawayOrder() {
         localStorage.removeItem('userData');
         this.$router.push('/login');
       }
+      finally {
+      this.$root.isLoading = false;
+      this.loading = false;
+    }
     },
     async fetchProductsByCategory(categoryId) {
   const url = `${BASE_API_URL}/api/products?catId=${categoryId}`;
@@ -1167,6 +1427,8 @@ async takeawayOrder() {
   };
 
   try {
+    this.$root.isLoading = true; 
+          this.loading = true;
     const response = await fetch(url, { method: 'GET', headers });
     if (response.ok) {
       const data = await response.json();
@@ -1179,6 +1441,10 @@ async takeawayOrder() {
     console.error('API Error:', error);
     this.error = error.message;
   }
+  finally {
+      this.$root.isLoading = false;
+      this.loading = false;
+    }
 },
   
   handleCategoryClick(category) {
@@ -1193,6 +1459,10 @@ async takeawayOrder() {
     }
   },
   async fetchHotkeys() {
+     if (!this.$hasPermission('view hotkeys')){
+        this.$toast.error('Not Permitted to view hot keys');
+        return;
+    }
     const url = `${BASE_API_URL}/api/products/hotkeys`;
     const token = localStorage.getItem('authToken');
     const headers = {
@@ -1202,6 +1472,8 @@ async takeawayOrder() {
     };
 
     try {
+      this.$root.isLoading = true; 
+          this.loading = true;
       const response = await fetch(url, { method: 'GET', headers });
       if (response.ok) {
         const data = await response.json();
@@ -1212,6 +1484,10 @@ async takeawayOrder() {
     } catch (error) {
       console.error('API Error:', error);
       this.error = error.message;
+    }
+    finally {
+      this.$root.isLoading = false;
+      this.loading = false;
     }
   },
   async fetchCategories() {
@@ -1224,6 +1500,8 @@ async takeawayOrder() {
     };
 
     try {
+      this.$root.isLoading = true; 
+          this.loading = true;
       const response = await fetch(url, { method: 'GET', headers });
       if (response.ok) {
         const data = await response.json();
@@ -1234,6 +1512,10 @@ async takeawayOrder() {
     } catch (error) {
       console.error('API Error:', error);
       this.error = error.message;
+    }
+    finally {
+      this.$root.isLoading = false;
+      this.loading = false;
     }
   },
 
@@ -1343,6 +1625,10 @@ computed: {
     }
   },
   async mounted() {
+  if(this.$route.params.showmodal){
+    this.showmodal = true;
+    this.showCustomerModal();
+  }
   this.orderId = this.$route.params.orderId;
   this.tableId = this.$route.params.tableId;  
   console.log(this.orderId);
@@ -1386,11 +1672,6 @@ computed: {
           floor: order.floor,
           flat: order.flat
         };
-        // Set the grandTotal from the order data
-        // Note: Since grandTotal is a computed property, we can't set it directly
-        // Instead, we'll need to adjust the orderItems to match the total
-        // Or you could add a data property for initialTotal and modify the computed property
-        
         console.log('Order data loaded:', order);
       } else {
         throw new Error('Failed to fetch order details');

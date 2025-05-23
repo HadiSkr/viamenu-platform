@@ -101,10 +101,16 @@ export default {
     },
     methods: {
         navigateToPos(orderId) {
+             if (!this.$hasPermission('edit orders')){
+        this.$toast.error('Not Permitted');
+        return;
+    }
       this.$router.push({ name: "PosComponent" , params: { orderId: orderId}});
     },
         async fetchDeliveryOrders() {
             try {
+                this.$root.isLoading = true; 
+          this.loading = true;
                 const token = localStorage.getItem('authToken'); 
 
                 const response = await fetch(`${this.$BASE_API_URL}/api/orders/types?types=1`, {
@@ -121,6 +127,10 @@ export default {
             } catch (error) {
                 console.error('Error fetching delivery orders:', error);
             }
+            finally {
+      this.$root.isLoading = false;
+      this.loading = false;
+    }
         }
     }
 }

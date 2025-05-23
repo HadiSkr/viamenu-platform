@@ -1,30 +1,32 @@
 <template>
-    <div class="d-flex flex-column" id="home-profile">
-      <div class="header_row d-flex flex-column flex-sm-row justify-content-center align-items-center justify-content-sm-between">
-        <div>
-        <router-link to="/home">
-          <img class="logo_icon" src="../assets/LOGO _ HOME.png" alt="Home">
-        </router-link>
-      </div>
-      <div>
-        <h1 style="font-weight: bold;">{{ title }}</h1> 
-      </div>
-        <div class="d-flex flex-column">
-          <div class="d-flex flex-row justify-content-center justify-content-sm-end">
-            {{ username }}
+    <div class="header-container">
+      <div class="d-flex flex-column" id="home-profile">
+        <div class="header_row d-flex flex-column flex-sm-row justify-content-center align-items-center justify-content-sm-between">
+          <div>
+            <router-link to="/home">
+              <img class="logo_icon" src="../assets/LOGO _ HOME.png" alt="Home">
+            </router-link>
           </div>
-          <div class="d-flex flex-row justify-content-center justify-content-sm-end">
-            {{ branch }}
+          <div>
+            <h1 style="font-weight: bold;">{{ title }}</h1> 
           </div>
-          <div class="d-flex flex-row justify-content-center justify-content-sm-end">
-            <span>{{ currentDate }}</span>
-            <span> | </span>
-            <span>{{ currentTime }}</span>
+          <div class="d-flex flex-column">
+            <div class="d-flex flex-row justify-content-center justify-content-sm-end">
+              {{ username }}
+            </div>
+            <div class="d-flex flex-row justify-content-center justify-content-sm-end">
+              {{ branch }}
+            </div>
+            <div class="d-flex flex-row justify-content-center justify-content-sm-end">
+              <span>{{ currentDate }}</span>
+              <span> | </span>
+              <span>{{ currentTime }}</span>
+            </div>
           </div>
         </div>
       </div>
     </div>
-  </template>
+</template>
   
   <script>
   export default {
@@ -75,6 +77,14 @@
     }
   };
   </script>
-  
-  <style scoped>
-  </style>
+
+<style scoped>
+.header-container {
+  position: sticky;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000; 
+  background: #303030;
+}
+</style>

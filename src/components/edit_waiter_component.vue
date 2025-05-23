@@ -141,6 +141,8 @@
       },
       async fetchBranches() {
         try {
+          this.$root.isLoading = true; 
+          this.loading = true;
           const token = localStorage.getItem('authToken'); 
           const response = await fetch(`${this.$BASE_API_URL}/api/branches`, {
             method: 'GET',
@@ -160,9 +162,15 @@
           console.error('Error fetching branches:', error);
           this.$toast.error('Failed to load branch data');
         }
+        finally {
+      this.$root.isLoading = false;
+      this.loading = false;
+    }
       },
       async fetchWaiter() {
         try {
+          this.$root.isLoading = true; 
+          this.loading = true;
           const token = localStorage.getItem('authToken');
           const response = await fetch(`${this.$BASE_API_URL}/api/waiters/${this.waiterId}`, {
             method: 'GET',
@@ -186,9 +194,20 @@
           console.error('Error fetching waiter:', error);
           this.$toast.error('Failed to load waiter data');
         }
+        finally {
+      this.$root.isLoading = false;
+      this.loading = false;
+    }
       },
       async handleSubmit() {
         try {
+          this.$root.isLoading = true; 
+          this.loading = true;
+          if(this.form.branchId != localStorage.getItem('branchId')){
+            const branchName = localStorage.getItem('branchName');
+            this.$toast.error(`You can only add waiter to ${branchName}`);
+            return;
+          }
           const token = localStorage.getItem('authToken');
           const response = await fetch(`${this.$BASE_API_URL}/api/waiters/${this.waiterId}`, {
             method: 'PUT',
@@ -211,6 +230,10 @@
           console.error('Error:', error);
           this.$toast.error('An error occurred. Please try again.');
         }
+        finally {
+      this.$root.isLoading = false;
+      this.loading = false;
+    }
       },
       cancelEdit() {
         this.$router.push('/waiters');

@@ -78,7 +78,7 @@
               </div>
   
               <!-- Status Checkboxes -->
-              <div class="form-row">
+              <!-- <div class="form-row">
                 <div class="form-group col-md-12">
                   <div class="form-check">
                     <input
@@ -109,7 +109,7 @@
                   </div>
                 </div>
               </div>
-  
+   -->
               <!-- Product Image -->
               <div class="form-row">
                 <div class="form-group col-md-12">
@@ -141,13 +141,14 @@
   </template>
   
   <script>
+  import axios from 'axios';
   export default {
     data() {
       return {
         languages: [],
         currentDate: "",
         currentTime: "",
-        productId: this.$route.params.id, // Get product ID from route
+        productId: this.$route.params.id, 
         form: {
           catId: "",
           cost: "",
@@ -164,6 +165,7 @@
       };
     },
     created() {
+      this.fetchProducts();
       this.fetchProduct();
       this.updateDateTime();
       setInterval(this.updateDateTime, 1000);
@@ -176,6 +178,8 @@
     methods: {
       async fetchProduct() {
         try {
+          this.$root.isLoading = true; 
+          this.loading = true;
           const token = localStorage.getItem('authToken');
           const response = await fetch(`${this.$BASE_API_URL}/api/products/${this.productId}`, {
             headers: {
@@ -195,6 +199,10 @@
           console.error("Error fetching product:", error);
           this.$toast.error('Error loading product data');
         }
+        finally {
+      this.$root.isLoading = false;
+      this.loading = false;
+    }
       },
       
       populateForm(productData) {
@@ -245,9 +253,39 @@
       cancelForm() {
         this.$router.push(`/catproducts/${this.form.catId}`);
       },
+      async fetchProducts() {
+        const token = localStorage.getItem('authToken');
+  try {
+    this.$root.isLoading = true; 
+          this.loading = true;
+    const response = await axios.get(`${this.$BASE_API_URL}/api/products`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+    
+    if (response.data.status) {
+      const allProducts = response.data.data || [];
       
+      this.products = this.$route.params.id 
+        ? allProducts.filter(product => product.catId == this.form.catId)
+        : allProducts;
+      
+      console.log('Fetched products:', this.products);
+    }
+  } catch (error) {
+    console.error("Error fetching products:", error);
+    this.$toast.error("Failed to load products");
+  }
+  finally {
+      this.$root.isLoading = false;
+      this.loading = false;
+    }
+},
       async submitForm() {
         try {
+          this.$root.isLoading = true; 
+          this.loading = true;
           const formData = new FormData();
           
           // Append basic fields
@@ -260,17 +298,40 @@
           formData.append('ERP_Item', this.form.ERP_Item);
           formData.append('isDualMenu', this.form.isDualMenu ? "1" : "0");
           
-          // Append names for each language
           this.languages.forEach((language, index) => {
             formData.append(`names[${index}][langId]`, language.id.toString());
             formData.append(`names[${index}][name]`, this.form.names[language.id] || '');
           });
           
-          // Append image if available
           if (this.form.image) {
             formData.append('image', this.form.image);
           }
-          
+          console.log(this.languages);
+          console.log(this.products);
+
+          const isDuplicate = this.products.some(product => {
+      // Skip current product
+      if (product.id == this.productId) return false;
+      
+      // Ensure product has languages data
+      if (!product.languages || !Array.isArray(product.languages)) return false;
+      
+      // Check for any matching names across languages
+      return this.languages.some(lang => {
+        const existingLang = product.languages.find(l => l.langId == lang.id);
+        if (!existingLang) return false; // No matching language
+        
+        const existingName = existingLang.name?.trim().toLowerCase();
+        const newName = (this.form.names[lang.id] || '').trim().toLowerCase();
+        
+        return existingName && newName && existingName === newName;
+      });
+    });
+
+    if (isDuplicate) {
+      this.$toast.error('A product with one or more of these names already exists');
+      return;
+    }
           const token = localStorage.getItem('authToken');
           
           const response = await fetch(`${this.$BASE_API_URL}/api/products/update/${this.productId}`, {
@@ -293,6 +354,10 @@
           console.error('Error updating product:', error);
           this.$toast.errors('An error occurred while updating the product');
         }
+        finally {
+      this.$root.isLoading = false;
+      this.loading = false;
+    }
       }
     },
   };

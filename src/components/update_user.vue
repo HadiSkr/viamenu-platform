@@ -21,7 +21,7 @@
               <div class="form-row">
                 <div class="form-group col-md-12">
                   <label for="email">Email</label>
-                  <input type="email" class="form-control" id="email" v-model="form.email" placeholder="Enter Email Address" required>
+                  <input type="email" class="form-control" id="email" v-model="form.email" placeholder="Enter Email Address">
                 </div>
               </div>
   
@@ -102,6 +102,8 @@
       },
       async fetchUserData() {
         try {
+          this.$root.isLoading = true; 
+          this.loading = true;
           this.userId = this.$route.params.id; 
   
           const response = await fetch(`${this.$BASE_API_URL}/api/users/${this.userId}`, {
@@ -123,6 +125,10 @@
           console.error('Error fetching user data:', error);
           this.$toast.error('Failed to fetch user details. Please try again.');
         }
+        finally {
+      this.$root.isLoading = false;
+      this.loading = false;
+    }
       },
       async handleUpdate() {
         if (this.form.password && this.form.password !== this.form.password_confirmation) {
@@ -143,7 +149,8 @@
         }
   
         try {
-  
+          this.$root.isLoading = true; 
+          this.loading = true;
           const response = await fetch(`${this.$BASE_API_URL}/api/users/${this.userId}`, {
             method: 'PUT', // Use PUT or PATCH depending on your API
             headers: {
@@ -166,6 +173,10 @@
           this.$toast.error('An error occurred. Please try again.');
           
         }
+        finally {
+      this.$root.isLoading = false;
+      this.loading = false;
+    }
       },
       clearForm() {
         this.form = {

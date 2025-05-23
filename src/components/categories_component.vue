@@ -6,74 +6,30 @@
     <table id="categoryTable">
       <thead>
         <tr>
-          <th>Num.</th>
+          <!-- <th>Num.</th> -->
+          <th></th>
           <th v-for="lang in languages" :key="lang.id">Name in {{ lang.fullName }}</th>
-          <th>PrinterID</th>
+          <th>Parent ID</th>
           <th>Status</th>
           <th>Actions</th>
         </tr>
       </thead>
       <tbody>
-        <!-- Parent rows - key is on the actual tr element -->
-        <tr v-for="category in filteredTopLevelCategories" 
-            :key="'parent-' + category.id"
-            :class="{ 'parent-row': hasChildren(category.id) }">
-          <td>
-            <span v-if="hasChildren(category.id)" 
-                  @click="toggleChildren(category.id)"
-                  class="toggle-children">
-              {{ expandedCategories.includes(category.id) ? '▼' : '▶' }}
-            </span>
-            {{ category.id }}
-          </td>
-          <td v-for="lang in languages" :key="lang.id">
-            {{ getCategoryNameForLanguage(category, lang.id) }}
-          </td>
-          <td>{{ category.parentId || 'N/A' }}</td>
-          <td>{{ category.isSuspend ? 'Suspended' : 'Active' }}</td>
-          <td class="action-buttons">
-            <button data-tooltip="Menu" @click="handleMenu(category)" v-if="category.isGroup != 1">
-              <img src="https://cdn-icons-png.flaticon.com/512/1828/1828859.png" alt="Menu">
-            </button>
-            <button data-tooltip="Update" @click="handleUpdate(category)">
-              <img src="https://cdn-icons-png.flaticon.com/512/1159/1159633.png" alt="Update">
-            </button>
-            <button data-tooltip="Suspend" @click="handleSuspend(category)">
-              <img src="https://cdn-icons-png.flaticon.com/512/1828/1828843.png" alt="Suspend">
-            </button>
-            <button data-tooltip="Delete" @click="handleDelete(category)">
-              <img src="https://cdn-icons-png.flaticon.com/512/1214/1214428.png" alt="Delete">
-            </button>
-          </td>
-
-          <!-- Child rows - rendered conditionally inside parent row -->
-          <template v-if="expandedCategories.includes(category.id)">
-            <tr v-for="child in getChildren(category.id)" 
-                :key="'child-' + child.id" 
-                class="child-row">
-              <td>{{ child.id }}</td>
-              <td v-for="lang in languages" :key="lang.id">
-                {{ getCategoryNameForLanguage(child, lang.id) }}
-              </td>
-              <td>{{ child.parentId || 'N/A' }}</td>
-              <td>{{ child.isSuspend ? 'Suspended' : 'Active' }}</td>
-              <td class="action-buttons">
-                <button data-tooltip="Menu" @click="handleMenu(child)" v-if="child.isGroup != 1">
-                  <img src="https://cdn-icons-png.flaticon.com/512/1828/1828859.png" alt="Menu">
-                </button>
-                <button data-tooltip="Update" @click="handleUpdate(child)">
-                  <img src="https://cdn-icons-png.flaticon.com/512/1159/1159633.png" alt="Update">
-                </button>
-                <button data-tooltip="Suspend" @click="handleSuspend(child)">
-                  <img src="https://cdn-icons-png.flaticon.com/512/1828/1828843.png" alt="Suspend">
-                </button>
-                <button data-tooltip="Delete" @click="handleDelete(child)">
-                  <img src="https://cdn-icons-png.flaticon.com/512/1214/1214428.png" alt="Delete">
-                </button>
-              </td>
-            </tr>
-          </template>
-        </tr>
+        <!-- Top-level categories -->
+        <template v-for="category in filteredTopLevelCategories" :key="'parent-' + category.id">
+          <CategoryRow 
+            :category="category"
+            :languages="languages"
+            :all-categories="categories"
+            :expanded-categories="expandedCategories"
+            @toggle-children="toggleChildren"
+            @handle-menu="handleMenu"
+            @handle-update="handleUpdate"
+            @handle-suspend="handleSuspend"
+            @handle-delete="handleDelete"
+            :depth="0"
+          />
+        </template>
       </tbody>
     </table>
   </div>
@@ -81,8 +37,130 @@
 
 <script>
 import axios from 'axios';
+import { h } from 'vue';
+// import suspendIcon from '@/assets/suspend_icon.png';
+// Recursive component for rendering categories
+const CategoryRow = {
+  name: 'CategoryRow',
+  props: {
+    category: Object,
+    languages: Array,
+    allCategories: Array,
+    expandedCategories: Array,
+    depth: Number
+  },
+  methods: {
+    hasChildren(categoryId) {
+      return this.allCategories.some(cat => cat.parentId === categoryId);
+    },
+    getChildren(parentId) {
+      return this.allCategories.filter(cat => cat.parentId === parentId);
+    },
+    getCategoryNameForLanguage(category, langId) {
+      if (category.languages && category.languages.length > 0) {
+        const langName = category.languages.find(l => l.langId === langId);
+        return langName ? langName.name : 'N/A';
+      }
+      return "N/A";
+    }
+  },
+  render() {
+    const children = [];
+    
+    // Current category row
+    children.push(
+      h('tr', {
+        class: { 
+          'parent-row': this.hasChildren(this.category.id), 
+          'group-row': this.category.isGroup === 1,
+          'child-row': this.depth > 0
+        },
+        style:{
+  // 'position': `relative`,
+  // 'left': `${this.depth > 0 ? this.depth : 1}rem`,
+  'background-color': this.depth > 0 ? 'rgb(76, 77, 76)' : ''
+}
+        
+      }, [
+        h('td', [
+  this.hasChildren(this.category.id) && 
+  h('span', {
+    class: 'toggle-children',
+    style: {
+      color: !this.expandedCategories.includes(this.category.id) ? 'inherit' : 'green',
+      cursor: 'pointer'
+    },
+    onClick: () => this.$emit('toggle-children', this.category.id)
+  }, this.expandedCategories.includes(this.category.id) ? '▼' : '▶'),
+  // this.category.id
+]),
+        ...this.languages.map(lang => 
+          h('td', this.getCategoryNameForLanguage(this.category, lang.id))
+        ),
+        h('td', this.category.parentId || 'N/A'),
+        h('td', this.category.isSuspend ? 'Suspended' : 'Active'),
+        h('td', { class: 'action-buttons' }, [
+          this.category.isGroup != 1 && h('button', {
+            'data-tooltip': 'Menu',
+            onClick: () => this.$emit('handle-menu', this.category)
+          }, h('img', {
+            src: 'https://cdn-icons-png.flaticon.com/512/1828/1828859.png',
+            alt: 'Menu'
+          })),
+          h('button', {
+            'data-tooltip': 'Update',
+            onClick: () => this.$emit('handle-update', this.category)
+          }, h('img', {
+            src: 'https://cdn-icons-png.flaticon.com/512/1159/1159633.png',
+            alt: 'Update'
+          })),
+          // h('button', {
+          //   'data-tooltip': 'Suspend',
+          //   onClick: () => this.$emit('handle-suspend', this.category)
+          // }, h('img', {
+          //   src: suspendIcon,
+          //   alt: 'Suspend'
+          // })),
+          h('button', {
+            'data-tooltip': 'Delete',
+            onClick: () => this.$emit('handle-delete', this.category)
+          }, h('img', {
+            src: 'https://cdn-icons-png.flaticon.com/512/1214/1214428.png',
+            alt: 'Delete'
+          }))
+        ])
+      ])
+    );
+
+    // Recursive rendering of children
+    if (this.expandedCategories.includes(this.category.id) && this.hasChildren(this.category.id)) {
+      this.getChildren(this.category.id).forEach(child => {
+        children.push(
+          h(CategoryRow, {
+            category: child,
+            languages: this.languages,
+            'all-categories': this.allCategories,
+            'expanded-categories': this.expandedCategories,
+            onToggleChildren: (id) => this.$emit('toggle-children', id),
+            onHandleMenu: (cat) => this.$emit('handle-menu', cat),
+            onHandleUpdate: (cat) => this.$emit('handle-update', cat),
+            onHandleSuspend: (cat) => this.$emit('handle-suspend', cat),
+            onHandleDelete: (cat) => this.$emit('handle-delete', cat),
+            depth: this.depth + 1,
+            key: `child-${child.id}`
+          })
+        );
+      });
+    }
+
+    return children;
+  }
+};
 
 export default {
+  components: {
+    CategoryRow
+  },
   data() {
     return {
       categories: [], 
@@ -95,23 +173,21 @@ export default {
   },
   computed: {
     topLevelCategories() {
-      return this.categories.filter(category => !category.parentId);
+      return this.categories.filter(category => 
+        !category.parentId || category.isGroup === 1
+      );
     },
     filteredTopLevelCategories() {
-      return this.topLevelCategories.filter(category => 
-        !category.parentId || !this.hasParent(category.parentId)
-      );
+      return this.categories.filter(category => {
+        const isTopLevel = !category.parentId || !this.hasParent(category.parentId);
+        const isGroupTopLevel = category.isGroup === 1 && isTopLevel;
+        return isTopLevel || isGroupTopLevel;
+      });
     }
   },
   methods: {
-    hasChildren(categoryId) {
-      return this.categories.some(cat => cat.parentId === categoryId);
-    },
     hasParent(parentId) {
       return this.categories.some(cat => cat.id === parentId);
-    },
-    getChildren(parentId) {
-      return this.categories.filter(cat => cat.parentId === parentId);
     },
     toggleChildren(categoryId) {
       const index = this.expandedCategories.indexOf(categoryId);
@@ -121,26 +197,12 @@ export default {
         this.expandedCategories.splice(index, 1);
       }
     },
-    async fetchCategories() {
-      try {
-        const response = await axios.get(`${this.$BASE_API_URL}/api/categories`, {
-          headers: {
-            Authorization: `Bearer ${this.token}`,
-          },
-        });
-        if (response.data.status) {
-          this.categories = response.data.data; 
-        }
-      } catch (error) {
-        console.error("Error fetching categories:", error);
-      }
-    },
     getCategoryNameForLanguage(category, langId) {
       if (category.languages && category.languages.length > 0) {
         const langName = category.languages.find(l => l.langId === langId);
         return langName ? langName.name : 'N/A';
       }
-      return "N/A"; 
+      return "N/A";
     },
     getCategoryName(category) {
       return this.getCategoryNameForLanguage(category, this.languages[0]?.id) || 'N/A';
@@ -159,60 +221,113 @@ export default {
       });
     },
     addNewCategory() {
-      this.$router.push({ name: "AddCatComponent" });
+      if (!this.$hasPermission('create categories')){
+        this.$toast.error('Not Permitted');
+        return;
+    }
+      this.$router.push({ 
+        name: "AddCatComponent", 
+        params: { languages: this.languages } 
+      });
     },
     handleMenu(category) {
-      this.$router.push({ name: "CatProductsComponent", params: { id: category.id} });
+      if (!this.$hasPermission('view products')){
+        this.$toast.error('Not Permitted');
+        return;
+    }
+      this.$router.push({ name: "CatProductsComponent", params: { id: category.id } });
     },
     handleUpdate(category) {
-      this.$router.push({ name: "EditCategoryComponent", params: { id: category.id} });
+      if (!this.$hasPermission('edit categories')){
+        this.$toast.error('Not Permitted');
+        return;
+    }
+      this.$router.push({ name: "EditCategoryComponent", params: { id: category.id } });
     },
     handleSuspend(category) {
       alert(`Suspend clicked for: ${this.getCategoryName(category)}`);
     },
     async handleDelete(category) {
+      if (!this.$hasPermission('delete categories')){
+        this.$toast.error('Not Permitted');
+        return;
+    }
       const categoryName = this.getCategoryName(category);
+      
+      if (this.hasChildren(category.id)) {
+        this.$toast.error(`Cannot delete "${categoryName}" because it has sub-categories. Delete sub-categories first.`);
+        return;
+      }
+      
       try {
+        this.$root.isLoading = true; 
         const productsResponse = await axios.get(
           `${this.$BASE_API_URL}/api/products?catId=${category.id}`,
-          {
-            headers: {
-              Authorization: `Bearer ${this.token}`,
-            },
-          }
+          { headers: { Authorization: `Bearer ${this.token}` } }
         );
-        if (productsResponse.data.data && productsResponse.data.data.length > 0) {
-          this.$toast.error(`Cannot delete ${categoryName} because it contains products.`);
+        
+        if (productsResponse.data.data?.length > 0) {
+          this.$toast.error(`Cannot delete "${categoryName}" because it contains products. Remove products first.`);
           return;
         }
       } catch (error) {
-        console.error('Error checking category products:', error);
-        this.$toast.error('Error checking category products. Please try again.');
+        console.error('Error checking products:', error);
+        this.$toast.error('Error verifying category contents. Please try again.');
+        return;
+      } finally {
+        this.$root.isLoading = false;
+      }
+
+      if (!confirm(`Are you sure you want to permanently delete "${categoryName}"?`)) {
         return;
       }
 
-      if (confirm(`Are you sure you want to delete ${categoryName}?`)) {
-        try {
-          const response = await axios.delete(
-            `${this.$BASE_API_URL}/api/categories/${category.id}`,
-            {
-              headers: {
-                Authorization: `Bearer ${this.token}`,
-              },
-            }
-          );
-          
-          this.fetchCategories();
-          
-          if (response.status >= 200 && response.status < 300) {
-            this.$toast.success('Category deleted successfully!');
-          }
-        } catch (error) {
-          console.error('Error deleting category:', error);
-          this.$toast.error(error.response?.data?.message || 'Error deleting category. Please try again.');
+      try {
+        this.$root.isLoading = true; 
+        const response = await axios.delete(
+          `${this.$BASE_API_URL}/api/categories/${category.id}`,
+          { headers: { Authorization: `Bearer ${this.token}` } }
+        );
+
+        if (response.status >= 200 && response.status < 300) {
+          this.$toast.success(`"${categoryName}" deleted successfully!`);
+          this.fetchCategories(); 
+        } else {
+          throw new Error(response.data.message || 'Deletion failed');
         }
+      } catch (error) {
+        console.error('Deletion error:', error);
+        this.$toast.error(
+          error.response?.data?.message || 
+          'Failed to delete category. Please try again.'
+        );
+      } finally {
+        this.$root.isLoading = false;
       }
+    },
+  async fetchCategories() {
+  try {
+    this.$root.isLoading = true;
+    const branchId = localStorage.getItem('branchId');
+    
+    const response = await axios.get(`${this.$BASE_API_URL}/api/categories`, {
+      headers: {
+        Authorization: `Bearer ${this.token}`,
+      },
+      params: {
+        branchId: branchId 
+      }
+    });
+    
+    if (response.data.status) {
+      this.categories = response.data.data; 
     }
+  } catch (error) {
+    console.error("Error fetching categories:", error);
+  } finally {
+    this.$root.isLoading = false;
+  }
+},
   },
   mounted() {
     this.token = localStorage.getItem('authToken'); 
@@ -243,6 +358,12 @@ td {
   border: 1px solid #ddd;
   padding: 8px;
   text-align: left;
+}
+tr.child-row{
+  background-color: rgb(76, 77, 76);
+}
+.child-row{
+  background-color: rgb(76, 77, 76);
 }
 .add-category-btn {
   float: right;
@@ -285,25 +406,12 @@ td {
   width: 20px;
   height: 20px;
 }
-.action-buttons button[data-tooltip="Menu"] img {
-  filter: invert(50%) sepia(100%) saturate(500%) hue-rotate(180deg);
-}
-.action-buttons button[data-tooltip="Update"] img {
-  filter: invert(50%) sepia(100%) saturate(500%) hue-rotate(90deg);
-}
-.action-buttons button[data-tooltip="Suspend"] img {
-  filter: invert(50%) sepia(100%) saturate(500%) hue-rotate(45deg);
-}
-.action-buttons button[data-tooltip="Delete"] img {
-  filter: invert(20%) sepia(100%) saturate(500%) hue-rotate(330deg);
-}
+
 /* .parent-row {
   background-color: #f5f5f5;
   font-weight: bold;
 } */
-/* .child-row {
-  background-color: #f9f9f9;
-} */
+
 .toggle-children {
   cursor: pointer;
   display: inline-block;
@@ -365,21 +473,5 @@ td {
     font-size: 12px;
     white-space: nowrap;
   }
-  .action-buttons button img {
-    width: 20px;
-    height: 20px;
-  }
-  /* Icon Colors */
-  .action-buttons button[data-tooltip="Menu"] img {
-    filter: invert(50%) sepia(100%) saturate(500%) hue-rotate(180deg); /* Blue */
-  }
-  .action-buttons button[data-tooltip="Update"] img {
-    filter: invert(50%) sepia(100%) saturate(500%) hue-rotate(90deg); /* Green */
-  }
-  .action-buttons button[data-tooltip="Suspend"] img {
-    filter: invert(50%) sepia(100%) saturate(500%) hue-rotate(45deg); /* Orange */
-  }
-  .action-buttons button[data-tooltip="Delete"] img {
-    filter: invert(20%) sepia(100%) saturate(500%) hue-rotate(330deg); /* Red */
-  }
+
   </style>

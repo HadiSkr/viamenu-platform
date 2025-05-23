@@ -224,7 +224,7 @@
     
                                     <div class="txt ">Reports</div>
                                 </div>
-                                <div @click="$router.push('/loginwaiter')" class="left_card  left3 d-flex flex-column justify-content-center align-items-center">
+                                <div @click="checkTablePermission('view tables','loginwaiter')" class="left_card  left3 d-flex flex-column justify-content-center align-items-center">
                                     
                                     <svg  version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
                                         viewBox="0 0 68 68" style="enable-background:new 0 0 68 68;" xml:space="preserve">
@@ -312,7 +312,7 @@
                                 Restaurant
                             </div>
                             <div class="second-row d-flex flex-row flex-wrap">
-                                <div @click="$router.push('/branches')" class="left_card left1 d-flex flex-column justify-content-center align-items-center">
+                                <div @click="checkTablePermission('view branches', 'branches')" class="left_card left1 d-flex flex-column justify-content-center align-items-center">
                                     <svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
                                         viewBox="0 0 512 512" style="enable-background:new 0 0 512 512;" xml:space="preserve">
                                     <image style="overflow:visible;" width="512" height="512" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAYAAAD0eNT6AAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJ
@@ -412,7 +412,7 @@
                                     <div class="txt ">Branches</div>
                                 </div>
                                 <div class="left_card left2 d-flex flex-column justify-content-center align-items-center" style="cursor: pointer;"
-                                @click="$router.push('/categories')">
+                                @click="checkTablePermission('view categories', 'categories')">
                                     <svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
                                         viewBox="0 0 512 512" style="enable-background:new 0 0 512 512;" xml:space="preserve">
                                     <image style="overflow:visible;" width="512" height="512" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAYAAAD0eNT6AAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJ
@@ -490,7 +490,7 @@
                                     <div class="txt ">Menu</div>
                                 </div>
                                 <div class="left_card left3 d-flex flex-column justify-content-center align-items-center" style="cursor: pointer;"
-                                @click="$router.push('/users')">
+                                @click="checkTablePermission('view users', 'users')">
                                     <svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
                                         viewBox="0 0 512 512" style="enable-background:new 0 0 512 512;" xml:space="preserve">
                                     <image style="overflow:visible;" width="512" height="512" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAYAAAD0eNT6AAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJ
@@ -587,7 +587,7 @@
                                     </svg>
                                     <div class="txt ">Users</div>
                                 </div>
-                                <div class="left_card left4 d-flex flex-column justify-content-center align-items-center"  @click="$router.push('/drivers')">
+                                <div class="left_card left4 d-flex flex-column justify-content-center align-items-center"  @click="checkTablePermission('view drivers', 'drivers')">
                                     <svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
                                         viewBox="0 0 512 512" style="enable-background:new 0 0 512 512;" xml:space="preserve">
                                     <image style="overflow:visible;" width="512" height="512" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAYAAAD0eNT6AAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJ
@@ -694,7 +694,7 @@
                                     </svg>
                                     <div class="txt ">Drivers</div>
                                 </div>
-                                <div class="left_card left5 d-flex flex-column justify-content-center align-items-center"  @click="$router.push('/delivery_companies')">
+                                <div class="left_card left5 d-flex flex-column justify-content-center align-items-center" @click="checkTablePermission('view delivery companies', 'delivery_companies')">
                                     <svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
                                         viewBox="0 0 512 512" style="enable-background:new 0 0 512 512;" xml:space="preserve">
                                     <image style="overflow:visible;" width="512" height="512" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAYAAAD0eNT6AAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJ
@@ -773,7 +773,7 @@
                                     <div class="txt ">Delivery Co</div>
                                 </div>
                                 <div class="left_card left6 d-flex flex-column justify-content-center align-items-center" style="cursor: pointer;"
-                                @click="$router.push('/customers')">
+                                @click="checkTablePermission('view customers', 'managecustomers')">
                                     <svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
                                         viewBox="0 0 512 512" style="enable-background:new 0 0 512 512;" xml:space="preserve">
                                     <image style="overflow:visible;" width="512" height="512" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAYAAAD0eNT6AAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJ
@@ -924,7 +924,7 @@
                                 Settings
                             </div>
                             <div class="third-row d-flex flex-row flex-wrap">
-                                <div class="left_card left1 d-flex flex-column justify-content-center align-items-center">
+                                <div class="left_card left1 d-flex flex-column justify-content-center align-items-center" @click="checkTablePermission('view languagess', 'languages')">
                                     <svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
                                         viewBox="0 0 512 512" style="enable-background:new 0 0 512 512;" xml:space="preserve">
                                     <image style="overflow:visible;" width="512" height="512" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAYAAAD0eNT6AAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJ
@@ -1013,7 +1013,7 @@
                                     </svg>
                                     <div class="txt ">Language</div>
                                 </div>
-                                <div class="left_card left2 d-flex flex-column justify-content-center align-items-center">
+                                <div class="left_card left2 d-flex flex-column justify-content-center align-items-center" @click="checkTablePermission('view users log', 'logs')">
                                     <svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
                                         viewBox="0 0 512 512" style="enable-background:new 0 0 512 512;" xml:space="preserve">
                                     <image style="overflow:visible;" width="512" height="512" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAYAAAD0eNT6AAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJ
@@ -1109,7 +1109,7 @@
                                     </svg>
                                     <div class="txt ">Logs</div>
                                 </div>
-                                <div class="left_card left3 d-flex flex-column justify-content-center align-items-center">
+                                <div class="left_card left3 d-flex flex-column justify-content-center align-items-center" @click="$router.push('/colorchange')">
                                     <svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
                                         viewBox="0 0 512 512" style="enable-background:new 0 0 512 512;" xml:space="preserve">
                                     <image style="overflow:visible;" width="512" height="512" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAYAAAD0eNT6AAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJ
@@ -1258,7 +1258,7 @@
                     
                     
                 </div>
-                <div class="right d-flex flex-row flex-md-column justify-content-between ">
+                <div class="right extra d-flex flex-row flex-md-column justify-content-between " style="padding-right: 0 !important;">
                     <div class="">
                         <div class="right_card right1 d-flex flex-column justify-content-center align-items-center">
                             <img class=""  src="../assets/full-screen2 1.png" alt="scan">
@@ -1293,6 +1293,13 @@ import axios from 'axios';
 export default {
   // ... (existing component options) ...
   methods: {
+     checkTablePermission(name, path) {
+    if (this.$hasPermission(name)) {
+      this.$router.push('/' + path);  
+    } else {
+      this.$toast.error('Not Permitted');
+    }
+  },
     async handleLogout() {
       try {
         const token = localStorage.getItem('authToken');

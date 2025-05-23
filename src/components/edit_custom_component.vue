@@ -136,6 +136,8 @@
       },
       async loadCustomization() {
       try {
+        this.$root.isLoading = true; 
+          this.loading = true;
         const token = localStorage.getItem('authToken');
         const response = await fetch(`${this.$BASE_API_URL}/api/customizations/${this.$route.params.id}`, {
           headers: {
@@ -149,12 +151,11 @@
 
         const { data } = await response.json();
         
-        // Map the API response to our form structure
         this.form = {
           id: data.id,
           itemId: data.itemId,
           extraPrice: data.extraPrice,
-          defaults: data.defaults === 1, // Convert to boolean
+          defaults: data.defaults === 1, 
           cost: data.cost,
           price: data.price,
           ERP_Item: data.ERP_Item,
@@ -170,6 +171,10 @@
         this.$toast.error('Failed to load customization data');
         this.$router.go(-1);
       }
+      finally {
+      this.$root.isLoading = false;
+      this.loading = false;
+    }
     },
       loadLanguages() {
         const storedLangs = localStorage.getItem('languages');
@@ -188,6 +193,8 @@
       },
       async handleSubmit() {
         try {
+          this.$root.isLoading = true; 
+          this.loading = true;
           const token = localStorage.getItem('authToken');
           const response = await fetch(`${this.$BASE_API_URL}/api/customizations/${this.form.id}`, {
             method: 'PUT', // or 'PATCH' depending on your API
@@ -214,6 +221,10 @@
           console.error('Error:', error);
           this.$toast.error(`Error: ${error.message}`);
         }
+        finally {
+      this.$root.isLoading = false;
+      this.loading = false;
+    }
       },
       cancelForm() {
         this.$router.go(-1);

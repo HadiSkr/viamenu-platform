@@ -146,6 +146,7 @@
   </template>
   
   <script>
+  import axios from 'axios';
   export default {
     data() {
       return {
@@ -169,16 +170,45 @@
       };
     },
     created() {
+      this.fetchProducts();
       this.updateDateTime();
       setInterval(this.updateDateTime, 1000);
       
       const storedLanguages = localStorage.getItem('languages');
       if (storedLanguages) {
-        this.languages = JSON.parse(storedLanguages);
+        this.languages = JSON.parse(storedLanguages).reverse();
       }
     },
     methods: {
+      async fetchProducts() {
+        const token = localStorage.getItem('authToken');
+  try {
+    this.$root.isLoading = true; 
+          this.loading = true;
+    const response = await axios.get(`${this.$BASE_API_URL}/api/products`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+    
+    if (response.data.status) {
+      const allProducts = response.data.data || [];
       
+      this.products = this.$route.params.id 
+        ? allProducts.filter(product => product.catId == this.$route.params.id)
+        : allProducts;
+      
+      console.log('Fetched products:', this.products);
+    }
+  } catch (error) {
+    console.error("Error fetching products:", error);
+    this.$toast.error("Failed to load products");
+  }
+  finally {
+      this.$root.isLoading = false;
+      this.loading = false;
+    }
+},
       getCategoryName(category) {
         if (category.languages && category.languages.length > 0) {
           return category.languages[0].name;
@@ -235,9 +265,13 @@
       
       async submitForm() {
         try {
+          this.$root.isLoading = true; 
+          this.loading = true;
           const formData = new FormData();
           
-          // Append basic fields
+          if(this.form.prepare == ""){
+            this.form.prepare = 0
+          }
           formData.append('catId', this.$route.params.id);
           formData.append('cost', this.form.cost);
           formData.append('price', this.form.price);
@@ -247,17 +281,25 @@
           formData.append('ERP_Item', this.form.ERP_Item);
           formData.append('isDualMenu', this.form.isDualMenu ? "1" : "0");
           
-          // Append names for each language
           this.languages.forEach((language, index) => {
             formData.append(`names[${index}][langId]`, language.id.toString());
             formData.append(`names[${index}][name]`, this.form.names[language.id] || '');
           });
           
-          // Append image if available
           if (this.form.image) {
             formData.append('image', this.form.image);
           }
-          
+          const isDuplicate = this.products.some(product => {
+    return this.languages.every(lang => {
+      const langName = product.languages.find(l => l.langId === lang.id)?.name;
+      return langName === this.form.names[lang.id];
+    });
+  });
+  
+  if (isDuplicate) {
+    this.$toast.error('A product with these exact names already exists');
+    return;
+  }
           const token = localStorage.getItem('authToken');
           
           const response = await fetch(`${this.$BASE_API_URL}/api/products`, {
@@ -282,6 +324,10 @@
           console.error('Error creating product:', error);
           this.$toast.error('An error occurred while creating the product');
         }
+        finally {
+      this.$root.isLoading = false;
+      this.loading = false;
+    }
       }
     },
   };

@@ -43,6 +43,12 @@ import GenReportsComponent from '../components/GenReports.vue';
 import TablesComponent from '../components/tables_component.vue'; 
 import FindComponent from '../components/find_customer_component.vue'; 
 import ReportsComponent from '../components/show_reports_components.vue'; 
+import CustomersAccComponent from '../components/customers_account_component.vue'; 
+import CustomersmanageComponent from '../components/manage_customers_component.vue'; 
+import EditAccComponent from '../components/edit_customer_acc_component.vue'; 
+import LogsComponent from '../components/logs_component.vue'; 
+import BackgroundColorComponent from '../components/background_update_component.vue'; 
+import ShowInvoiceComponent from '../components/show_invoices_component.vue'; 
 
 const routes = [
   {
@@ -67,7 +73,7 @@ const routes = [
     meta: { requiresAuth: true }  
   },
   {
-    path: '/pos/:orderId?/:tableId?',
+    path: '/pos/:orderId?/:tableId?/:showmodal?',
     name: 'PosComponent',
     component: PosComponent, 
     meta: { requiresAuth: true }
@@ -276,6 +282,36 @@ const routes = [
     path: '/genreports/:listname', 
     name: 'GenReportsComponent',
     component: GenReportsComponent, 
+  },
+  {
+    path: '/customersAcc', 
+    name: 'CustomersAccComponent',
+    component: CustomersAccComponent, 
+  },
+  {
+    path: '/managecustomers', 
+    name: 'CustomersmanageComponent',
+    component: CustomersmanageComponent, 
+  },
+  {
+    path: '/editAcc/:id', 
+    name: 'EditAccComponent',
+    component: EditAccComponent, 
+  },
+    {
+    path: '/logs', 
+    name: 'LogsComponent',
+    component: LogsComponent, 
+  },
+      {
+    path: '/colorchange', 
+    name: 'BackgroundColorComponent',
+    component: BackgroundColorComponent, 
+  },
+    {
+    path: '/showinvoice/:id', 
+    name: 'ShowInvoiceComponent',
+    component: ShowInvoiceComponent, 
   },
 ];
 
