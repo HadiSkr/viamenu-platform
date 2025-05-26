@@ -174,103 +174,121 @@ removeBackdrop() {
       this.loading = false;
     }
 },
-    async handleLogin() {
-      if (!this.form.username || !this.form.password) {
+   async handleLogin() {
+    if (!this.form.username || !this.form.password) {
         this.$toast.error('Please fill in all fields.');
         return;
-      }
+    }
 
-      const payload = {
+    const payload = {
         name: this.form.username,
         password: this.form.password,
         isWaiterLogin: false,
-      };
-      if(this.isWaiterLogin){
+    };
+    if (this.isWaiterLogin) {
         payload.appId = 1;
         payload.isWaiterLogin = true;
-      }
-      const headers = {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
-      };
+    }
 
-      const loginUrl = `${BASE_API_URL}/api/auth/login`;
-
-      try {
+    try {
         this.$root.isLoading = true; 
         this.loading = true;
-        const loginResponse = await fetch(loginUrl, {
-          method: 'POST',
-          headers: headers,
-          body: JSON.stringify(payload),
+        const loginResponse = await fetch(`${BASE_API_URL}/api/auth/login`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+            },
+            body: JSON.stringify(payload),
         });
 
         if (!loginResponse.ok) {
-          throw new Error('Login failed. Please check your credentials.');
+            throw new Error('Login failed. Please check your credentials.');
         }
 
         const loginData = await loginResponse.json();
         this.userData = loginData.data;
 
         // Store user data
-        if(this.isWaiterLogin){
-          localStorage.setItem('waiterId', this.userData.user.waiter.id);
-          localStorage.setItem('waiterToken', this.userData.token);
-          localStorage.setItem('isWaiterSuspended', this.userData.user.waiter.isSuspend ? '1' : '0');
-          localStorage.setItem('WaiterBranchId', this.userData.user.waiter.branchId);
-          if(this.userData.user.waiter.isSuspend == 1){
-            this.$toast.error('your account is not activated');
-            return;
-          }
-        }
-        else{
-        localStorage.setItem('userPermissions', JSON.stringify(this.userData.user.permissions));
-        localStorage.setItem('authToken', this.userData.token);
-        localStorage.setItem('lang', this.userData.user.langId);
-        localStorage.setItem('userId', this.userData.user.id);
-        localStorage.setItem('username', this.userData.user.name); 
-        const expiresInHours = 2; 
-        const expiryTimestamp = Date.now() + (expiresInHours * 60 * 60 * 1000);
-        localStorage.setItem('tokenExpiry', expiryTimestamp);
-        const apps = this.userData.user.apps; 
-        const appId = Object.keys(apps)[0];
-        localStorage.setItem('appId', appId);
-       const backgroundColor = this.userData.user.app_colors[appId]; 
-        this.$globalAppSettings.backgroundColor = backgroundColor;
-        window.__globalAppSettings.backgroundColor = backgroundColor;
-        localStorage.setItem('appBackgroundColor', backgroundColor);
-}
-       
-        const apps = this.userData.user.apps;
-        console.log(apps);
-       
-        const appBranches = this.userData.user.apps['1'];
-        console.log(appBranches);
-        if(!this.isWaiterLogin){
-          await this.fetchAndStoreLanguages();
-
-        } 
-        if(appBranches){
-        if (appBranches.length === 1) {
-          await this.storeBranchDetails(appBranches[0]);
-          this.redirectAfterLogin();
+        if (this.isWaiterLogin) {
+            localStorage.setItem('waiterId', this.userData.user.waiter.id);
+            localStorage.setItem('waiterToken', this.userData.token);
+            localStorage.setItem('isWaiterSuspended', this.userData.user.waiter.isSuspend ? '1' : '0');
+            localStorage.setItem('WaiterBranchId', this.userData.user.waiter.branchId);
+            
+            if (this.userData.user.waiter.isSuspend == 1) {
+                this.$toast.error('Your account is not activated');
+                return;
+            }
+            
+            // Set colors for waiter
+            if (this.userData.user.current_app_colors) {
+                const { background_color, font_color } = this.userData.user.current_app_colors;
+                this.$globalAppSettings.backgroundColor = background_color;
+                this.$globalAppSettings.fontColor = font_color;
+                window.__globalAppSettings = {
+                    ...window.__globalAppSettings,
+                    backgroundColor: background_color,
+                    fontColor: font_color
+                };
+                localStorage.setItem('appBackgroundColor', background_color);
+                localStorage.setItem('appFontColor', font_color);
+            }
         } else {
-          await this.fetchBranchDetails(appBranches);
-          this.showBranchSelection = true;
+            localStorage.setItem('userPermissions', JSON.stringify(this.userData.user.permissions));
+            localStorage.setItem('authToken', this.userData.token);
+            localStorage.setItem('lang', this.userData.user.langId);
+            localStorage.setItem('userId', this.userData.user.id);
+            localStorage.setItem('username', this.userData.user.name);
+            
+            const expiresInHours = 2; 
+            const expiryTimestamp = Date.now() + (expiresInHours * 60 * 60 * 1000);
+            localStorage.setItem('tokenExpiry', expiryTimestamp);
+
+            const apps = this.userData.user.apps; 
+            const appId = Object.keys(apps)[0];
+            localStorage.setItem('appId', appId);
+
+            // Set both background and font colors
+            if (this.userData.user.app_colors && this.userData.user.app_colors[appId]) {
+                const { background_color, font_color } = this.userData.user.app_colors[appId];
+                this.$globalAppSettings.backgroundColor = background_color;
+                this.$globalAppSettings.fontColor = font_color;
+                window.__globalAppSettings = {
+                    ...window.__globalAppSettings,
+                    backgroundColor: background_color,
+                    fontColor: font_color
+                };
+                localStorage.setItem('appBackgroundColor', background_color);
+                localStorage.setItem('appFontColor', font_color);
+            }
         }
-      }
-      else{
-        this.redirectAfterLogin();  
-      }
-      } catch (error) {
+
+        const appBranches = this.userData.user.apps['1'];
+        
+        if (!this.isWaiterLogin) {
+            await this.fetchAndStoreLanguages();
+        }
+
+        if (appBranches) {
+            if (appBranches.length === 1) {
+                await this.storeBranchDetails(appBranches[0]);
+                this.redirectAfterLogin();
+            } else {
+                await this.fetchBranchDetails(appBranches);
+                this.showBranchSelection = true;
+            }
+        } else {
+            this.redirectAfterLogin();  
+        }
+    } catch (error) {
         console.error('Login Error:', error);
         this.$toast.error(error.message || 'An error occurred. Please try again.');
-      }
-      finally {
-      this.$root.isLoading = false;
-      this.loading = false;
+    } finally {
+        this.$root.isLoading = false;
+        this.loading = false;
     }
-    },
+},
 
     async storeBranchDetails(branchId) {
   try {

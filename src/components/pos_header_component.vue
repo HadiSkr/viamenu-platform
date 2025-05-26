@@ -2,7 +2,7 @@
     <div class="header_row header-container">
       <div class="logo_container d-flex flex-row justify-content-between">
         <router-link to="/home">
-          <img class="logo logo_icon" src="../assets/LOGO _ HOME.png" alt="Home">
+          <img class="logo logo_icon" src="../assets/new_logo.png" alt="Home">
         </router-link>
         <div class="humbbar flex-column justify-content-center" id="humbbar">
           <a href="javascript:void(0);" class="icon m-auto" @click="toggleMenu">

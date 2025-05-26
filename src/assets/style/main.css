@@ -293,6 +293,7 @@ body {
   z-index: 10;
   -webkit-box-shadow: 0 4px 4px 0 rgba(0, 0, 0, 0.25);
           box-shadow: 0 4px 4px 0 rgba(0, 0, 0, 0.25);
+              height: 5rem;
 }
 
 #pos .header_row .first {
@@ -1056,7 +1057,7 @@ body {
   }
   #pos .header_row .centered {
     width: 120px;
-    height: 100px;
+    height: 80px;
   }
   #pos .header_row .righttext {
     display: none !important;
@@ -1824,6 +1825,7 @@ body {
   z-index: 10;
   -webkit-box-shadow: 0 4px 4px 0 rgba(0, 0, 0, 0.25);
           box-shadow: 0 4px 4px 0 rgba(0, 0, 0, 0.25);
+              height: 5rem;
 }
 
 #dinein .header_row .first {
@@ -2650,7 +2652,7 @@ body {
   }
   #dinein .header_row .centered {
     width: 120px;
-    height: 100px;
+    height: 80px;
   }
   #dinein .header_row .righttext {
     display: none !important;
@@ -3067,6 +3069,8 @@ body {
   background-color: #596157;
   -webkit-box-shadow: -4px 0 4px 0 rgba(0, 0, 0, 0.25);
           box-shadow: -4px 0 4px 0 rgba(0, 0, 0, 0.25);
+          right: 0;
+        position: fixed;
 }
 
 #home .right .right_card {
@@ -3151,6 +3155,7 @@ body {
   z-index: 100;
   -webkit-box-shadow: 0 4px 4px 0 rgba(0, 0, 0, 0.25);
           box-shadow: 0 4px 4px 0 rgba(0, 0, 0, 0.25);
+  height: 6rem;
 }
 
 #home-profile .txt {

@@ -4,7 +4,7 @@
         <div class="header_row d-flex flex-column flex-sm-row justify-content-center align-items-center justify-content-sm-between">
           <div>
             <router-link to="/home">
-              <img class="logo_icon" src="../assets/LOGO _ HOME.png" alt="Home">
+              <img class="logo_icon" src="../assets/new_logo.png" alt="Home">
             </router-link>
           </div>
           <div>
@@ -85,6 +85,8 @@
   left: 0;
   right: 0;
   z-index: 1000; 
-  background: #303030;
+  background: var(--bg-color);
+  height: 6rem;
+  color: var(--font-color);
 }
 </style>

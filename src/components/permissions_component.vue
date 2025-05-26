@@ -42,7 +42,11 @@
             </div>
 
             <!-- Permissions Display Area -->
-            <div v-if="openCategories.length > 0" class="permissions-display">
+            <div 
+              v-if="openCategories.length > 0" 
+              class="permissions-display"
+              ref="permissionsDisplay"
+            >
               <div v-for="category in openCategories" :key="category" class="mb-4">
                 <h4 class="mb-3">{{ category }} Permissions</h4>
                 <div class="permissions-list">
@@ -107,34 +111,35 @@ export default {
     }
   },
   methods: {
-      areAllPermissionsSelected(category) {
-    const categoryPermissions = this.groupedPermissions[category] || [];
-    return categoryPermissions.length > 0 && 
-           categoryPermissions.every(permission => 
-             this.selectedPermissions.includes(permission.id)
-           );
-  },
+    areAllPermissionsSelected(category) {
+      const categoryPermissions = this.groupedPermissions[category] || [];
+      return categoryPermissions.length > 0 && 
+             categoryPermissions.every(permission => 
+               this.selectedPermissions.includes(permission.id)
+             );
+    },
 
-  toggleAllPermissions(category, event) {
-    const categoryPermissions = this.groupedPermissions[category] || [];
-    const permissionIds = categoryPermissions.map(p => p.id);
+    toggleAllPermissions(category, event) {
+      const categoryPermissions = this.groupedPermissions[category] || [];
+      const permissionIds = categoryPermissions.map(p => p.id);
+      
+      if (event.target.checked) {
+        permissionIds.forEach(id => {
+          if (!this.selectedPermissions.includes(id)) {
+            this.selectedPermissions.push(id);
+          }
+        });
+      } else {
+        this.selectedPermissions = this.selectedPermissions.filter(
+          id => !permissionIds.includes(id)
+        );
+      }
+    },
     
-    if (event.target.checked) {
-      permissionIds.forEach(id => {
-        if (!this.selectedPermissions.includes(id)) {
-          this.selectedPermissions.push(id);
-        }
-      });
-    } else {
-      this.selectedPermissions = this.selectedPermissions.filter(
-        id => !permissionIds.includes(id)
-      );
-    }
-  },
     async fetchPermissions() {
       try {
         this.$root.isLoading = true; 
-          this.loading = true;
+        this.loading = true;
         const token = localStorage.getItem('authToken');
         const response = await fetch(`${this.$BASE_API_URL}/api/selection/permissions_grouped_by_cateogry`, {
           method: 'GET',
@@ -149,7 +154,7 @@ export default {
         }
 
         const data = await response.json();
-        this.groupedPermissions = data.data; // Store grouped permissions
+        this.groupedPermissions = data.data;
 
         const permissionNameToIdMap = {};
         for (const category in this.groupedPermissions) {
@@ -165,21 +170,33 @@ export default {
         console.error('Error fetching permissions:', error);
         this.$toast.error('Failed to load permissions. Please try again.');
       } finally {
-      this.$root.isLoading = false;
-      this.loading = false;
-    }
+        this.$root.isLoading = false;
+        this.loading = false;
+      }
     },
-   toggleCategory(category) {
-  if (this.isCategoryOpen(category)) {
-    this.openCategories = [];
-  } 
-  else {
-    this.openCategories = [category];
-  }
-},
+    
+    toggleCategory(category) {
+      if (this.isCategoryOpen(category)) {
+        this.openCategories = [];
+      } else {
+        this.openCategories = [category];
+        this.$nextTick(() => {
+          this.scrollToPermissions();
+        });
+      }
+    },
+    
+    scrollToPermissions() {
+      const element = this.$refs.permissionsDisplay;
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    },
+    
     isCategoryOpen(category) {
       return this.openCategories.includes(category);
     },
+    
     updateDateTime() {
       const now = new Date();
       this.currentDate = now.toLocaleDateString('en-GB', {
@@ -193,11 +210,13 @@ export default {
         hour12: true,
       });
     },
+    
     startDateTimeUpdate() {
       setInterval(() => {
         this.updateDateTime();
       }, 1000);
     },
+    
     async saveChanges() {
       try {
         this.$root.isLoading = true; 
@@ -226,11 +245,10 @@ export default {
           throw new Error('Failed to save permissions');
         }
 
-        // Save selected branch
         if (this.selectedBranch) {
           const branchPayload = {
-            appId: 1, // Hardcoded appId
-            branchesId: [this.selectedBranch], // Send selected branch ID
+            appId: 1,
+            branchesId: [this.selectedBranch],
           };
 
           const branchResponse = await fetch(`${this.$BASE_API_URL}/api/users/${this.userId}/branches`, {
@@ -254,14 +272,13 @@ export default {
         this.$toast.error('Failed to save changes. Please try again.');
       }
       finally {
-      this.$root.isLoading = false;
-      this.loading = false;
-    }
+        this.$root.isLoading = false;
+        this.loading = false;
+      }
     },
   },
 };
 </script>
-
 <style scoped>
 .category-card.active span {
   color: #28a745; 

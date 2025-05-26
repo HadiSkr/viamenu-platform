@@ -6,7 +6,21 @@
             <!-- main box -->
             <div class="main_box">
                 <div class="left_panel">
-                    <div class="menue">
+                   <div class="menue">
+  <!-- Add this search bar section at the top -->
+  <div class="search-bar-container mb-3">
+    <input 
+      type="text" 
+      v-model="searchQuery" 
+      placeholder="Search products..." 
+      class="search-input"
+      @input="handleSearch"
+    />
+    <button v-if="searchQuery" @click="clearSearch" class="clear-search-btn">
+      ×
+    </button>
+  </div>
+
   <div class="menue_icons">
     <div class="first_row">
       <div class="aa" :class="{ active: activeTab === 'hotkeys' }" @click="setActiveTab('hotkeys')">
@@ -24,7 +38,7 @@
   <div class="third_row d-flex flex-row flex-wrap">
     <!-- Hot Keys Content -->
     <template v-if="activeTab === 'hotkeys'">
-      <div v-for="(item) in hotkeys" :key="item.id" class="item" @click="addToOrder(item)"
+      <div v-for="(item) in filteredHotkeys" :key="item.id" class="item" @click="addToOrder(item)"
       :style="item.image ? {background: `url(${item.image})`, backgroundSize: 'cover'} : {backgroundColor: '#E3655B'}">
         <div v-if="item.image" class="w-75 text1 d-flex flex-column justify-content-center">
           <div>{{ item.price }} AED</div>
@@ -38,50 +52,49 @@
       </div>
     </template>
     
-  
-<!-- Categories Content -->
-<template v-else>
-  <!-- Show categories if none selected -->
-  <template v-if="!selectedCategoryId">
-    <div v-for="category in categories" :key="category.id" class="item" 
-         @click="handleCategoryClick(category)"
-         :style="category.image ? {background: `url(${category.image})`, backgroundSize: 'cover'} : {backgroundColor: '#E3655B'}">
-      <div v-if="category.image" class="w-75 text1 d-flex flex-column justify-content-center">
-        <!-- You might want to add something here for categories -->
-      </div>
-      <div v-if="category.image" class="w-75 text2 d-flex flex-column justify-content-center">
-        <div class="">{{ getCategoryName(category) }}</div>
-      </div>
-      <div v-else class="itemmenue d-flex flex-column justify-content-center">
-        <span class="text3">{{ getCategoryName(category) }}</span>
-      </div>
-    </div>
-  </template>
-  
-  <!-- Show products when a category is selected -->
-  <template v-else>
-    <div v-for="product in categoryProducts" :key="product.id" class="item" 
-         @click="addToOrder(product)"
-         :style="product.image ? {background: `url(${product.image})`, backgroundSize: 'cover'} : {backgroundColor: '#E3655B'}">
-      <div v-if="product.image" class="w-75 text1 d-flex flex-column justify-content-center">
-        <div>{{ product.price }} AED</div>
-      </div>
-      <div v-if="product.image" class="w-75 text2 d-flex flex-column justify-content-center">
-        <div class="">{{ product.languages[0].name }}</div>
-      </div>
-      <div v-else class="itemmenue d-flex flex-column justify-content-center">
-        <span class="text3">{{ product.languages[0].name }}</span>
-      </div>
-    </div>
-    
-    <!-- Back button to return to categories -->
-    <div class="item" @click="selectedCategoryId = null" style="background-color: #E3655B; cursor: pointer;">
-      <div class="itemmenue d-flex flex-column justify-content-center">
-        <span class="text3">Back to Categories</span>
-      </div>
-    </div>
-  </template>
-</template>
+    <!-- Categories Content -->
+    <template v-else>
+      <!-- Show categories if none selected -->
+      <template v-if="!selectedCategoryId">
+        <div v-for="category in filteredCategories" :key="category.id" class="item" 
+             @click="handleCategoryClick(category)"
+             :style="category.image ? {background: `url(${category.image})`, backgroundSize: 'cover'} : {backgroundColor: '#E3655B'}">
+          <div v-if="category.image" class="w-75 text1 d-flex flex-column justify-content-center">
+            <!-- You might want to add something here for categories -->
+          </div>
+          <div v-if="category.image" class="w-75 text2 d-flex flex-column justify-content-center">
+            <div class="">{{ getCategoryName(category) }}</div>
+          </div>
+          <div v-else class="itemmenue d-flex flex-column justify-content-center">
+            <span class="text3">{{ getCategoryName(category) }}</span>
+          </div>
+        </div>
+      </template>
+      
+      <!-- Show products when a category is selected -->
+      <template v-else>
+        <div v-for="product in filteredCategoryProducts" :key="product.id" class="item" 
+             @click="addToOrder(product)"
+             :style="product.image ? {background: `url(${product.image})`, backgroundSize: 'cover'} : {backgroundColor: '#E3655B'}">
+          <div v-if="product.image" class="w-75 text1 d-flex flex-column justify-content-center">
+            <div>{{ product.price }} AED</div>
+          </div>
+          <div v-if="product.image" class="w-75 text2 d-flex flex-column justify-content-center">
+            <div class="">{{ product.languages[0].name }}</div>
+          </div>
+          <div v-else class="itemmenue d-flex flex-column justify-content-center">
+            <span class="text3">{{ product.languages[0].name }}</span>
+          </div>
+        </div>
+        
+        <!-- Back button to return to categories -->
+        <div class="item" @click="selectedCategoryId = null" style="background-color: #E3655B; cursor: pointer;">
+          <div class="itemmenue d-flex flex-column justify-content-center">
+            <span class="text3">Back to Categories</span>
+          </div>
+        </div>
+      </template>
+    </template>
   </div>
 </div>
                     <div class="v_line"></div>
@@ -415,18 +428,19 @@
                                 </div>
                                 <!-- loop backend data to get table content rows-->
                                 <div v-for="(item, index) in orderItems" :key="index" class="table_row d-flex flex-row">
-        <div class="itemcell cell">
-          {{ item.name }}
-          <div v-if="item.note" class="note-text" style="color: red; font-size: 12px;">
-      {{ item.note }}
+       <div class="itemcell cell">
+  {{ item.name }}
+  <!-- Show note if it exists -->
+  <div v-if="item.note" class="note-text" style="color: red; font-size: 12px;">
+    {{ item.note }}
+  </div>
+  <!-- Show customizations if they exist -->
+  <!-- <div v-if="item.customizations && item.customizations.length > 0" class="customizations-text" style="font-size: 12px; color: #555;">
+    <div v-for="(custom, index) in item.customizations" :key="index">
+      + {{ custom.name }} ({{ custom.price }} AED)
     </div>
-          <div v-if="item.customizations.length > 0" class="afteredit">
-            <span v-for="(custom, cIndex) in item.customizations" :key="cIndex">
-              {{ custom.name }} ({{ custom.option }})
-              <span v-if="cIndex < item.customizations.length - 1"> - </span>
-            </span>
-          </div>
-        </div>
+  </div> -->
+</div>
         <div class="ratecell cell">{{ item.price }}</div>
         <div class="qtycell cell d-flex flex-column flex-lg-row justify-content-center justify-content-lg-between align-items-center">
           <span class="plus" @click="increaseQuantity(item)">
@@ -510,21 +524,42 @@
                         <!-- <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#customizedish">
                                 Launch Popup
                             </button> -->
-                            <div class="modal fade" id="customizedish" tabindex="-1" role="dialog">
+   <div class="modal fade" id="customizedish" tabindex="-1" role="dialog">
   <div class="modal-dialog" role="document">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title">CUSTOMIZE: {{ orderItems?.name }}</h5>
+        <h5 class="modal-title">CUSTOMIZE: {{ selectedItem?.name }}</h5>
       </div>
       <div class="modal-body1 d-flex flex-column justify-content-between">
-        <!-- Add this textarea section -->
+        <!-- Customizations Section -->
+        <div v-if= "availableCustomizations" class="customizations-section mb-3">
+          <h6>Available Customizations:</h6>
+          <div class="customization-options">
+  <div v-for="customization in availableCustomizations" :key="customization.id" class="customization-option">
+    <div class="form-check">
+      <input 
+  class="form-check-input" 
+  type="checkbox" 
+  :id="'customize-' + customization.id"
+  v-model="customization.isSelected"
+  @change="updateCustomizationPrice(customization, $event)"
+>
+      <label class="form-check-label" :for="'customize-' + customization.id">
+        {{ customization.languages[0]?.name }} (+{{ customization.price }})
+      </label>
+    </div>
+  </div>
+</div>
+        </div>
+        
+        <!-- Notes Section -->
         <div class="notes-section mb-3">
           <label for="item-notes" class="form-label">Special Instructions:</label>
           <textarea 
             id="item-notes" 
             class="form-control" 
             rows="3" 
-            v-model="orderItems.note"
+            v-model="selectedItem.note"
             placeholder="Add any special instructions here...">
           </textarea>
         </div>
@@ -583,6 +618,24 @@
                 
                    
                 <div class="right_panel">
+  <div v-if="oredrType == 2" class="right right-split d-flex flex-column justify-content-center align-items-center" @click="splitTable">
+    <svg xmlns="http://www.w3.org/2000/svg" width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="12" y1="5" x2="12" y2="19"></line>
+      <line x1="5" y1="12" x2="19" y2="12"></line>
+      <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+    </svg>
+    <div class="txt">Split Table</div>
+  </div>
+
+  <!-- Combine Table button -->
+  <div v-if="oredrType == 2" class="right right-combine d-flex flex-column justify-content-center align-items-center" @click="combineTables">
+    <svg xmlns="http://www.w3.org/2000/svg" width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="2" y="2" width="20" height="20" rx="2" ry="2"></rect>
+      <line x1="7" y1="2" x2="7" y2="22"></line>
+      <line x1="17" y1="2" x2="17" y2="22"></line>
+    </svg>
+    <div class="txt">Combine Table</div>
+  </div>
                     <div class="right right1 d-flex flex-column justify-content-center align-items-center" @click="showCustomerModal">
                         <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="66" height="39" viewBox="0 0 66 39" fill="none">
                             <rect width="66" height="39" fill="url(#pattern0)"/>
@@ -595,6 +648,7 @@
                         </svg>
                         <div class="txt">Dine in</div>
                     </div>
+ 
                       <RestaurantCustomerModal 
                       ref="customerModal"
                       v-if="showModal"
@@ -690,11 +744,15 @@ export default {
       customerCount: 1,
       reserved_at: new Date().toISOString().slice(0, 16) 
     },
+    selectedCustomizations: [],
+    availableCustomizations: [], 
+    originalPrice: 0,
     tableData: null,
     addressDetails: {},
     hotkeys: [],
     categories: [],
     activeTab: 'hotkeys', 
+    searchQuery: '',
     loading: true,
     secondvalue: '',
     firstvalue: '',
@@ -731,179 +789,267 @@ watch: {
     }
   },
 methods: {
-printOrder() {
-  if (!this.$hasPermission('print order')) {
-    this.$toast.error('Not Permitted');
-    return;
-  }
+   splitTable() {
+    if (this.oredrType != 2) {
+      return;
+    }
+    
+    console.log('Splitting table...');
+  this.$router.push({ name: "SplitTableComponent", params: { orderId: this.orderId} });
+
+  },
   
+  combineTables() {
+    if (this.oredrType != 2) {
+      return;
+    }
+           this.$router.push({ name: "MergeTableComponent", params: { orderId: this.orderId, tableId: this.tableId} });
+    console.log('Combining tables...');
+  },
+updateCustomizationPrice(customization, event) {
+  const isNowSelected = event.target.checked;
+  
+  // Find the corresponding customization in selectedItem
+  const mainCustomization = this.selectedItem.customizations.find(
+    c => c.id === customization.id
+  );
+  
+  if (mainCustomization) {
+    // Update the selected state
+    mainCustomization.isSelected = isNowSelected;
+    
+    // Calculate price change
+    const priceChange = parseFloat(customization.price || 0);
+    
+    // Update the price based on whether it's being checked or unchecked
+    if (isNowSelected) {
+      this.selectedItem.price += priceChange;
+    } else {
+      this.selectedItem.price =  this.selectedItem.price - customization.price
+      console.log(this.selectedItem.price);
+    }
+    
+    // // Ensure price doesn't go below original and format
+    // this.selectedItem.price = Math.max(
+    //   this.originalPrice,
+    //   parseFloat(this.selectedItem.price.toFixed(2))
+    // );
+    
+    // Update in orderItems
+    const orderItemIndex = this.orderItems.findIndex(
+      item => item.id === this.selectedItem.id
+    );
+    
+    if (orderItemIndex !== -1) {
+      // Create a new array to ensure reactivity
+      const updatedItems = [...this.orderItems];
+      updatedItems[orderItemIndex] = {
+        ...updatedItems[orderItemIndex],
+        price: this.selectedItem.price,
+        customizations: [...this.selectedItem.customizations]
+      };
+      this.orderItems = updatedItems;
+    }
+  }
+},
+async printOrder() {
+
+  
+  // 2. Validate items before action
   if (!this.checkItemsBeforeAction()) return;
   
-  // Get current date in the format you want
-  const now = new Date();
-  const printedDate = now.toLocaleString('en-US', {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: true
-  }).replace(',', '');
-
-  // Get branch name from localStorage
-  const branchName = localStorage.getItem('branchName') || 'Silicon Oasis, Dubai-UAE';
-  
-  // Determine order type text
-  let orderTypeText = '';
-  switch(this.oredrType) {
-    case 1:
-      orderTypeText = 'Delivery Order';
-      break;
-    case 2:
-      orderTypeText = 'Dine-In Order';
-      break;
-    case 3:
-      orderTypeText = 'Takeaway Order';
-      break;
-    default:
-      orderTypeText = 'Order';
+  try {
+    // 3. Mark order as printed via API
+    const token = localStorage.getItem('authToken');
+    const orderId = this.orderId; 
+    console.log(orderId);
+    
+    await axios.put(
+  `${BASE_API_URL}/api/orders/${orderId}/print`,
+  {}, 
+  {
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${token}`
+    }
   }
+);
 
-  // Create a printable HTML content
-  const printContent = `
-    <html>
-      <head>
-        <title>Order Invoice</title>
-        <style>
-          body { font-family: Arial, sans-serif; margin: 0; padding: 20px; }
-          .invoice-container { max-width: 800px; margin: 0 auto; }
-          .header { display: flex; flex-direction: column; align-items: center; margin-bottom: 20px; border-bottom: 1px solid #eee; padding-bottom: 20px; }
-          .logo { height: 80px; margin-bottom: 10px; }
-          .header-text { text-align: center; }
-          h1 { margin: 0 0 5px 0; color: #333; text-align: center; }
-          .order-type { font-size: 1.2em; font-weight: bold; margin-bottom: 10px; color: #E3655B; text-align: center; }
-          .invoice-info { display: flex; justify-content: space-between; margin-bottom: 20px; }
-          table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
-          th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
-          th { background-color: #f2f2f2; font-weight: bold; }
-          .total-row { font-weight: bold; }
-          .footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid #eee; font-size: 12px; text-align: center; color: #666; }
-          .footer p { margin: 5px 0; }
-          .note { margin-top: 20px; padding: 10px; background-color: #f9f9f9; border-left: 4px solid #E3655B; }
-        </style>
-      </head>
-      <body>
-        <div class="invoice-container">
-          <div class="header">
-            <img class="logo" src="https://unifi1.via-app.ca/viamenu/HOME.png" alt="Restaurant Logo">
-            <div class="header-text">
-              <h1>Restaurant Invoice</h1>
-              <div class="order-type">${orderTypeText}</div>
-              <p>${branchName}</p>
+
+
+
+    // 4. Prepare print content after successful API call
+    const now = new Date();
+    const printedDate = now.toLocaleString('en-US', {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true
+    }).replace(',', '');
+
+    const branchName = localStorage.getItem('branchName') || 'Silicon Oasis, Dubai-UAE';
+    
+    // Determine order type text
+    let orderTypeText = '';
+    switch(this.oredrType) {
+      case 1: orderTypeText = 'Delivery Order'; break;
+      case 2: orderTypeText = 'Dine-In Order'; break;
+      case 3: orderTypeText = 'Takeaway Order'; break;
+      default: orderTypeText = 'Order';
+    }
+
+    // 5. Generate printable HTML
+    const printContent = `
+      <html>
+        <head>
+          <title>Order Invoice</title>
+          <style>
+            body { font-family: Arial, sans-serif; margin: 0; padding: 20px; }
+            .invoice-container { max-width: 800px; margin: 0 auto; }
+            .header { display: flex; flex-direction: column; align-items: center; margin-bottom: 20px; border-bottom: 1px solid #eee; padding-bottom: 20px; }
+            .logo { height: 80px; margin-bottom: 10px; }
+            .header-text { text-align: center; }
+            h1 { margin: 0 0 5px 0; color: #333; text-align: center; }
+            .order-type { font-size: 1.2em; font-weight: bold; margin-bottom: 10px; color: #E3655B; text-align: center; }
+            .invoice-info { display: flex; justify-content: space-between; margin-bottom: 20px; }
+            table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+            th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+            th { background-color: #f2f2f2; font-weight: bold; }
+            .total-row { font-weight: bold; }
+            .footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid #eee; font-size: 12px; text-align: center; color: #666; }
+            .footer p { margin: 5px 0; }
+            .note { margin-top: 20px; padding: 10px; background-color: #f9f9f9; border-left: 4px solid #E3655B; }
+          </style>
+        </head>
+        <body>
+          <div class="invoice-container">
+            <div class="header">
+              <img class="logo" src="https://unifi1.via-app.ca/viamenu/HOME.png" alt="Restaurant Logo">
+              <div class="header-text">
+                <h1>Restaurant Invoice</h1>
+                <div class="order-type">${orderTypeText}</div>
+                <p>${branchName}</p>
+              </div>
             </div>
-          </div>
-          
-          <div class="invoice-info">
-            <div>
-              <p><strong>Invoice #:</strong> ${this.orderId || 'N/A'}</p>
-              ${this.oredrType === 2 ? `<p><strong>Table #:</strong> ${this.tableId || 'N/A'}</p>` : ''}
+            
+            <div class="invoice-info">
+              <div>
+                <p><strong>Invoice #:</strong> ${orderId || 'N/A'}</p>
+                ${this.oredrType === 2 ? `<p><strong>Table #:</strong> ${this.tableId || 'N/A'}</p>` : ''}
+              </div>
+              <div>
+                <p><strong>Date:</strong> ${new Date().toLocaleDateString()}</p>
+                <p><strong>Time:</strong> ${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</p>
+              </div>
             </div>
-            <div>
-              <p><strong>Date:</strong> ${new Date().toLocaleDateString()}</p>
-              <p><strong>Time:</strong> ${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</p>
-            </div>
-          </div>
-          
-          <table>
-            <thead>
-              <tr>
-                <th>Item</th>
-                <th>Price (AED)</th>
-                <th>Qty</th>
-                <th>Total (AED)</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${this.orderItems.map(item => `
+            
+            <table>
+              <thead>
                 <tr>
-                  <td>
-                    ${item.name}
-                    ${item.note ? `<div class="note">Note: ${item.note}</div>` : ''}
-                    ${item.customizations.length > 0 ? `
-                      <div style="font-size: 0.9em; color: #666;">
-                        ${item.customizations.map(c => `${c.name}: ${c.option}`).join(', ')}
-                      </div>
-                    ` : ''}
-                  </td>
-                  <td>${item.price.toFixed(2)}</td>
-                  <td>${item.quantity}</td>
-                  <td>${(item.price * item.quantity).toFixed(2)}</td>
+                  <th>Item</th>
+                  <th>Price (AED)</th>
+                  <th>Qty</th>
+                  <th>Total (AED)</th>
                 </tr>
-              `).join('')}
-              <tr class="total-row">
-                <td colspan="3">Subtotal:</td>
-                <td>${this.netTotal.toFixed(2)}</td>
-              </tr>
-              <tr>
-                <td colspan="3">Tax (5%):</td>
-                <td>${this.tax.toFixed(2)}</td>
-              </tr>
-              ${this.firstvalue ? `
-              <tr>
-                <td colspan="3">Discount (Fixed):</td>
-                <td>-${this.firstvalue}</td>
-              </tr>
-              ` : ''}
-              ${this.secondvalue ? `
-              <tr>
-                <td colspan="3">Discount (${this.secondvalue}%):</td>
-                <td>-${(this.netTotal * this.secondvalue/100).toFixed(2)}</td>
-              </tr>
-              ` : ''}
-              <tr class="total-row">
-                <td colspan="3">Grand Total:</td>
-                <td>${this.grandTotal.toFixed(2)}</td>
-              </tr>
-            </tbody>
-          </table>
-          
-          ${this.orderNote ? `
-          <div style="margin-top: 20px;">
-            <h4>Order Notes:</h4>
-            <p>${this.orderNote}</p>
+              </thead>
+              <tbody>
+                ${this.orderItems.map(item => `
+                  <tr>
+                    <td>
+                      ${item.name}
+                      ${item.note ? `<div class="note">Note: ${item.note}</div>` : ''}
+                      ${item.customizations.length > 0 ? `
+                        <div style="font-size: 0.9em; color: #666;">
+                          ${item.customizations.map(c => `${c.name}: ${c.option}`).join(', ')}
+                        </div>
+                      ` : ''}
+                    </td>
+                    <td>${item.price.toFixed(2)}</td>
+                    <td>${item.quantity}</td>
+                    <td>${(item.price * item.quantity).toFixed(2)}</td>
+                  </tr>
+                `).join('')}
+                <tr class="total-row">
+                  <td colspan="3">Subtotal:</td>
+                  <td>${this.netTotal.toFixed(2)}</td>
+                </tr>
+                <tr>
+                  <td colspan="3">Tax (5%):</td>
+                  <td>${this.tax.toFixed(2)}</td>
+                </tr>
+                ${this.firstvalue ? `
+                <tr>
+                  <td colspan="3">Discount (Fixed):</td>
+                  <td>-${this.firstvalue}</td>
+                </tr>
+                ` : ''}
+                ${this.secondvalue ? `
+                <tr>
+                  <td colspan="3">Discount (${this.secondvalue}%):</td>
+                  <td>-${(this.netTotal * this.secondvalue/100).toFixed(2)}</td>
+                </tr>
+                ` : ''}
+                <tr class="total-row">
+                  <td colspan="3">Grand Total:</td>
+                  <td>${this.grandTotal.toFixed(2)}</td>
+                </tr>
+              </tbody>
+            </table>
+            
+            ${this.orderNote ? `
+            <div style="margin-top: 20px;">
+              <h4>Order Notes:</h4>
+              <p>${this.orderNote}</p>
+            </div>
+            ` : ''}
+            
+            <div class="footer">
+              <p>Printed: ${printedDate}</p>
+              <p>Office# 311, SIT Tower, Silicon Oasis, Dubai-UAE, P.O.Box: 6847</p>
+              <p>Phone: +971 4 320 7442 | Email: sales@unifi-me.com</p>
+              <p>www.unifi-me.com</p>
+            </div>
           </div>
-          ` : ''}
-          
-          <div class="footer">
-            <p>Printed: ${printedDate}</p>
-            <p>Office# 311, SIT Tower, Silicon Oasis, Dubai-UAE, P.O.Box: 6847</p>
-            <p>Phone: +971 4 320 7442 | Email: sales@unifi-me.com</p>
-            <p>www.unifi-me.com</p>
-          </div>
-        </div>
-      </body>
-    </html>
-  `;
+        </body>
+      </html>
+    `;
 
-  const printWindow = window.open('', '_blank');
-  printWindow.document.open();
-  printWindow.document.write(printContent);
-  printWindow.document.close();
-  
-  printWindow.onload = function() {
-    setTimeout(() => {
-      printWindow.print();
-    }, 500);
-  };
-},
-  updateGrandTotal(){
-    if(this.firstvalue){
-      this.grandTotal = this.grandTotal * (this.firstvalue/100);
-    }
-    if(this.secondvalue){
-      this.grandTotal = this.grandTotal - this.firstvalue;
-    }
+    await axios.post(
+  `${BASE_API_URL}/api/orders/reports/save-invoice`,
+  {
+    orderId: orderId,
+    content: printContent 
   },
+  {
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${token}`
+    }
+  }
+);
+    // 6. Open print window
+    const printWindow = window.open('', '_blank');
+    printWindow.document.open();
+    printWindow.document.write(printContent);
+    printWindow.document.close();
+    
+    printWindow.onload = function() {
+      setTimeout(() => {
+        printWindow.print();
+        // Optional: Close the window after printing
+        // printWindow.close();
+      }, 500);
+    };
+    this.$toast.success('Order printed successfully');
+
+  } catch (error) {
+    console.error('Printing error:', error);
+    this.$toast.error(error.response?.data?.message || 'Failed to print order');
+  }
+},
+
   openNotesModal() {
      if (!this.$hasPermission('update order note')){
         this.$toast.error('Not Permitted');
@@ -973,7 +1119,7 @@ async saveOrder(){
       return;
     }
     try {
-     
+
     const token = localStorage.getItem('waiterToken');
     const url = this.isEditing 
       ? `${this.$BASE_API_URL}/api/tables/${this.currentTableId}?appId=${1}`
@@ -1547,7 +1693,7 @@ async takeawayOrder() {
         name: product.languages[0].name,
         price: parseFloat(product.price),
         quantity: 1,
-        customizations: [],
+        customizations: product.customizations,
         note: ''
       });
     }
@@ -1573,45 +1719,89 @@ async takeawayOrder() {
     }
   },
 
-  customizeItem(item) {
-    this.selectedItem = item;
-    //$('#customizedish').modal('show');
-    // const modal = document.getElementById('customizedish');
-    // $(modal).modal('show');
-  },
+customizeItem(item) {
+  this.selectedItem = {...item};
+  this.originalPrice = parseFloat(item.price); // Store base price without customizations
+  this.availableCustomizations = (item.customizations || []).map(c => ({
+    ...c,
+    isSelected: c.isSelected || false
+  }));
+},
    clearCustomizations() {
-    if (this.orderItems) {
-      this.orderItems.note = ''; 
-    }
-    if (this.selectedItem) {
-      this.selectedItem.customizations = [];
-    }
-  },
+  this.selectedItem.customizations = [];
+  this.selectedItem.price = this.originalPrice;
+  this.selectedItem.note = '';
+},
 
   saveCustomizations() {
-
-    const modal = document.getElementById('customizedish');
-    
-    const triggerButton = this.$el.querySelector(`.customize[data-target="#customizedish"]`);
-    
-    // Hide the modal
-    $(modal).modal('hide');
-    
-    $(modal).on('hidden.bs.modal', () => {
-      if (triggerButton) {
-        triggerButton.focus();
-      }
-    });
-    console.log(this.selectedItem);
-    if (this.selectedItem) {
-    this.selectedItem.note = document.getElementById('item-notes').value;
+  // Hide the modal
+  const modal = document.getElementById('customizedish');
+  $(modal).modal('hide');
+  
+  // Find the item in orderItems and update it
+  const index = this.orderItems.findIndex(i => i.id === this.selectedItem.id);
+  if (index !== -1) {
+    this.orderItems[index] = {
+      ...this.orderItems[index],
+      note: this.selectedItem.note,
+      customizations: [...this.selectedItem.customizations],
+      price: this.selectedItem.price
+    };
   }
-    console.log(this.selectedItem);
+  
+  // Reset for next use
+  this.selectedItem = {
+    id: null,
+    name: '',
+    price: 0,
+    quantity: 1,
+    customizations: [],
+    note: ''
+  };
+  this.availableCustomizations = [];
+},
+handleSearch() {
+    // If we're searching, make sure we're showing the appropriate tab
+    if (this.searchQuery && this.activeTab !== 'hotkeys' && !this.selectedCategoryId) {
+      // If searching in categories view but no category selected,
+      // we're already showing categories which is fine
+    }
   },
-
-
+  clearSearch() {
+    this.searchQuery = '';
+  },
 },
 computed: {
+  selectedCustomizationIds: {
+    get() {
+      return this.selectedCustomizations.map(c => c.id);
+    },
+    set(ids) {
+      this.selectedCustomizations = this.availableCustomizations
+        .filter(c => ids.includes(c.id));
+    }
+  },
+  filteredHotkeys() {
+    if (!this.searchQuery) return this.hotkeys;
+    const query = this.searchQuery.toLowerCase();
+    return this.hotkeys.filter(item => 
+      item.languages[0].name.toLowerCase().includes(query)
+    );
+  },
+  filteredCategories() {
+    if (!this.searchQuery) return this.categories;
+    const query = this.searchQuery.toLowerCase();
+    return this.categories.filter(category => 
+      this.getCategoryName(category).toLowerCase().includes(query)
+    );
+  },
+  filteredCategoryProducts() {
+    if (!this.searchQuery) return this.categoryProducts;
+    const query = this.searchQuery.toLowerCase();
+    return this.categoryProducts.filter(product => 
+      product.languages[0].name.toLowerCase().includes(query)
+    );
+  },
     netTotal() {
       return this.orderItems.reduce((total, item) => {
         return total + (item.price * item.quantity);
@@ -1686,11 +1876,106 @@ computed: {
 },
 };
 </script>
+
+
+
+
 <style>
+body {
+  font-size: 14px; /* Smaller base font size */
+}
+
+@media (max-width: 600px) {
+  .main_box {
+    flex-direction: column; 
+  }
+
+  .left_panel, .right_panel {
+    width: 100% !important; /* Full width */
+    padding: 10px !important;
+  }
+
+  .content_table {
+    overflow-x: auto; /* Allow horizontal scrolling for tables */
+  }
+
+  .table_header, .table_row {
+    flex-wrap: wrap; /* Allow items to wrap */
+  }
+
+  .itemcell, .ratecell, .qtycell, .totalcell {
+    flex: 1 1 100px; /* Flexible columns */
+    min-width: 80px; /* Minimum column width */
+    font-size: 12px !important; /* Smaller font */
+  }
+
+  .right_panel .right {
+    width: 80px !important; /* Smaller buttons */
+    height: 80px !important;
+    margin: 5px !important;
+  }
+
+  .right_panel .txt {
+    font-size: 10px !important; /* Smaller button text */
+  }
+
+  /* Modal adjustments */
+  .modal-content {
+    width: 95% !important;
+    margin: 10px auto !important;
+  }
+}
+
+/* Adjust for height constraints (800px or less) */
+@media (max-height: 800px) {
+  .main_box {
+    height: auto !important;
+    min-height: 100vh;
+  }
+
+  .content_table {
+    max-height: 400px; /* Limit table height */
+    overflow-y: auto; /* Scroll if needed */
+  }
+
+  .right_panel {
+    justify-content: flex-start !important;
+    overflow-y: auto; /* Scrollable buttons */
+  }
+}
   .green {
     background-color: #4CAF50; 
   }
   .red {
     background-color: #F44336; 
   }
+  .search-bar-container {
+  position: relative;
+  padding: 10px;
+}
+
+.search-input {
+  width: 100%;
+  padding: 8px 15px;
+  border: 1px solid #ddd;
+  border-radius: 20px;
+  font-size: 14px;
+  outline: none;
+}
+
+.clear-search-btn {
+  position: absolute;
+  right: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  font-size: 18px;
+  cursor: pointer;
+  color: #999;
+}
+
+.clear-search-btn:hover {
+  color: #333;
+}
 </style>

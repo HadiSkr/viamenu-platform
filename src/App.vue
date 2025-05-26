@@ -21,14 +21,21 @@ export default {
     provide('isLoading', isLoading);
     
     const appStyle = ref({ 
-      '--bg-color': localStorage.getItem('appBackgroundColor') || '#303030'
+      '--bg-color': localStorage.getItem('appBackgroundColor') || '#303030',
+      '--font-color': localStorage.getItem('appFontColor') || '#FFFFFF'
     });
 
     watchEffect(() => {
       const bgColor = window.__globalAppSettings?.backgroundColor || 
                      localStorage.getItem('appBackgroundColor') || 
                      '#303030';
-      appStyle.value = { '--bg-color': bgColor };
+      const fontColor = window.__globalAppSettings?.fontColor ||
+                      localStorage.getItem('appFontColor') ||
+                      '#FFFFFF';
+      appStyle.value = { 
+        '--bg-color': bgColor,
+        '--font-color': fontColor
+      };
     });
 
     return { 
@@ -90,10 +97,16 @@ export default {
     window.addEventListener('mousemove', this.resetInactivityTimer);
     window.addEventListener('keypress', this.resetInactivityTimer);
 
-    // Initialize with any saved color
-    const savedColor = localStorage.getItem('appBackgroundColor');
-    if (savedColor) {
-      window.__globalAppSettings.backgroundColor = savedColor;
+    // Initialize with any saved colors
+    window.__globalAppSettings = window.__globalAppSettings || {};
+    const savedBgColor = localStorage.getItem('appBackgroundColor');
+    const savedFontColor = localStorage.getItem('appFontColor');
+    
+    if (savedBgColor) {
+      window.__globalAppSettings.backgroundColor = savedBgColor;
+    }
+    if (savedFontColor) {
+      window.__globalAppSettings.fontColor = savedFontColor;
     }
   },
   beforeUnmount() {  
@@ -109,12 +122,21 @@ export default {
 body {
     font-family: Poppins;
     font-size: 18px;
-    color: #FFFFFF !important;
+    color: var(--font-color) !important;
     background-color: var(--bg-color) !important;
     margin: 0;
     min-height: 100vh;
     display: flex;
     flex-flow: column;
-    transition: background-color 0.3s ease; 
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+a {
+    color: var(--font-color);
+}
+
+button {
+    color: var(--font-color);
+    border-color: var(--font-color);
 }
 </style>

@@ -51,7 +51,11 @@
               <div v-for="order in orders" :key="order.id" 
                    class="table-cards p-2" 
                    @click="navigateToPos(order)"
-                   :class="{'green': order.tablesold === 0, 'red': order.tablesold === 1}">
+                   :class="{
+                    'yellow': order.isPrint == 1,
+                    'green': order.tablesold === 0 && order.isPrint != 1,
+                    'red': order.tablesold === 1 && order.isPrint != 1
+                  }">
                 <div class="d-flex flex-column align-items-center">
                     <div class="symbol">
                                         <svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 512 512" style="enable-background:new 0 0 512 512;" xml:space="preserve">
@@ -262,5 +266,8 @@
     color: white;
     text-align: center;
     cursor: pointer;
+  }
+  .yellow{
+    background: yellowgreen;
   }
   </style>

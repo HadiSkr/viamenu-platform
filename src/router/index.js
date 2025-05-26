@@ -49,6 +49,9 @@ import EditAccComponent from '../components/edit_customer_acc_component.vue';
 import LogsComponent from '../components/logs_component.vue'; 
 import BackgroundColorComponent from '../components/background_update_component.vue'; 
 import ShowInvoiceComponent from '../components/show_invoices_component.vue'; 
+import MergeTableComponent from '../components/merge_table_component.vue'; 
+import SplitTableComponent from '../components/split_table_component.vue'; 
+import BillsComponent from '../components/bills_component.vue'; 
 
 const routes = [
   {
@@ -312,6 +315,21 @@ const routes = [
     path: '/showinvoice/:id', 
     name: 'ShowInvoiceComponent',
     component: ShowInvoiceComponent, 
+  },
+     {
+    path: '/mergetable/:orderId?/:tableId?', 
+    name: 'MergeTableComponent',
+    component: MergeTableComponent, 
+  },
+       {
+    path: '/splittable/:orderId?', 
+    name: 'SplitTableComponent',
+    component: SplitTableComponent, 
+  },
+         {
+    path: '/bills', 
+    name: 'BillsComponent',
+    component: BillsComponent, 
   },
 ];
 

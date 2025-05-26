@@ -1258,13 +1258,7 @@
                     
                     
                 </div>
-                <div class="right extra d-flex flex-row flex-md-column justify-content-between " style="padding-right: 0 !important;">
-                    <div class="">
-                        <div class="right_card right1 d-flex flex-column justify-content-center align-items-center">
-                            <img class=""  src="../assets/full-screen2 1.png" alt="scan">
-                            <!-- <div class="txt txt1"></div> -->
-                        </div>
-                    </div>
+                <div class="right extra d-flex flex-row flex-md-column" style="padding-right: 0 !important;">
                     <div class="d-flex flex-row flex-md-column">
                         <div class="right_card right2 d-flex flex-column justify-content-center align-items-center" @click="handleLogout"
                         style="cursor: pointer;">

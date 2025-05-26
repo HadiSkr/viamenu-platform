@@ -32,7 +32,6 @@
                     class="form-control" 
                     id="cost" 
                     v-model="form.cost" 
-                    required
                   >
                 </div>
                 <div class="form-group col-md-6">
