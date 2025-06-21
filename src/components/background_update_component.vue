@@ -219,7 +219,7 @@ input[type="color"] {
   height: 80px;
   margin: 0 auto 15px;
   display: block;
-  border: 2px solid #ddd;
+  border: 2px solid;
   border-radius: 8px;
   cursor: pointer;
 }

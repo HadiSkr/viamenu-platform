@@ -188,14 +188,8 @@
     padding: 20px;
   }
   
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 20px;
-  }
-  
   th, td {
-    border: 1px solid #ddd;
+    border: 1px solid;
     padding: 8px;
     text-align: left;
   }
@@ -251,7 +245,4 @@
     filter: invert(50%) sepia(100%) saturate(500%) hue-rotate(90deg); /* Green */
   }
   
-  .action-buttons button[data-tooltip="Delete"] img {
-    filter: invert(20%) sepia(100%) saturate(500%) hue-rotate(330deg); /* Red */
-  }
   </style>

@@ -14,7 +14,7 @@
             <th>Name</th>
             <!-- <th>Category ID</th> -->
             <th>Price</th>
-            <th>Cost</th>
+            <!-- <th>Cost</th> -->
             <th>Status</th>
             <th>Actions</th>
           </tr>
@@ -25,7 +25,7 @@
             <td>{{ getProductName(product) }}</td>
             <!-- <td>{{ product.catId }}</td> -->
             <td>{{ product.price }}</td>
-            <td>{{ product.cost }}</td>
+            <!-- <td>{{ product.cost }}</td> -->
             <td>{{ product.isSuspend ? 'Suspended' : 'Active' }}</td>
             <td class="action-buttons">
               <!-- <button data-tooltip="Menu" @click="handleMenu()">
@@ -34,8 +34,15 @@
               <button data-tooltip="Update" @click="handleUpdate(product)">
                 <img src="https://cdn-icons-png.flaticon.com/512/1159/1159633.png" alt="Update">
               </button>
-              <button data-tooltip="Suspend" @click="handleSuspend(product)">
-                <img src="https://cdn-icons-png.flaticon.com/512/1828/1828843.png" alt="Suspend">
+              <button :data-tooltip="product.isSuspend ? 'Activate' : 'Suspend'"  @click="handleSuspend(product)">
+               <img 
+                  :src="product.isSuspend ? 
+                    require('@/assets/suspend_icon.png') : 
+                    require('@/assets/suspend_icon.png')" 
+                  :alt="product.isSuspend ? 'Deactivate' : 'Activate'"
+                >
+
+
               </button>
               <!-- Hot Key Toggle Button -->
               <button 
@@ -54,7 +61,7 @@
                 :data-tooltip="product.isDeliveryMenu ? 'Remove Delivery' : 'Add Delivery'"
                 @click="toggleDeliveryMenu(product)"
               >
-                <img 
+                <img style="mix-blend-mode: lighten;"
   :src="product.isDeliveryMenu 
     ? require('@/assets/delivery_product.jpg') 
     : require('@/assets/non_delivery.jpg')" 
@@ -103,7 +110,16 @@
         this.$toast.error('Not Permitted');
         return;
     }
-        this.$router.push({ name: "TaxProductComponent", params: { id: product.id } });
+
+const productName = product.languages?.[0]?.name || 'defaultName';
+console.log(productName);
+this.$router.push({ 
+name: "TaxProductComponent", 
+params: { 
+id: product.id, 
+name: productName 
+ } 
+});
 
 },
 
@@ -116,8 +132,9 @@ handleCustomize(product) {
 },
 async fetchProducts() {
   try {
-    this.$root.isLoading = true; 
-          this.loading = true;
+    this.$root.isLoading = true;
+    this.loading = true;
+    
     const response = await axios.get(`${this.$BASE_API_URL}/api/products`, {
       headers: {
         Authorization: `Bearer ${this.token}`,
@@ -127,20 +144,24 @@ async fetchProducts() {
     if (response.data.status) {
       const allProducts = response.data.data || [];
       
+      const transformedProducts = allProducts.map(product => ({
+        ...product, 
+        isSuspend: Boolean(Number(product.isSuspend)), 
+      }));
+      
       this.products = this.catId 
-        ? allProducts.filter(product => product.catId == this.catId)
-        : allProducts;
+        ? transformedProducts.filter(product => product.catId == this.catId)
+        : transformedProducts;
       
       console.log('Fetched products:', this.products);
     }
   } catch (error) {
     console.error("Error fetching products:", error);
     this.$toast.error("Failed to load products");
+  } finally {
+    this.$root.isLoading = false;
+    this.loading = false;
   }
-  finally {
-      this.$root.isLoading = false;
-      this.loading = false;
-    }
 },
       
       getProductName(product) {
@@ -184,9 +205,42 @@ async fetchProducts() {
         this.$router.push({ name: "EditProductComponent", params: { id: product.id } });
       },
       
-      handleSuspend(product) {
-        alert(`Suspend clicked for: ${this.getProductName(product)}`);
-      },
+      async handleSuspend(product) {
+    // if (!this.$hasPermission('suspend products')) {
+    //     this.$toast.error('Not Permitted for this action');
+    //     return;
+    // }
+    
+    try {
+        this.$root.isLoading = true;
+        this.loading = true;
+        
+        const response = await axios.put(
+            `${this.$BASE_API_URL}/api/products/set_suspend/${product.id}`,
+            { isSuspend: !product.isSuspend }, // Toggle the current status
+            {
+                headers: {
+                    Authorization: `Bearer ${this.token}`,
+                },
+            }
+        );
+
+        if (response.status >= 200 && response.status < 300) {
+            product.isSuspend = !product.isSuspend; // Toggle the state locally
+            this.$forceUpdate(); // Force UI update
+            const status = product.isSuspend ? 'suspended' : 'activated';
+            this.$toast.success(`Product ${status} successfully`);
+        } else {
+            this.$toast.error('Failed to update suspension status: ' + (response.data?.message || 'Unknown error'));
+        }
+    } catch (error) {
+        console.error('Error toggling suspension status:', error);
+        this.$toast.error(error.response?.data?.message || 'Error updating suspension status. Please try again.');
+    } finally {
+        this.$root.isLoading = false;
+        this.loading = false;
+    }
+},
       
       async toggleHotKey(product) {
         if (!this.$hasPermission('edit hotkeys')){
@@ -291,18 +345,15 @@ async fetchProducts() {
     },
   };
   </script>
+    
+    
     <!-- .action-buttons button[data-tooltip*="Delivery"] img {
     filter: invert(50%) sepia(100%) saturate(500%) hue-rotate(270deg); /* Purple */
   } -->
   <style scoped>
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 20px;
-  }
   th,
   td {
-    border: 1px solid #ddd;
+    border: 1px solid;
     padding: 8px;
     text-align: left;
   }
@@ -357,9 +408,7 @@ async fetchProducts() {
   .action-buttons button[data-tooltip="Suspend"] img {
     filter: invert(50%) sepia(100%) saturate(500%) hue-rotate(45deg); /* Orange */
   }
-  .action-buttons button[data-tooltip="Delete"] img {
-    filter: invert(20%) sepia(100%) saturate(500%) hue-rotate(330deg); /* Red */
-  }
+
   .action-buttons button[data-tooltip*="Hot Key"] img {
     filter: invert(50%) sepia(100%) saturate(500%) hue-rotate(0deg); /* Red-Orange */
   }

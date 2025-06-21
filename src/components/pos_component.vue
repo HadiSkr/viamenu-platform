@@ -8,7 +8,7 @@
                 <div class="left_panel">
                    <div class="menue">
   <!-- Add this search bar section at the top -->
-  <div class="search-bar-container mb-3">
+  <div class="search-bar-container mb-2">
     <input 
       type="text" 
       v-model="searchQuery" 
@@ -23,14 +23,21 @@
 
   <div class="menue_icons">
     <div class="first_row">
-      <div class="aa" :class="{ active: activeTab === 'hotkeys' }" @click="setActiveTab('hotkeys')">
-        <span>HOT KEYS</span>
-      </div>
-      <div class="ab" :class="{ active: activeTab === 'categories' }" @click="setActiveTab('categories')">
-        <span>MENU</span>
-      </div>
-    </div>
-    <!-- ... keep your second_row as is ... -->
+  <div 
+    class="aa" 
+    :class="{ active: activeTab === 'hotkeys' }" 
+    @click="setActiveTab('hotkeys')"
+  >
+    <span>HOT KEYS</span>
+  </div>
+  <div 
+    class="ab" 
+    :class="{ active: activeTab === 'categories' }" 
+    @click="setActiveTab('categories')"
+  >
+    <span>MENU</span>
+  </div>
+</div>
   </div>
   
   <div class="line"></div>
@@ -39,7 +46,7 @@
     <!-- Hot Keys Content -->
     <template v-if="activeTab === 'hotkeys'">
       <div v-for="(item) in filteredHotkeys" :key="item.id" class="item" @click="addToOrder(item)"
-      :style="item.image ? {background: `url(${item.image})`, backgroundSize: 'cover'} : {backgroundColor: '#E3655B'}">
+      :style="item.image ? {background: `url(${item.image})`, backgroundSize: 'contain',backgroundRepeat: 'no-repeat',backgroundPosition: 'center'} : {backgroundColor: '#E3655B'}">
         <div v-if="item.image" class="w-75 text1 d-flex flex-column justify-content-center">
           <div>{{ item.price }} AED</div>
         </div>
@@ -58,7 +65,7 @@
       <template v-if="!selectedCategoryId">
         <div v-for="category in filteredCategories" :key="category.id" class="item" 
              @click="handleCategoryClick(category)"
-             :style="category.image ? {background: `url(${category.image})`, backgroundSize: 'cover'} : {backgroundColor: '#E3655B'}">
+             :style="category.image ? {background: `url(${category.image})`, backgroundSize: 'contain',backgroundRepeat: 'no-repeat',backgroundPosition: 'center'} : {backgroundColor: '#E3655B'}">
           <div v-if="category.image" class="w-75 text1 d-flex flex-column justify-content-center">
             <!-- You might want to add something here for categories -->
           </div>
@@ -75,7 +82,7 @@
       <template v-else>
         <div v-for="product in filteredCategoryProducts" :key="product.id" class="item" 
              @click="addToOrder(product)"
-             :style="product.image ? {background: `url(${product.image})`, backgroundSize: 'cover'} : {backgroundColor: '#E3655B'}">
+             :style="product.image ? {background: `url(${product.image})`, backgroundSize: 'contain',backgroundRepeat: 'no-repeat',backgroundPosition: 'center'} : {backgroundColor: '#E3655B'}">
           <div v-if="product.image" class="w-75 text1 d-flex flex-column justify-content-center">
             <div>{{ product.price }} AED</div>
           </div>
@@ -197,7 +204,7 @@
               </div>
             </div>
           </div>
-                    <div v-if="tableId>0" class="tables d-flex flex-row flex-wrap align-content-start" style="height: 604px; overflow-y: auto;">
+                    <div v-if="tableId>0" class="tables d-flex flex-row flex-wrap align-content-start" style="height: 604px;">
               <!-- Dynamic table cards based on API data -->
               <div
                    class="table-cards p-2 green" 
@@ -289,7 +296,7 @@
                                         </svg>
                                     </div>
                   <div class="table-number textcenter">
-                    <span>{{ tableId }}</span>
+                        <span>{{ $table_name ? $table_name : '' }}</span>
                   </div>
                 </div>
               </div>
@@ -417,13 +424,44 @@
                             </div>
                         </div>
                     </div>
+                    
                     <div class="content_table">
-                        <div class="center-panel d-flex flex-column justify-content-between ">
+                      <div class="barcode-search-container mb-2">
+                        <input 
+                        type="text" 
+                        v-model="barcodeQuery" 
+                        ref="barcodeInput" 
+                        placeholder="Scan or enter barcode..."
+                        class="barcode-input"
+                        @click="openNumericKeypad('barcode')"
+                      />
+                        <button 
+                          class="clear-barcode-btn" 
+                          @click="clearBarcodeSearch"
+                          v-if="barcodeQuery"
+                        >
+                          ×
+                        </button>
+                      </div>
+                      <div 
+                      class="barcode-results" 
+                      v-if="showBarcodeResults && barcodeProducts.length > 0"
+                    >
+                      <div 
+                        v-for="product in barcodeProducts" 
+                        :key="product.id" 
+                        class="barcode-result-item"
+                        @click="addBarcodeProduct(product)"
+                      >
+                        {{ product.name }} - {{ product.barcode }} ({{ product.price }} AED)
+                      </div>
+                    </div>  
+                      <div class="center-panel d-flex flex-column justify-content-between ">
                             <div class="">
                                 <div class="table_header d-flex flex-row ">
                                     <div class="itemcell cell" style="font-size: 16px;font-weight: 700;">ITEM</div>
                                     <div class="ratecell cell" style="font-size: 16px;font-weight: 700;">RATE</div>
-                                    <div class="qtycell cell" style="font-size: 16px;font-weight: 700;">QNT</div>
+                                    <div class="qtycell cell" style="font-size: 16px;font-weight: 700;">QTY</div>
                                     <div class="totalcell cell" style="font-size: 16px;font-weight: 700;">TOTAL</div>
                                 </div>
                                 <!-- loop backend data to get table content rows-->
@@ -441,7 +479,7 @@
     </div>
   </div> -->
 </div>
-        <div class="ratecell cell">{{ item.price }}</div>
+        <div class="ratecell cell">{{ formatPrice(item.price) }}</div>
         <div class="qtycell cell d-flex flex-column flex-lg-row justify-content-center justify-content-lg-between align-items-center">
           <span class="plus" @click="increaseQuantity(item)">
             <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 512 512" fill="#88DD86"><!--! Font Awesome Free 6.1.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 256C0 114.6 114.6 0 256 0C397.4 0 512 114.6 512 256C512 397.4 397.4 512 256 512C114.6 512 0 397.4 0 256zM256 368C269.3 368 280 357.3 280 344V280H344C357.3 280 368 269.3 368 256C368 242.7 357.3 232 344 232H280V168C280 154.7 269.3 144 256 144C242.7 144 232 154.7 232 168V232H168C154.7 232 144 242.7 144 256C144 269.3 154.7 280 168 280H232V344C232 357.3 242.7 368 256 368z"/></svg>
@@ -453,12 +491,22 @@
         </div>
         <div class="totalcell cell">
           <span class="total">{{ (item.price * item.quantity).toFixed(2) }}</span>
-          <span class="customize" id="customize1" @click="customizeItem(item)" data-toggle="modal" data-target="#customizedish">
-            <svg style="background-color:#E3655B;padding:2.5px;border-radius: 5px;" version="1.1" id="Layer_1" width="23.05px" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
-                                                viewBox="0 0 512 512" xml:space="preserve">
-                                                
-                                            </svg>
-          </span>
+          <span 
+              class="customize" 
+              id="customize1" 
+              @click="customizeItem(item)" 
+              data-toggle="modal" 
+              data-target="#customizedish"
+            >
+              <svg 
+                style="background-color:#E3655B; padding:2.5px; border-radius:5px;" 
+                width="23.05px" 
+                viewBox="0 0 24 24" 
+                fill="white"
+              >
+                <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/>
+              </svg>  
+            </span>
         </div>
       </div>
       <div class="toast" v-if="showToast">
@@ -481,28 +529,42 @@
                             <div>{{ netTotal.toFixed(2) }}<span class="currency"> AED</span></div>
                             </div>
                             <div class="d-flex flex-column flex-lg-row">
-                            <div> TAX (5%):</div>
-                            <div>{{ tax.toFixed(2) }}<span class="currency"> AED</span></div>
+                              <div> TAX:</div>
+                            <div>({{ tax.toFixed(2) }}<span class="currency"> AED</span>)</div>
+                              <!-- <div>{{ totalTaxPercentage() }}% ({{ tax.toFixed(2) }}<span class="currency"> AED</span>)</div> -->
                             </div>
+
                         </div>
                                 <div style="position: relative;">
                                     <div class="leftborder"></div>
                                 </div>
                                 
                                 <div class="d-flex flex-column flex-lg-row p-2 align-items-center">
-                                    <div class="d-flex flex-column mr-0 mr-lg-2">
-                                        <div class="">DISCOUNT:</div>
-                                        <div class="d-flex flex-row">
-                                            <div class="d-flex">
-                                                <input type="text" id="first" v-model="firstvalue">
-                                                <label for="first">#</label>
-                                            </div>
-                                            <div class="d-flex">
-                                                <input type="text" id="second" v-model="secondvalue">
-                                                <label for="second">%</label>
-                                            </div>
-                                        </div>
-                                    </div>
+      <div class="d-flex flex-column mr-0 mr-lg-2">
+    <div class="">DISCOUNT:</div>
+    <div class="d-flex flex-row">
+        <div class="d-flex">
+            <input 
+                type="text" 
+                id="first" 
+                v-model="firstvalue"
+                @input="validateNumber('firstvalue')"
+                :disabled="!!secondvalue"
+            >
+            <label class="white" for="first">#</label>
+        </div>
+        <div class="d-flex">
+            <input 
+                type="text" 
+                id="second" 
+                v-model="secondvalue"
+                @input="validateNumber('secondvalue')"
+                :disabled="!!firstvalue"
+            >
+            <label class="white" for="second">%</label>
+        </div>
+    </div>
+</div>
                                     <div class="notefooter d-flex flex-row">
                                         <span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.1.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M368.4 18.34C390.3-3.526 425.7-3.526 447.6 18.34L493.7 64.4C515.5 86.27 515.5 121.7 493.7 143.6L437.9 199.3L312.7 74.06L368.4 18.34zM417.4 224L371.4 377.3C365.4 397.2 350.2 413 330.5 419.6L66.17 508.2C54.83 512 42.32 509.2 33.74 500.9L187.3 347.3C193.6 350.3 200.6 352 207.1 352C234.5 352 255.1 330.5 255.1 304C255.1 277.5 234.5 256 207.1 256C181.5 256 159.1 277.5 159.1 304C159.1 311.4 161.7 318.4 164.7 324.7L11.11 478.3C2.809 469.7-.04 457.2 3.765 445.8L92.39 181.5C98.1 161.8 114.8 146.6 134.7 140.6L287.1 94.6L417.4 224z"/></svg></span>
                                         <span>Note</span>
@@ -513,7 +575,7 @@
                                 </div>
                                 
                                 <div class="d-flex flex-column p-2 justify-content-center">
-    <div> Ground TOTAL: </div>
+    <div> Grand TOTAL: </div>
     <div>{{ grandTotal.toFixed(2) }}<span class="currency"> AED</span></div>
   </div>
 
@@ -624,7 +686,7 @@
       <line x1="5" y1="12" x2="19" y2="12"></line>
       <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
     </svg>
-    <div class="txt">Split Table</div>
+    <div class="txt">Split</div>
   </div>
 
   <!-- Combine Table button -->
@@ -634,7 +696,7 @@
       <line x1="7" y1="2" x2="7" y2="22"></line>
       <line x1="17" y1="2" x2="17" y2="22"></line>
     </svg>
-    <div class="txt">Combine Table</div>
+    <div class="txt">Combine</div>
   </div>
                     <div class="right right1 d-flex flex-column justify-content-center align-items-center" @click="showCustomerModal">
                         <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="66" height="39" viewBox="0 0 66 39" fill="none">
@@ -664,7 +726,7 @@
                         <img class=""  src="../assets/Delivery 1.png" alt="Delivery">
                         <div class="txt">Delivery</div>
                     </div>
-                    <div class="right right8 d-flex flex-column justify-content-center align-items-center" @click="saveOrder">
+                    <div v-if="oredrType" class="right right8 d-flex flex-column justify-content-center align-items-center" @click="saveOrder">
     <svg xmlns="http://www.w3.org/2000/svg" width="52" height="52" viewBox="0 0 52 52" fill="none">
         <path d="M43.5714 1H8.42857C4.30714 1 1 4.30714 1 8.42857V43.5714C1 47.6929 4.30714 51 8.42857 51H43.5714C47.6929 51 51 47.6929 51 43.5714V8.42857C51 4.30714 47.6929 1 43.5714 1ZM38.7143 21.2857L21.2857 38.7143C20.5 39.5 19.2143 39.5 18.4286 38.7143L13.2857 33.5714C12.5 32.7857 12.5 31.5 13.2857 30.7143L15.3571 28.6429C16.1429 27.8571 17.4286 27.8571 18.2143 28.6429L19.8571 30.2857L33.7857 16.3571C34.5714 15.5714 35.8571 15.5714 36.6429 16.3571L38.7143 18.4286C39.5 19.2143 39.5 20.5 38.7143 21.2857Z" stroke="white" stroke-width="2"/>
     </svg>
@@ -676,6 +738,33 @@
     </svg>
     <div class="txt">PRINT</div>
 </div>
+ <div v-if="oredrType" class="right right10 d-flex flex-column justify-content-center align-items-center" @click="showCancelDialog">
+    <svg xmlns="http://www.w3.org/2000/svg" width="52" height="52" viewBox="0 0 52 52" fill="none">
+      <path d="M26 4C14.9543 4 6 12.9543 6 24C6 35.0457 14.9543 44 26 44C37.0457 44 46 35.0457 46 24C46 12.9543 37.0457 4 26 4ZM35.4286 30.5714L30.5714 35.4286L26 30.8571L21.4286 35.4286L16.5714 30.5714L21.1429 26L16.5714 21.4286L21.4286 16.5714L26 21.1429L30.5714 16.5714L35.4286 21.4286L31.1429 26L35.4286 30.5714Z" stroke="white" stroke-width="2"/>
+    </svg>
+    <div class="txt">CANCEL</div>
+  </div>
+  <div v-if="showCancelPopup" class="modal-overlay">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5>Cancel Order</h5>
+          <button @click="showCancelPopup = false" class="close-btn">&times;</button>
+        </div>
+        <div class="modal-body">
+          <textarea 
+            v-model="cancelReason" 
+            placeholder="Please enter the reason for cancellation..."
+            class="reason-input"
+          ></textarea>
+        </div>
+        <div class="modal-footer">
+          <button @click="showCancelPopup = false" class="btn btn-secondary">Cancel</button>
+          <button @click="confirmCancel" class="btn btn-danger">Confirm Cancellation</button>
+        </div>
+      </div>
+    </div>
+  </div>
                     <DeliveryPopup 
                     v-if="showPopup" 
                       @close="closePopup"
@@ -694,7 +783,7 @@
                       @close="closePopup"
                       @submit="handleAssignDriver"
                     />
-                    <div class="right right7 d-flex flex-column justify-content-center align-items-center" @click="openPayPopup">
+                    <div v-if="oredrType" class="right right7 d-flex flex-column justify-content-center align-items-center" @click="openPayPopup">
                         <svg xmlns="http://www.w3.org/2000/svg" class="dollarsign" width="27" height="48" viewBox="0 0 320 512"><!--! Font Awesome Free 6.1.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M160 0C177.7 0 192 14.33 192 32V67.68C193.6 67.89 195.1 68.12 196.7 68.35C207.3 69.93 238.9 75.02 251.9 78.31C268.1 82.65 279.4 100.1 275 117.2C270.7 134.3 253.3 144.7 236.1 140.4C226.8 137.1 198.5 133.3 187.3 131.7C155.2 126.9 127.7 129.3 108.8 136.5C90.52 143.5 82.93 153.4 80.92 164.5C78.98 175.2 80.45 181.3 82.21 185.1C84.1 189.1 87.79 193.6 95.14 198.5C111.4 209.2 136.2 216.4 168.4 225.1L171.2 225.9C199.6 233.6 234.4 243.1 260.2 260.2C274.3 269.6 287.6 282.3 295.8 299.9C304.1 317.7 305.9 337.7 302.1 358.1C295.1 397 268.1 422.4 236.4 435.6C222.8 441.2 207.8 444.8 192 446.6V480C192 497.7 177.7 512 160 512C142.3 512 128 497.7 128 480V445.1C127.6 445.1 127.1 444.1 126.7 444.9L126.5 444.9C102.2 441.1 62.07 430.6 35 418.6C18.85 411.4 11.58 392.5 18.76 376.3C25.94 360.2 44.85 352.9 60.1 360.1C81.9 369.4 116.3 378.5 136.2 381.6C168.2 386.4 194.5 383.6 212.3 376.4C229.2 369.5 236.9 359.5 239.1 347.5C241 336.8 239.6 330.7 237.8 326.9C235.9 322.9 232.2 318.4 224.9 313.5C208.6 302.8 183.8 295.6 151.6 286.9L148.8 286.1C120.4 278.4 85.58 268.9 59.76 251.8C45.65 242.4 32.43 229.7 24.22 212.1C15.89 194.3 14.08 174.3 17.95 153C25.03 114.1 53.05 89.29 85.96 76.73C98.98 71.76 113.1 68.49 128 66.73V32C128 14.33 142.3 0 160 0V0z"/></svg>
                         <div class="txt">Pay</div>
                     </div>
@@ -716,21 +805,26 @@
                 </div>
                 
             </div>
-            
+                <NumericKeypad ref="numericKeypad" @input="handleKeypadInput" @close="closeKeypad" />
+
         </div>
     </body>
 </template>
+
+
 <script>
 import RestaurantCustomerModal from './table_details_component.vue';
 import DeliveryPopup from "./delivery_process_component.vue";
 import PaymentPopup from "./payment_popup.vue";
 import DriversPopup from "./drivers_popup_component.vue";
 import PosAppHeader from "./pos_header_component.vue";
+import NumericKeypad from './NumericKeypad.vue';
   import { BASE_API_URL } from '@/config'; 
   import $ from 'jquery';
   import axios from 'axios';
 export default {
-  components: {
+  components: { 
+    NumericKeypad,
     DeliveryPopup,
     PaymentPopup,
     DriversPopup,
@@ -744,6 +838,11 @@ export default {
       customerCount: 1,
       reserved_at: new Date().toISOString().slice(0, 16) 
     },
+    barcodeQuery: '',
+    barcodeProducts: [], 
+    showCancelPopup: false,
+    cancelReason: '',
+    showBarcodeResults: false,
     selectedCustomizations: [],
     availableCustomizations: [], 
     originalPrice: 0,
@@ -772,7 +871,9 @@ export default {
     toastMessage: '',
     orderId: '',
     tableId: '',
+    table_name: '',
     oredrType: '',
+    selectedOrderTotal: '',
     selectedItem: {
       id: null,
       name: '',
@@ -789,6 +890,38 @@ watch: {
     }
   },
 methods: {
+  handleGlobalKeyDown(e) {
+  if (e.ctrlKey || e.altKey || e.metaKey || 
+      [16, 17, 18, 20, 91, 93].includes(e.keyCode)) {
+    return;
+  }
+  
+  if (document.activeElement.tagName === 'INPUT' && 
+      document.activeElement !== this.$refs.barcodeInput) {
+    return;
+  }
+  
+  if (![13, 9, 27].includes(e.keyCode)) {
+    e.preventDefault();
+  }
+  
+  this.processBarcodeInput(e.key);
+},
+ processBarcodeInput(key) {
+  if (key === 'Enter') {
+    this.submitBarcode();
+    return;
+  }
+  
+  if (key === 'Backspace') {
+    this.barcodeQuery = this.barcodeQuery.slice(0, -1);
+  } else if (/^[0-9a-zA-Z]$/.test(key)) {
+    this.barcodeQuery += key;
+  }
+  
+  // Trigger search after each keypress
+  this.searchByBarcode();
+},
    splitTable() {
     if (this.oredrType != 2) {
       return;
@@ -798,7 +931,62 @@ methods: {
   this.$router.push({ name: "SplitTableComponent", params: { orderId: this.orderId} });
 
   },
+  openNumericKeypad(field) {
+    if (field === 'barcode') {
+      this.$refs.numericKeypad.inputValue = this.barcodeQuery;
+      this.currentInput = 'barcode';
+      this.$refs.numericKeypad.show();
+    }
+  },
+    async searchByBarcode() {
+    if (!this.barcodeQuery) return;
+    
+    try {
+      const token = localStorage.getItem('authToken');
+      const response = await axios.get(
+        `${BASE_API_URL}/api/products?barcode=${this.barcodeQuery}`,
+        {
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          }
+        }
+      );
+      
+      if (response.data.data.length > 0) {
+        this.barcodeProducts = response.data.data;
+        this.showBarcodeResults = true;
+      } else {
+        this.$toast.error('No products found with this barcode');
+      }
+    } catch (error) {
+      console.error('Barcode search error:', error);
+      this.$toast.error('Failed to search by barcode');
+    }
+  },
   
+    closeKeypad() {
+      this.$refs.numericKeypad.hide();
+    },
+  clearBarcodeSearch() {
+    this.barcodeQuery = '';
+    this.barcodeProducts = [];
+    this.showBarcodeResults = false;
+  },
+  
+  addBarcodeProduct(product) {
+    this.addToOrder(product);
+    this.clearBarcodeSearch();
+  },
+  
+  handleKeypadInput(value) {
+    this.keypadValue = value;
+    
+    if (this.currentInput === 'barcode') {
+      this.barcodeQuery = value;
+      this.searchByBarcode();
+    } 
+  },
   combineTables() {
     if (this.oredrType != 2) {
       return;
@@ -809,54 +997,66 @@ methods: {
 updateCustomizationPrice(customization, event) {
   const isNowSelected = event.target.checked;
   
-  // Find the corresponding customization in selectedItem
+  // Update in selectedItem
   const mainCustomization = this.selectedItem.customizations.find(
     c => c.id === customization.id
   );
   
   if (mainCustomization) {
-    // Update the selected state
     mainCustomization.isSelected = isNowSelected;
-    
-    // Calculate price change
-    const priceChange = parseFloat(customization.price || 0);
-    
-    // Update the price based on whether it's being checked or unchecked
-    if (isNowSelected) {
-      this.selectedItem.price += priceChange;
-    } else {
-      this.selectedItem.price =  this.selectedItem.price - customization.price
-      console.log(this.selectedItem.price);
-    }
-    
-    // // Ensure price doesn't go below original and format
-    // this.selectedItem.price = Math.max(
-    //   this.originalPrice,
-    //   parseFloat(this.selectedItem.price.toFixed(2))
-    // );
-    
-    // Update in orderItems
-    const orderItemIndex = this.orderItems.findIndex(
-      item => item.id === this.selectedItem.id
-    );
-    
-    if (orderItemIndex !== -1) {
-      // Create a new array to ensure reactivity
-      const updatedItems = [...this.orderItems];
-      updatedItems[orderItemIndex] = {
-        ...updatedItems[orderItemIndex],
-        price: this.selectedItem.price,
-        customizations: [...this.selectedItem.customizations]
-      };
-      this.orderItems = updatedItems;
-    }
+    this.selectedItem.price = this.calculateItemPrice(this.selectedItem);
+  }
+  
+  // Update in orderItems
+  const orderItemIndex = this.orderItems.findIndex(
+    item => item.id === this.selectedItem.id
+  );
+  
+  if (orderItemIndex !== -1) {
+    this.orderItems[orderItemIndex] = {
+      ...this.selectedItem
+    };
   }
 },
+showCancelDialog() {
+      this.cancelReason = ''; // Reset reason
+      this.showCancelPopup = true;
+    },
+    async confirmCancel() {
+      if (!this.cancelReason.trim()) {
+        alert('Please enter a cancellation reason');
+        return;
+      }
+
+      try {
+        this.$root.isLoading = true;
+        const token = localStorage.getItem('authToken');
+        const orderId = this.orderId;
+        
+        await axios.put(
+          `${this.$BASE_API_URL}/api/orders/cancel/${orderId}`,
+          { cancel_reason: this.cancelReason }, // Send reason with request
+          {
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${token}`
+            }
+          }
+        );
+
+        this.showCancelPopup = false;
+        this.$toast.success('Order cancelled successfully');
+        // Optionally refresh order data or redirect
+      } catch (error) {
+        console.error('Order cancellation failed:', error);
+        this.$toast.error(error.response?.data?.message || 'Failed to cancel order');
+      } finally {
+        this.$root.isLoading = false;
+      }
+    },
 async printOrder() {
 
-  
-  // 2. Validate items before action
-  if (!this.checkItemsBeforeAction()) return;
+    if (!this.checkItemsBeforeAction()) return;
   
   try {
     // 3. Mark order as printed via API
@@ -915,7 +1115,7 @@ async printOrder() {
             .order-type { font-size: 1.2em; font-weight: bold; margin-bottom: 10px; color: #E3655B; text-align: center; }
             .invoice-info { display: flex; justify-content: space-between; margin-bottom: 20px; }
             table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
-            th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+            th, td { border: 1px solid; padding: 12px; text-align: left; }
             th { background-color: #f2f2f2; font-weight: bold; }
             .total-row { font-weight: bold; }
             .footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid #eee; font-size: 12px; text-align: center; color: #666; }
@@ -975,10 +1175,19 @@ async printOrder() {
                   <td colspan="3">Subtotal:</td>
                   <td>${this.netTotal.toFixed(2)}</td>
                 </tr>
-                <tr>
-                  <td colspan="3">Tax (5%):</td>
-                  <td>${this.tax.toFixed(2)}</td>
-                </tr>
+                ${this.orderItems.reduce((acc, item) => {
+  const itemTaxes = item.taxes || [];
+  return acc + itemTaxes.map(tax => `
+    <tr>
+      <td colspan="3">${tax.name} (${tax.percentage}%):</td>
+      <td>${(item.basePrice * (tax.percentage/100) * item.quantity).toFixed(2)}</td>
+    </tr>
+  `).join('');
+}, '')}
+<tr class="total-row">
+  <td colspan="3">Total Tax:</td>
+  <td>${this.tax.toFixed(2)}</td>
+</tr>
                 ${this.firstvalue ? `
                 <tr>
                   <td colspan="3">Discount (Fixed):</td>
@@ -1107,7 +1316,25 @@ closeModal() {
 },
 async handleCustomerSubmit(formData) {
   this.formData = formData;
+  const isModalTrue = this.$route.params.showmodal === 'true';
+if (!isModalTrue) {
+ this.saveOrder();
+}
+
 },
+formatPrice(price) {
+    return price ? price.toFixed(2) : '0.00'
+  },
+   validateNumber(field) {
+        // Remove non-numeric characters
+        this[field] = this[field].replace(/[^0-9]/g, '');
+        
+        // If current field gets a value, clear the other field
+        if (this[field].length > 0) {
+            const otherField = field === 'firstvalue' ? 'secondvalue' : 'firstvalue';
+            this[otherField] = '';
+        }
+    },
 async saveOrder(){
   try {
     this.$root.isLoading = true; 
@@ -1119,11 +1346,13 @@ async saveOrder(){
       return;
     }
     try {
-
-    const token = localStorage.getItem('waiterToken');
-    const url = this.isEditing 
-      ? `${this.$BASE_API_URL}/api/tables/${this.currentTableId}?appId=${1}`
-      : `${this.$BASE_API_URL}/api/tables?appId=${1}`;
+          let token = localStorage.getItem('authToken');
+    if(localStorage.getItem('waiterToken')){
+         token = localStorage.getItem('waiterToken');
+    } 
+   const url = this.isEditing 
+  ? `${this.$BASE_API_URL}/api/tables/${this.currentTableId}?appId=${localStorage.getItem('appId')}`
+  : `${this.$BASE_API_URL}/api/tables?appId=${localStorage.getItem('appId')}`;
       
     const method = this.isEditing ? 'PUT' : 'POST';
     
@@ -1137,22 +1366,25 @@ async saveOrder(){
         branchId: localStorage.getItem('branchId'),
         waiterId: localStorage.getItem('waiterId'),
         userId: localStorage.getItem('userId'),
-        name: `table${this.formData.tableNumber}`
+        name: `${this.formData.tableNumber}`
       })
     });
 
     const data = await response.json();
     // this.$emit(this.isEditing ? 'table-updated' : 'table-added', data.data);
     this.tableId = data.data.id;
+    console.log("tablename",data.data.table_name);
+    this.table_name = Number(data.data.table_name);
   } catch (error) {
-    console.error(`Error ${this.isEditing ? 'updating' : 'creating'} table:`, error);
-    this.$toast.error(`Failed to ${this.isEditing ? 'update' : 'create'} table`);
+    this.$toast.error(`Failed to ${this.isEditing ? 'update' : 'create'} table, The table number must be unique`);
+    return;
   }
 
     const orderPayload = {
       type: 2,
       tax: this.tax,
       totalPay: this.grandTotal,
+      grand_total: this.grandTotal,
       note: this.orderNote,
       branchId: localStorage.getItem('branchId') || 1,
       net_total: this.netTotal
@@ -1249,7 +1481,18 @@ async saveOrder(){
     this.toastMessage = 'Order created successfully!';
     this.showToast = true;
     setTimeout(() => this.showToast = false, 3000);
-    this.$router.push('/home');
+    this.tableId = 0;    
+    if(localStorage.getItem('waiterToken')){
+      
+       const isModalTrue = this.$route.params.showmodal === 'true';
+if (isModalTrue) {
+ this.$router.push('/loginwaiter');
+ localStorage.removeItem('waiterToken');
+ localStorage.removeItem('waiterId');
+ localStorage.removeItem('isWaiterSuspended');
+ localStorage.removeItem('WaiterBranchId');
+}
+    }
 
     this.orderItems = [];
     this.orderNote = '';
@@ -1678,27 +1921,89 @@ async takeawayOrder() {
     const englishName = category.languages?.find(l => l.langId === 1)?.name;
     return englishName || category.languages?.[0]?.name || 'Category';
   },
-  addToOrder(product) {
-    // Check if item already exists in order
-    const existingItem = this.orderItems.find(item => 
-      item.id === product.id && 
-      (!item.customizations || item.customizations.length === 0)
-    );
+  // addToOrder(product) {
+  //   // Check if item already exists in order
+  //    const existingItem = this.orderItems.find(
+  //     orderItem => orderItem.id === product.id
+  //   );
     
-    if (existingItem) {
-      existingItem.quantity++;
-    } else {
-      this.orderItems.push({
-        id: product.id,
-        name: product.languages[0].name,
-        price: parseFloat(product.price),
-        quantity: 1,
-        customizations: product.customizations,
-        note: ''
-      });
+  //   if (existingItem) {
+  //     existingItem.quantity++;
+  //   } else {
+  //     this.orderItems.push({
+  //       id: product.id,
+  //       name: product.languages[0].name,
+  //       price: parseFloat(product.price),
+  //       quantity: 1,
+  //       customizations: product.customizations,
+  //       note: ''
+  //     });
+  //   }
+  // },
+totalTaxPercentage() {
+  return this.orderItems.reduce((total, item) => {
+    const itemTax = item.taxes?.reduce((sum, tax) => sum + tax.percentage, 0) || 0;
+    return total + (itemTax * item.quantity);
+  }, 0);
+},
+  addToOrder(product) {
+  // Calculate total tax percentage
+  const totalTaxPercentage = product.taxes?.reduce((sum, tax) => sum + tax.percentage, 0) || 0;
+  
+  // Check if item already exists in order
+  const existingItem = this.orderItems.find(
+    orderItem => orderItem.id === product.id
+  );
+  
+  if (existingItem) {
+    existingItem.quantity++;
+  } else {
+    // Create a deep copy of the product with fresh customization state
+    const newItem = {
+      id: product.id,
+      name: product.languages[0].name,
+      basePrice: parseFloat(product.price),
+      price: parseFloat(product.price) * (1 + totalTaxPercentage / 100),
+      quantity: 1,
+      customizations: (product.customizations || []).map(c => ({
+        ...c,
+        isSelected: false // Start with customizations unselected
+      })),
+      note: '',
+      taxes: product.taxes || []
+    };
+    
+    // Apply any saved customizations from previous instances
+    const savedItem = this.orderItems.find(i => i.id === product.id);
+    if (savedItem) {
+      newItem.customizations = savedItem.customizations;
+      // Recalculate price based on saved customizations
+      newItem.price = this.calculateItemPrice(newItem);
     }
-  },
+    
+    this.orderItems.push(newItem);
+  }
+},
 
+// Add this helper method
+calculateItemPrice(item) {
+  let price = item.basePrice;
+  
+  // Add customization prices
+  if (item.customizations) {
+    item.customizations.forEach(custom => {
+      if (custom.isSelected) {
+        price += parseFloat(custom.price) || 0;
+      }
+    });
+  }
+  
+  // Add taxes
+  const totalTaxPercentage = item.taxes?.reduce((sum, tax) => sum + tax.percentage, 0) || 0;
+  price = price * (1 + totalTaxPercentage / 100);
+  
+  return Number(price.toFixed(2));
+},
   increaseQuantity(item) {
     item.quantity++;
   },
@@ -1713,6 +2018,7 @@ async takeawayOrder() {
   },
 
   removeItem(item) {
+    console.log(item);
     const index = this.orderItems.indexOf(item);
     if (index > -1) {
       this.orderItems.splice(index, 1);
@@ -1720,16 +2026,32 @@ async takeawayOrder() {
   },
 
 customizeItem(item) {
-  this.selectedItem = {...item};
-  this.originalPrice = parseFloat(item.price); // Store base price without customizations
-  this.availableCustomizations = (item.customizations || []).map(c => ({
+  // Find the actual item in orderItems (not a copy)
+  const actualItem = this.orderItems.find(i => i.id === item.id) || {...item};
+  
+  this.selectedItem = {
+    ...actualItem,
+    // Ensure basePrice is preserved
+    basePrice: actualItem.basePrice || parseFloat(actualItem.price)
+  };
+  
+  this.originalPrice = this.selectedItem.basePrice;
+  this.availableCustomizations = (this.selectedItem.customizations || []).map(c => ({
     ...c,
     isSelected: c.isSelected || false
   }));
 },
-   clearCustomizations() {
-  this.selectedItem.customizations = [];
-  this.selectedItem.price = this.originalPrice;
+  clearCustomizations() {
+  this.selectedItem.customizations.forEach(c => {
+    c.isSelected = false;
+  });
+  this.selectedItem.price = this.calculateItemPrice({
+    ...this.selectedItem,
+    customizations: this.selectedItem.customizations.map(c => ({
+      ...c,
+      isSelected: false
+    }))
+  });
   this.selectedItem.note = '';
 },
 
@@ -1803,18 +2125,46 @@ computed: {
     );
   },
     netTotal() {
-      return this.orderItems.reduce((total, item) => {
-        return total + (item.price * item.quantity);
-      }, 0);
-    },
+  return this.orderItems.reduce((total, item) => {
+    // Sum up the base prices (without tax)
+    return total + (item.basePrice * item.quantity);
+  }, 0);
+},
     tax() {
-      return this.netTotal * 0.05; 
-    },
-    grandTotal() {
-      return (this.netTotal - this.firstvalue) - (this.secondvalue * this.netTotal/100);
-    }
+  return this.orderItems.reduce((total, item) => {
+    const itemTaxPercentage = item.taxes?.reduce((sum, tax) => sum + tax.percentage, 0) || 0;
+    const itemTaxAmount = item.basePrice * (itemTaxPercentage / 100) * item.quantity;
+    return total + itemTaxAmount;
+  }, 0);
+},
+ grandTotal() {
+  // Return selectedOrderTotal if it exists and is valid
+  if (this.selectedOrderTotal && parseFloat(this.selectedOrderTotal) > 0) {
+    return parseFloat(this.selectedOrderTotal);
+  }
+  
+  // Apply fixed discount (firstvalue)
+  const afterFixedDiscount = this.netTotal - this.firstvalue;
+  
+  // Apply percentage discount (secondvalue)
+  const afterPercentageDiscount = afterFixedDiscount * (1 - (this.secondvalue / 100));
+  
+  // Add tax to the discounted subtotal
+  const finalTotal = afterPercentageDiscount + this.tax;
+  
+  return finalTotal;
+},
   },
+  created() {
+  window.addEventListener('keydown', this.handleGlobalKeyDown);
+},
+beforeUnmount() {  
+  window.removeEventListener('keydown', this.handleGlobalKeyDown);
+},
   async mounted() {
+     this.$nextTick(() => {
+    this.$refs.barcodeInput.focus();
+  });
   if(this.$route.params.showmodal){
     this.showmodal = true;
     this.showCustomerModal();
@@ -1831,43 +2181,46 @@ computed: {
   };
 
   try {
-    await Promise.all([this.fetchHotkeys(), this.fetchCategories()]);
-    
-    if (this.orderId) {
-      const orderResponse = await fetch(
-        `${BASE_API_URL}/api/orders/${this.orderId}`,
-        {
-          method: 'GET',
-          headers: headers,
-        }
-      );
-
-      if (orderResponse.ok) {
-        const orderData = await orderResponse.json();
-        const order = orderData.data;
-        this.oredrType = order.type
-        
-        this.orderItems = order.products.map(product => ({
-          id: product.id,
-          name: product.languages?.[0]?.name || `Product ${product.id}`, 
-          price: parseFloat(product.pivot.price),
-          quantity: product.pivot.count,
-          customizations: [], 
-          note: product.pivot.note || ''
-        }));
-        this.addressDetails = {
-          area: order.area,
-          street: order.street,
-          build: order.build,
-          floor: order.floor,
-          flat: order.flat
-        };
-        console.log('Order data loaded:', order);
-      } else {
-        throw new Error('Failed to fetch order details');
+  await Promise.all([this.fetchHotkeys(), this.fetchCategories()]);
+  
+  if (this.orderId) {
+    const orderResponse = await fetch(
+      `${BASE_API_URL}/api/orders/${this.orderId}`,
+      {
+        method: 'GET',
+        headers: headers,
       }
+    );
+
+    if (orderResponse.ok) {
+      const orderData = await orderResponse.json();
+      const order = orderData.data;
+      this.table_name = order.table_name
+      this.oredrType = order.type
+      this.selectedOrderTotal = order.totalPay
+      
+      this.orderItems = order.products.map(product => ({
+        id: product.id,
+        name: product.name || `Product ${product.id}`,
+        price: parseFloat(product.pivot.price),
+        quantity: product.pivot.count,
+        customizations: [], 
+        note: product.pivot.note || ''
+      }));
+      
+      this.addressDetails = {
+        area: order.area,
+        street: order.street,
+        build: order.build,
+        floor: order.floor,
+        flat: order.flat
+      };
+      console.log('Order data loaded:', order);
+    } else {
+      throw new Error('Failed to fetch order details');
     }
-  } catch (error) {
+  }
+} catch (error) {
     console.error('API Error:', error);
     this.error = error.message || 'An error occurred while fetching data.';
   } finally {
@@ -1882,7 +2235,7 @@ computed: {
 
 <style>
 body {
-  font-size: 14px; /* Smaller base font size */
+  font-size: 14px;
 }
 
 @media (max-width: 600px) {
@@ -1933,14 +2286,14 @@ body {
     min-height: 100vh;
   }
 
-  .content_table {
-    max-height: 400px; /* Limit table height */
-    overflow-y: auto; /* Scroll if needed */
-  }
+  /* .content_table {
+    max-height: 400px; 
+    overflow-y: auto; 
+  } */
 
   .right_panel {
     justify-content: flex-start !important;
-    overflow-y: auto; /* Scrollable buttons */
+    /* overflow-y: auto; */
   }
 }
   .green {
@@ -1951,18 +2304,63 @@ body {
   }
   .search-bar-container {
   position: relative;
-  padding: 10px;
+  padding-right: 10px;
 }
 
 .search-input {
   width: 100%;
   padding: 8px 15px;
-  border: 1px solid #ddd;
+  border: 1px solid;
   border-radius: 20px;
   font-size: 14px;
   outline: none;
 }
+.barcode-search-container {
+     height: fit-content;
+     padding-left: 22px;
+     width: 55%;
+}
 
+.barcode-input {
+  flex: 1;
+    padding: 8px 15px;
+    border: 1px solid;
+    border-radius: 20px;
+    font-size: 14px;
+    outline: none;
+    width: -webkit-fill-available;
+}
+
+.clear-barcode-btn {
+  background: none;
+  border: none;
+  font-size: 20px;
+  margin-left: 8px;
+  cursor: pointer;
+  color: #777;
+}
+
+.barcode-results {
+  position: absolute;
+  z-index: 1000;
+  background: var(--bg-color);
+  width: calc(70% - 20px);
+  max-height: 200px;
+  overflow-y: auto;
+  border: 1px solid;
+  border-radius: 4px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.barcode-result-item {
+  padding: 10px;
+  border-bottom: 1px solid #eee;
+  cursor: pointer;
+}
+
+.barcode-result-item:hover {
+  background-color: #2b2b2b;
+}
 .clear-search-btn {
   position: absolute;
   right: 20px;
@@ -1974,8 +2372,90 @@ body {
   cursor: pointer;
   color: #999;
 }
-
+.right10{
+background-color: rgb(255 18 0 / 50%);
+}
 .clear-search-btn:hover {
   color: #333;
+}
+.white{
+  color: #fff;
+}
+.aa.active, .ab.active {
+  color: white;
+}
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.modal-dialog {
+  background: white;
+  border-radius: 8px;
+  width: 90%;
+  max-width: 500px;
+}
+
+.modal-content {
+  padding: 20px;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.modal-header h5 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.close-btn {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+
+.reason-input {
+  width: 100%;
+  min-height: 100px;
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  resize: vertical;
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.btn {
+  padding: 8px 16px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.btn-secondary {
+  background: #6c757d;
+  color: white;
+}
+
+.btn-danger {
+  background: #dc3545;
+  color: white;
 }
 </style>

@@ -42,7 +42,6 @@
                     class="form-control" 
                     id="erpItem" 
                     v-model="form.ERP_Item" 
-                    required
                   >
                 </div>
               </div>

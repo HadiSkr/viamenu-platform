@@ -298,7 +298,7 @@
         this.$toast.error('Not Permitted');
         return;
     }
-          if(this.isSuspend){
+          if(this.isSuspend == 1){
           this.$toast.error('your account is not activated');
           return;
         }
@@ -416,7 +416,7 @@
   .fieldOuter input {
     width: 100%;
     padding: 10px;
-    border: 1px solid #ddd;
+    border: 1px solid;
     border-radius: 4px;
     background-color: #f8f9fa;
   }
@@ -469,17 +469,6 @@
     background-color: #4caf50;
     color: white;
   }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 20px;
-    }
-    th, td {
-      border: 1px solid #ddd;
-      padding: 8px;
-      text-align: left;
-    }
     .add-table-btn, .add-customer-btn {
       float: right;
       margin-right: 1rem;

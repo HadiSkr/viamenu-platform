@@ -10,13 +10,13 @@
           <div>
             <h1 style="font-weight: bold;">{{ title }}</h1> 
           </div>
-          <div class="d-flex flex-column">
+          <div class="d-flex flex-row">
             <div class="d-flex flex-row justify-content-center justify-content-sm-end">
-              {{ username }}
+              {{ username }}&nbsp;|&nbsp;
             </div>
-            <div class="d-flex flex-row justify-content-center justify-content-sm-end">
+            <!-- <div class="d-flex flex-row justify-content-center justify-content-sm-end">
               {{ branch }}
-            </div>
+            </div> -->
             <div class="d-flex flex-row justify-content-center justify-content-sm-end">
               <span>{{ currentDate }}</span>
               <span> | </span>
@@ -39,7 +39,7 @@
       },
       title: {
       type: String,
-      default: '' 
+      default: localStorage.getItem('branchName') 
     }
     },
     data() {
@@ -86,7 +86,10 @@
   right: 0;
   z-index: 1000; 
   background: var(--bg-color);
-  height: 6rem;
+  /* height: 6rem; */
   color: var(--font-color);
+}
+body.class-1{
+  padding: none;
 }
 </style>

@@ -134,7 +134,7 @@ export default {
 .form-group input {
   width: 100%;
   padding: 10px;
-  border: 1px solid #ddd;
+  border: 1px solid;
   border-radius: 5px;
   font-size: 14px;
   color: #333;
@@ -167,7 +167,7 @@ export default {
 .cancel-btn {
   background-color: #f8f9fa;
   color: #333;
-  border: 1px solid #ddd;
+  border: 1px solid;
 }
 
 .cancel-btn:hover {

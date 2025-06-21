@@ -9,7 +9,7 @@
           <!-- <th>Num.</th> -->
           <th></th>
           <th v-for="lang in languages" :key="lang.id">Name in {{ lang.fullName }}</th>
-          <th>Parent ID</th>
+          <!-- <th>Parent ID</th> -->
           <th>Status</th>
           <th>Actions</th>
         </tr>
@@ -73,13 +73,19 @@ const CategoryRow = {
         class: { 
           'parent-row': this.hasChildren(this.category.id), 
           'group-row': this.category.isGroup === 1,
-          'child-row': this.depth > 0
+          'child-row': this.depth > 0,
         },
         style:{
-  // 'position': `relative`,
-  // 'left': `${this.depth > 0 ? this.depth : 1}rem`,
-  'background-color': this.depth > 0 ? 'rgb(76, 77, 76)' : ''
-}
+'background-color': this.depth > 0 
+    ? 'color-mix(in srgb, var(--bg-color) 80%, black)' 
+    : '',
+    'box-shadow': this.depth > 0 
+    ? 'inset 0 0 1px 1px var(--font-color)' 
+    : '',
+     'border-radius': this.depth > 0 
+    ? '0 0 5px 5px' 
+    : '',
+  }
         
       }, [
         h('td', [
@@ -337,7 +343,7 @@ export default {
     const storedLanguages = localStorage.getItem('languages');
     if (storedLanguages) {
       try {
-        this.languages = JSON.parse(storedLanguages);
+        this.languages = JSON.parse(storedLanguages).reverse();
       } catch (e) {
         console.error('Error parsing languages from localStorage:', e);
       }
@@ -347,23 +353,17 @@ export default {
 </script>
 
 <style scoped>
-/* Your existing styles remain unchanged */
-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: 20px;
-}
 th,
 td {
-  border: 1px solid #ddd;
+  border: 1px solid;
   padding: 8px;
   text-align: left;
 }
 tr.child-row{
-  background-color: rgb(76, 77, 76);
+  background-color: var(--font-color)* 0.8;
 }
 .child-row{
-  background-color: rgb(76, 77, 76);
+  background-color: var(--font-color) * 0.8;
 }
 .add-category-btn {
   float: right;
@@ -411,7 +411,6 @@ tr.child-row{
   background-color: #f5f5f5;
   font-weight: bold;
 } */
-
 .toggle-children {
   cursor: pointer;
   display: inline-block;
@@ -425,14 +424,10 @@ tr.child-row{
 .parent-row:hover, .child-row:hover {
   /* background-color: #e9e9e9; */
 }
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 20px;
-  }
+
   th,
   td {
-    border: 1px solid #ddd;
+    border: 1px solid;
     padding: 8px;
     text-align: left;
   }

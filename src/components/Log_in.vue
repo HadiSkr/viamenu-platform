@@ -443,14 +443,14 @@ selectBranch(branch) {
 .login_password input {
   width: 100%;
   padding: 0.5rem;
-  border: 1px solid #ddd;
+  border: 1px solid;
   border-radius: 5px;
   font-size: 1rem;
 }
 
 .key_button {
   background-color: #f8f9fa;
-  border: 1px solid #ddd;
+  border: 1px solid;
   border-radius: 5px;
   cursor: pointer;
 }
@@ -497,7 +497,7 @@ selectBranch(branch) {
   align-items: center;
   padding: 1rem;
   margin-bottom: 0.5rem;
-  border: 1px solid #ddd;
+  border: 1px solid;
   border-radius: 5px;
   cursor: pointer;
   transition: all 0.2s ease;

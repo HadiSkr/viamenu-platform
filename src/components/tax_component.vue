@@ -1,7 +1,8 @@
 <template>
     <div class="tax-management">
       <!-- Header -->
-      <AppHeader title="Taxes" />
+     <AppHeader :title="`${productName} - Taxes`" />
+
   
       <!-- Add New Tax Button -->
       <button class="add-tax-btn" @click="addNewTax">Add New Tax</button>
@@ -10,14 +11,16 @@
       <table id="taxTable">
         <thead>
           <tr>
-            <th>ID</th>
+            <!-- <th>ID</th> -->
+            <th>Name</th>
             <th>Percentage (%)</th>
             <th>Actions</th>
           </tr>
         </thead>
         <tbody>
           <tr v-for="tax in taxes" :key="tax.id">
-            <td>{{ tax.id }}</td>
+            <!-- <td>{{ tax.id }}</td> -->
+                         <td>{{ tax.name }}</td>
             <td>{{ tax.percentage }}</td>
             <td class="action-buttons">
               <button data-tooltip="Edit" @click="handleEdit(tax)">
@@ -44,10 +47,13 @@
         currentTime: "",
         token: null,
         productId: null,
+        productName: ''
       };
     },
     mounted() {
       this.productId = this.$route.params.id;
+      this.productName = this.$route.params.name;
+      console.log(this.productName );
       this.token = localStorage.getItem('authToken');
       this.updateDateTime();
       setInterval(this.updateDateTime, 1000);
@@ -108,8 +114,7 @@
         return;
     }
         // Redirect to an edit form (implement as needed)
-        alert(`Edit tax ID: ${tax.id}, Percentage: ${tax.percentage}%`);
-        this.$router.push({ name: "TaxProductComponent", params: { id: tax.id } });
+        this.$router.push({ name: "EditTaxProductComponent", params: { id: tax.id } });
       },
   
       async handleDelete(tax) {
@@ -154,19 +159,6 @@
   .tax-management {
     padding: 20px;
   }
-  
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 20px;
-  }
-  
-  th, td {
-    border: 1px solid #ddd;
-    padding: 8px;
-    text-align: left;
-  }
-  
   .add-tax-btn {
     float: right;
     margin-bottom: 10px;
@@ -217,8 +209,5 @@
   .action-buttons button[data-tooltip="Edit"] img {
     filter: invert(50%) sepia(100%) saturate(500%) hue-rotate(90deg); /* Green */
   }
-  
-  .action-buttons button[data-tooltip="Delete"] img {
-    filter: invert(20%) sepia(100%) saturate(500%) hue-rotate(330deg); /* Red */
-  }
+
   </style>

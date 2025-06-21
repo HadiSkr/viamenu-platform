@@ -208,7 +208,7 @@
   
   .form-control {
     border-radius: 5px;
-    border: 1px solid #ddd;
+    border: 1px solid;
     padding: 0.5rem;
   }
   

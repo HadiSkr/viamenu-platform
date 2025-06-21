@@ -276,7 +276,7 @@
   .search-box input {
     width: 100%;
     padding: 10px 15px 10px 40px;
-    border: 1px solid #ddd;
+    border: 1px solid;
     border-radius: 6px;
     font-size: 14px;
   }
@@ -291,16 +291,12 @@
   
   .filter-options select {
     padding: 10px 15px;
-    border: 1px solid #ddd;
+    border: 1px solid;
     border-radius: 6px;
     background-color: white;
     font-size: 14px;
   }
-  
-  table {
-    width: 100%;
-    border-collapse: collapse;
-  }
+
   
   th, td {
     padding: 12px 15px;
@@ -472,6 +468,7 @@
     
     .search-box {
       max-width: 100%;
+      /* color: #fff; */
     }
     
     th, td {

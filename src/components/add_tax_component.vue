@@ -9,6 +9,19 @@
           <div class="col-12">
             <h2>Add New Tax</h2>
             <form @submit.prevent="handleSubmit">
+              <div class="form-row">
+                <div class="form-group col-md-12">
+                  <label for="name">Tax Name</label>
+                  <input 
+                    type="text" 
+                    class="form-control" 
+                    id="name" 
+                    v-model="form.name" 
+                    placeholder="e.g., VAT, GST, Sales Tax" 
+                    required
+                  >
+                </div>
+              </div>
               <!-- Percentage Input -->
               <div class="form-row">
                 <div class="form-group col-md-12">
@@ -66,6 +79,7 @@
     data() {
       return {
         form: {
+          name: '',
           percentage: '',
         },
         currentDate: '',
@@ -108,6 +122,7 @@
             },
             body: JSON.stringify({
               branchId: branchId,
+              name: this.form.name,
               percentage: parseFloat(this.form.percentage),
               nettotal: this.form.nettotal,
             }),
@@ -139,7 +154,7 @@
           }
   
           this.$toast.success('Tax created and assigned successfully!');
-          this.$router.push({ name: 'TaxProductComponent', params: { id: this.productId } });
+            this.$router.go(-1);
         } catch (error) {
           console.error('Error:', error);
           this.$toast.error(`Error: ${error.message}`);

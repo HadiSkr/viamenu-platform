@@ -79,12 +79,14 @@
 <script>
 export default {
   data() {
+    const today = new Date();
+    const todayFormatted = today.toISOString().split('T')[0];
     return {
       orders: [],
       filteredPayments: [],
       searchQuery: '',
-      startDate: '',
-      endDate: '',
+      startDate: todayFormatted,
+      endDate: todayFormatted,
       currentDate: '',
       currentTime: '',
     };
@@ -108,51 +110,67 @@ export default {
         hour12: true,
       });
     },
-    async fetchPayments() {
-      try {
-        this.$root.isLoading = true;
-        const token = localStorage.getItem('authToken');
-        
-        // Build query parameters
-        let queryParams = [];
-        if (this.startDate) queryParams.push(`start_date=${this.startDate}`);
-        if (this.endDate) queryParams.push(`end_date=${this.endDate}`);
-        const queryString = queryParams.length ? `?${queryParams.join('&')}` : '';
-        
-        const response = await fetch(`${this.$BASE_API_URL}/api/orders/payments${queryString}`, {
+      async fetchPayments() {
+    try {
+      this.$root.isLoading = true;
+      const token = localStorage.getItem('authToken');
+      
+      // Fetch ALL payments without date filtering first
+      const response = await fetch(
+        `${this.$BASE_API_URL}/api/orders/payments`,
+        {
           method: 'GET',
           headers: {
             'Content-Type': 'application/json',
             Authorization: `Bearer ${token}`,
           },
-        });
-
-        if (!response.ok) {
-          throw new Error('Network response was not ok');
         }
-
-        const data = await response.json();
-        this.orders = data.data;
-        this.filteredPayments = data.data.filter(order => order.payments.length > 0);
-      } catch (error) {
-        console.error('Error fetching payments:', error);
-        this.$toast.error('Failed to fetch payments');
-      } finally {
-        this.$root.isLoading = false;
-      }
-    },
-    filterPayments() {
-      if (!this.searchQuery) {
-        this.filteredPayments = this.orders.filter(order => order.payments.length > 0);
-        return;
-      }
-      
-      const query = this.searchQuery.toLowerCase();
-      this.filteredPayments = this.orders.filter(order => 
-        order.order_id.toString().includes(query) && 
-        order.payments.length > 0
       );
-    },
+
+      if (!response.ok) throw new Error('Network response was not ok');
+      
+      const data = await response.json();
+      this.orders = data.data;
+      this.applyFilters(); // Apply filters after loading all data
+    } catch (error) {
+      console.error('Error fetching payments:', error);
+      this.$toast.error('Failed to fetch payments');
+    } finally {
+      this.$root.isLoading = false;
+    }
+  },
+  
+  applyFilters() {
+    let filtered = this.orders.filter(order => order.payments.length > 0);
+    
+    // Apply date filter if dates are selected
+    if (this.startDate || this.endDate) {
+      const start = this.startDate ? new Date(this.startDate) : null;
+      const end = this.endDate ? new Date(this.endDate + 'T23:59:59') : null; // Include entire end day
+      
+      filtered = filtered.filter(order => {
+        return order.payments.some(payment => {
+          const paymentDate = new Date(payment.created_at);
+          return (!start || paymentDate >= start) && (!end || paymentDate <= end);
+        });
+      });
+    }
+    
+    // Apply search filter
+    if (this.searchQuery) {
+      const query = this.searchQuery.toLowerCase();
+      filtered = filtered.filter(order => 
+        order.order_id.toString().includes(query)
+      );
+    }
+    
+    this.filteredPayments = filtered;
+  },
+  
+  // Update these methods to use applyFilters instead
+  filterPayments() {
+    this.applyFilters();
+  },
     formatDate(dateString) {
       if (!dateString) return '';
       const date = new Date(dateString);
@@ -187,7 +205,7 @@ export default {
 
 .search-box input {
   padding: 8px 15px;
-  border: 1px solid #ddd;
+  border: 1px solid;
   border-radius: 4px;
   min-width: 250px;
 }
@@ -203,7 +221,7 @@ export default {
 }
 
 #billsTable th, #billsTable td {
-  border: 1px solid #ddd;
+  border: 1px solid;
   padding: 12px;
   text-align: left;
 }

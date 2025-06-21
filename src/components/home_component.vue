@@ -1,7 +1,7 @@
 <template>
 <body class="class-1">
     <div class=" d-flex flex-column " id="home">
-        <AppHeader />
+            <AppHeader />
         <div class="home_body d-flex flex-column justify-content-between ">
             <div class="d-flex flex-column flex-md-row justify-content-between">
                 <div class="left  d-flex flex-column justify-content-between">
@@ -10,7 +10,7 @@
                             <div class="txthead d-flex flex-row">
                                 Start
                             </div>
-                            <div class="first-row d-flex flex-row flex-wrap" style="cursor: pointer;">
+                            <div class="first-row d-flex flex-row flex-wrap">
                                 <div  @click="$router.push('/pos')" class="left_card left1 d-flex flex-column justify-content-center align-items-center">
                                     <svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
                                         viewBox="0 0 512 512" style="enable-background:new 0 0 512 512;" xml:space="preserve">
@@ -104,7 +104,89 @@
                                     </svg>
                                     <div class="txt ">POS</div>
                                 </div>
-                                <div  @click="$router.push('/reports')" class="left_card left2 d-flex flex-column justify-content-center align-items-center">
+
+                                <div @click="checkTablePermission('view tables','loginwaiter')" class="left_card  left2 d-flex flex-column justify-content-center align-items-center">
+                                    
+                                    <svg  version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+                                        viewBox="0 0 68 68" style="enable-background:new 0 0 68 68;" xml:space="preserve">
+                                    <image style="overflow:visible;" width="68" height="68" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAYAAAD0eNT6AAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJ
+                                    bWFnZVJlYWR5ccllPAAAAyFpVFh0WE1MOmNvbS5hZG9iZS54bXAAAAAAADw/eHBhY2tldCBiZWdp
+                                    bj0i77u/IiBpZD0iVzVNME1wQ2VoaUh6cmVTek5UY3prYzlkIj8+IDx4OnhtcG1ldGEgeG1sbnM6
+                                    eD0iYWRvYmU6bnM6bWV0YS8iIHg6eG1wdGs9IkFkb2JlIFhNUCBDb3JlIDUuNS1jMDE0IDc5LjE1
+                                    MTQ4MSwgMjAxMy8wMy8xMy0xMjowOToxNSAgICAgICAgIj4gPHJkZjpSREYgeG1sbnM6cmRmPSJo
+                                    dHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIj4gPHJkZjpEZXNjcmlw
+                                    dGlvbiByZGY6YWJvdXQ9IiIgeG1sbnM6eG1wPSJodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAv
+                                    IiB4bWxuczp4bXBNTT0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL21tLyIgeG1sbnM6c3RS
+                                    ZWY9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC9zVHlwZS9SZXNvdXJjZVJlZiMiIHhtcDpD
+                                    cmVhdG9yVG9vbD0iQWRvYmUgUGhvdG9zaG9wIENDIChXaW5kb3dzKSIgeG1wTU06SW5zdGFuY2VJ
+                                    RD0ieG1wLmlpZDoyMjYyMzUzRTBENzUxMUVEQjY3MjkwN0Q0NzlFODczRiIgeG1wTU06RG9jdW1l
+                                    bnRJRD0ieG1wLmRpZDoyMjYyMzUzRjBENzUxMUVEQjY3MjkwN0Q0NzlFODczRiI+IDx4bXBNTTpE
+                                    ZXJpdmVkRnJvbSBzdFJlZjppbnN0YW5jZUlEPSJ4bXAuaWlkOjIyNjIzNTNDMEQ3NTExRURCNjcy
+                                    OTA3RDQ3OUU4NzNGIiBzdFJlZjpkb2N1bWVudElEPSJ4bXAuZGlkOjIyNjIzNTNEMEQ3NTExRURC
+                                    NjcyOTA3RDQ3OUU4NzNGIi8+IDwvcmRmOkRlc2NyaXB0aW9uPiA8L3JkZjpSREY+IDwveDp4bXBt
+                                    ZXRhPiA8P3hwYWNrZXQgZW5kPSJyIj8+3Zk0ZAAADGdJREFUeNrs3dtuGzkQQEFzMf//ywwWSJDA
+                                    ieyR1CSb7CpggX2I5WRksQ9pXVrv/YNQLijU0cJvsDVXdeaCXXgGXu5+Qx8Ieeyb3AgAgx8ovB4I
+                                    AQSAwQ8IAcjpP5fA8AesFTgBwIMZcBqAEwAMf8AaggDwwAWwliAAPGABrCkIAA9UAGsLAsADFMAa
+                                    gwAAAASAMgesNSAAPCABaw4IAABAAChxwNoDobwV8BwnvA1odx0MpuL3uUGNALDQGXZQPOSj14xu
+                                    zWA2vwKw4wc8xhEAWBgAj3UEQA2RR3kWBBABGdYiEAB2A4DHPggACwBgDQABAAACAAAQANzk6A+w
+                                    FiAAAAABAMB9XgqIAPBgAwABAAAIAABAAAAAAgAAEAAAgAAAAAQAd0W8y5mXXe6jJ/mZAQQAACAA
+                                    qLyzxH0ECAAAQABgh4n7BhAAhIp8UpdBc/bw9wRAEAAgAtwXQDaXS0CSwWPHaPADAoDE2qCh0R98
+                                    L/Yb+O43EABgdwqQkecAYIeHnw0QAGChx88ECAAAQACAHR9+FkAAgIUfPwMgADAAcN8DAgAAEACU
+                                    2AnaDdr9AwIAQwGxBwgARADuW0AAYFDgPgXW8VkAzBgY3tPf4AcEAEIAgx8QAFQdKGLA0AcEAAaN
+                                    IDDwAQGAQQTAUF4FAAACAAAQAACAAAAABAAAIAAAAAEAAAgAAEAAZOHNZwAoyTsBigAAnAAAAAIA
+                                    ABAAAIAAAAAEAAAgAAAAAQAACAAAQAAAAAIAABAAAIAAAAAEAADwrOqfBtgDbsOnCQJxi1LvLgJO
+                                    AAAAAQAACAAAQAAAAAIAABAAAIAAAAABAAAIAABAAAAAAgAAEAAAgAAAAAQAACAAAAABAAAIAABA
+                                    AAAAw1wuAdzS3/z65hICTgAAAAEAAAgAAEAAAAACAAAQAACAAAAABAAA8C/eCAj+1ifdpjcHAgQA
+                                    HDLoRQEgAMDAFwWAAAAD//1/hxgABAAcPPTFACAAwOAXA4AAgMpD/7trIQQAAYDBLwQABAAGf9Vr
+                                    JQYAAYDB71QAwFsBk39wGf5CCnACgEGF0wDACQCGP+9cZ9caBAAYSIILEABgCIkvQACAwSPEgLN4
+                                    EiCGzddasX+zJwmCAIByg78tuv2e9H4SASAA4Mjh35L+PXqi+0sEgACAI4b/DgOtJbpuIgAEAGw7
+                                    /HceYBliwPMCQADANsP/xGHVEoSACAABAAZ/wRAQAXAI7wPAKcO/FRxMq/7N3i8ABAAsHw4VB3+G
+                                    ayACQADAkqFg8K+/JiIABABMH/7kCAERAAIAw9+uP2EIiABAAGCYOQ0QAYAAYI+F365/n4ASASAA
+                                    MPzt+oueBogAEAAY/oZ/4dMAQABg+KfbpTL2GjsFAAGA4W9nKgIAAQCGvwgABAB2/4a/CAAEAIY/
+                                    Z0YAIAAw/A2dghHgFAAEABj+IgAQAFTd/Rv+4gwQABguFLmfnAKAAKDo7t/wFwGAAKDY8EcE+LkC
+                                    AYBBgggABACn7/4NfwABgN0j7kenACAAOH33jwgABAAGBu5TsQkCgJN3/4Y/gAAAnAI4BQABgN0/
+                                    AAIAu0OcAgACgL13/4gAQABgIIAIBQGAhRfRBwgADAIABABQO/6cRoEAYJKoBdfuH0AAAE4BAAGA
+                                    hR/u82sAEABYaBGDgAAAAAQAdnwcy+kUCAAssIhCQABgoQdAAAAAAgDIIeJ0yK+pQAAQLGJhdfwP
+                                    IAAAAAEAAAgAoCTPAwABgIUdAAHASnZUAAgAABAAALH8uggEAAAgALCjA0AAADzgiasgAACAKJdL
+                                    YIdkN8YhP+N+RQVOAAAAAQAACAAAEAAAgAAAAAQAACAAAAABAAAIAABAAAAAAgAAEAAAgAAAAAQA
+                                    ACAAAIBIl0uwPZ+BDoATAABAAAAAAgAAEAAAIAAAAAEAAAgAAEAAAAACAAAQAACAAAAABAAAIAAA
+                                    AAEAAAgAAEAAAAACAAAQAACAAAAABAAAIAAAQAAAAAIAABAAAIAAAAAEAAAgAAAAAQAACAAAQAAA
+                                    AAIAAJjhcgnYTH/z65vvDeAEAAAEAAAgAAAAAQAACAAAQAAAAAIAABAAAIAAAAAEAAAgAAAAAQAA
+                                    CAAAQAAAAAIAALjhcgnYTPO9AZwAAAACAAAQAACAAAAABAAAlOVVAMCr+htf61UNIACAIkP/0e2I
+                                    ARAAwMFDXwyAAAAM/i+/pxCAwTwJEMgy/D9//+5uAAEA1By8IgAEAFB02IoAEABA0SHrVwIgAIDC
+                                    O2wRAAIAKDpQRQAIAMAgBQQAUGX4ixcQAEDR4SkCQAAAYgYQAICBCQgA4OjhL2rgBT4MCIjSFg7p
+                                    /uEDhEAAAFMHcHvyz9ixgwAADt3x3/k6IQALeQ4AMHP4R9/GnwQFCABg0GBswYPb7+1BAAAFdv2j
+                                    b9cpAAgAQFwAAgBqitoRG9AgAAC7c6cAIAAAAAEAsPgUwBMBQQAACQYyIAAAAAEAjOQoHHjIZwFY
+                                    /PnNcXee+8HPLzgBwPAHQAAAAAIAABAAAIAAAAAEAAAgAABAAAAAAgAAEAAAgAAAAAQAACAAAAAB
+                                    AAAIAABAAAAA010uwZGaSwCAEwAAQAAAgAAAAAQAACAAAAABAAAIAABAAAAAAgAAEAAAgAAAAAQA
+                                    ACAAAICBfBrgmbpL8BKfogg4AQAABAAAIAAAAAEAAAgAAEAAAAACAAAQAADAdN4ICCCON5PCCQAA
+                                    IAAAAAEAAAgAAEAAAAACAAAI5mWAQDX9za/3Uj8EAGlZoCB26D+6LY81BADAwUP/u+8hBNiO5wAA
+                                    hn/M9+suOwIAoG54CAEEAEDhEAABAOA0AAQAgNMAEAAAIgAEAIAIAAEAIAJAAACIABAAAIAAAHAK
+                                    AAIAQATAv/kwIAsLv/lAF058fPu5RgAAvDAgRwZ1n/D9uyBAAAA8PwTbhBCYHR1iAM8BAAz/J75u
+                                    xMDsn/5/dmj4laEAADh+8Leg2zltEIsAAQBg178oAlZzGiAAAAz/ohHgNEAAAFA8AoSAAAAwoAtG
+                                    gNMAAQBg+BcmAgQAAEVjQwQIAABAAADYkVfhFEAAACACEAAA/M+pA1vxYUAAPHsK0N78eiElALAT
+                                    AYIf7zOO6e9GQH/xtq1pAgCAJ4dhmxwDEUP/mdsUAwIAwOC/+TWjhvKK2OhCQAAAGP45QmAFIfAm
+                                    rwIAOHv4j7qtlcP/89/ByxMFAIDhv+A2MxABAgDA8BcBCAAAw78SESAAACgaGSJAAAAYzCIAAQBA
+                                    JSJAAAAgAhAAADl58p8IEAAAiA4EAAA4BQjkswDA4gSVHmdOPAQAGPgwWfP4EABg8IPB/92fn/Ex
+                                    xgIAMPhh8eCfGQLleRIgjB/8Fi8M/zy3hQAAu37YYPiPuE2PTQEAdv2wwfB3EiAAwK4fQACA4Q9V
+                                    dv/R36P841UAgMUEEACA4Q9pd/8rvpcAAAx/QAAAhj+s5BRAAABgGCMAwO4fQACA4Q/wNx8GBDlF
+                                    HKkKFUAAwAa7f79HBQQA2O0DjOM5AGD4AwIA+EL08b/hDwgAsPMHEABg+AMIAFgu6vjf8AcEAAAg
+                                    AOB0dv+AAAAABADY/QMIAABAAAAAAgAm86l6gAAAAAQAACAAAAABAAAIAABAAAAAAgAAEAAAwDCX
+                                    SwAk1Py9/b1xAgAACAAAQAAAAAIAABAAAIAAAAAEAAAIAABAAAAAAuBQ3v0KAAEAAAgAAEAA8EB3
+                                    CQAQAACAAAAABMCp/BoAAAEgAgBAAGQX+V4AIgAAAeAkAAAEgAgAAAGQyoi3BO5//AcAqVwugRMB
+                                    AJwAOAUAAAEAAAgApwAAIABEAAAIAABAADgFAAABIAIAQACIAAAQACIAAASACAAAAZAnAoQAAALA
+                                    aQAACACnAQAgAIQAAGTl44DjQuAXH/0LgAAoHgOfiQMABIA4YBPCDTiO5wAAgAAAAAQAACAAAAAB
+                                    AAAIAABgF14GCOfyslPACQAAIAAAQAAAAAIAABAAAIAAAAAEAAAgAAAAAQD81F0CQAAAAAIAnAIA
+                                    CAAAQADAcpEfquMUABAAAIAAAKcAAAIAABAA4BQAQADAAREAIACgIKcAgACAoqcAIgAQAACAAACn
+                                    AAACAAAQAOAUAEAAAAACAJwCAAgAAEAAgFMAQAAAAAIAcAoACABgSQQACAAoyCkAIACg6CmACAAE
+                                    AAAgAKDKKQCAAAAABACcfArQPpwkAAIASoWDwQ9zlH6irQCAHKcABj8w1eUSwDaRAHj8OAGAAxYo
+                                    ixcgAKBQBDjuB5b7IcAAlWVxmxUVDcAAAAAASUVORK5CYII=" transform="matrix(1 0 0 1 0.1395 0.186)">
+                                    </image>
+                                    </svg>
+    
+                                    <div class="txt ">Tables</div>
+                                </div>
+                                                                <div  @click="$router.push('/reports')" class="left_card left3 d-flex flex-column justify-content-center align-items-center">
                                     <svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
                                         viewBox="0 0 512 512" style="enable-background:new 0 0 512 512;" xml:space="preserve">
                                     <image style="overflow:visible;" width="512" height="512" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAYAAAD0eNT6AAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJ
@@ -223,87 +305,6 @@
                                     </svg>
     
                                     <div class="txt ">Reports</div>
-                                </div>
-                                <div @click="checkTablePermission('view tables','loginwaiter')" class="left_card  left3 d-flex flex-column justify-content-center align-items-center">
-                                    
-                                    <svg  version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
-                                        viewBox="0 0 68 68" style="enable-background:new 0 0 68 68;" xml:space="preserve">
-                                    <image style="overflow:visible;" width="68" height="68" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAYAAAD0eNT6AAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJ
-                                    bWFnZVJlYWR5ccllPAAAAyFpVFh0WE1MOmNvbS5hZG9iZS54bXAAAAAAADw/eHBhY2tldCBiZWdp
-                                    bj0i77u/IiBpZD0iVzVNME1wQ2VoaUh6cmVTek5UY3prYzlkIj8+IDx4OnhtcG1ldGEgeG1sbnM6
-                                    eD0iYWRvYmU6bnM6bWV0YS8iIHg6eG1wdGs9IkFkb2JlIFhNUCBDb3JlIDUuNS1jMDE0IDc5LjE1
-                                    MTQ4MSwgMjAxMy8wMy8xMy0xMjowOToxNSAgICAgICAgIj4gPHJkZjpSREYgeG1sbnM6cmRmPSJo
-                                    dHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIj4gPHJkZjpEZXNjcmlw
-                                    dGlvbiByZGY6YWJvdXQ9IiIgeG1sbnM6eG1wPSJodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAv
-                                    IiB4bWxuczp4bXBNTT0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL21tLyIgeG1sbnM6c3RS
-                                    ZWY9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC9zVHlwZS9SZXNvdXJjZVJlZiMiIHhtcDpD
-                                    cmVhdG9yVG9vbD0iQWRvYmUgUGhvdG9zaG9wIENDIChXaW5kb3dzKSIgeG1wTU06SW5zdGFuY2VJ
-                                    RD0ieG1wLmlpZDoyMjYyMzUzRTBENzUxMUVEQjY3MjkwN0Q0NzlFODczRiIgeG1wTU06RG9jdW1l
-                                    bnRJRD0ieG1wLmRpZDoyMjYyMzUzRjBENzUxMUVEQjY3MjkwN0Q0NzlFODczRiI+IDx4bXBNTTpE
-                                    ZXJpdmVkRnJvbSBzdFJlZjppbnN0YW5jZUlEPSJ4bXAuaWlkOjIyNjIzNTNDMEQ3NTExRURCNjcy
-                                    OTA3RDQ3OUU4NzNGIiBzdFJlZjpkb2N1bWVudElEPSJ4bXAuZGlkOjIyNjIzNTNEMEQ3NTExRURC
-                                    NjcyOTA3RDQ3OUU4NzNGIi8+IDwvcmRmOkRlc2NyaXB0aW9uPiA8L3JkZjpSREY+IDwveDp4bXBt
-                                    ZXRhPiA8P3hwYWNrZXQgZW5kPSJyIj8+3Zk0ZAAADGdJREFUeNrs3dtuGzkQQEFzMf//ywwWSJDA
-                                    ieyR1CSb7CpggX2I5WRksQ9pXVrv/YNQLijU0cJvsDVXdeaCXXgGXu5+Qx8Ieeyb3AgAgx8ovB4I
-                                    AQSAwQ8IAcjpP5fA8AesFTgBwIMZcBqAEwAMf8AaggDwwAWwliAAPGABrCkIAA9UAGsLAsADFMAa
-                                    gwAAAASAMgesNSAAPCABaw4IAABAAChxwNoDobwV8BwnvA1odx0MpuL3uUGNALDQGXZQPOSj14xu
-                                    zWA2vwKw4wc8xhEAWBgAj3UEQA2RR3kWBBABGdYiEAB2A4DHPggACwBgDQABAAACAAAQANzk6A+w
-                                    FiAAAAABAMB9XgqIAPBgAwABAAAIAABAAAAAAgAAEAAAgAAAAAQAd0W8y5mXXe6jJ/mZAQQAACAA
-                                    qLyzxH0ECAAAQABgh4n7BhAAhIp8UpdBc/bw9wRAEAAgAtwXQDaXS0CSwWPHaPADAoDE2qCh0R98
-                                    L/Yb+O43EABgdwqQkecAYIeHnw0QAGChx88ECAAAQACAHR9+FkAAgIUfPwMgADAAcN8DAgAAEACU
-                                    2AnaDdr9AwIAQwGxBwgARADuW0AAYFDgPgXW8VkAzBgY3tPf4AcEAEIAgx8QAFQdKGLA0AcEAAaN
-                                    IDDwAQGAQQTAUF4FAAACAAAQAACAAAAABAAAIAAAAAEAAAgAAEAAZOHNZwAoyTsBigAAnAAAAAIA
-                                    ABAAAIAAAAAEAAAgAAAAAQAACAAAQAAAAAIAABAAAIAAAAAEAADwrOqfBtgDbsOnCQJxi1LvLgJO
-                                    AAAAAQAACAAAQAAAAAIAABAAAIAAAAABAAAIAABAAAAAAgAAEAAAgAAAAAQAACAAAAABAAAIAABA
-                                    AAAAw1wuAdzS3/z65hICTgAAAAEAAAgAAEAAAAACAAAQAACAAAAABAAA8C/eCAj+1ifdpjcHAgQA
-                                    HDLoRQEgAMDAFwWAAAAD//1/hxgABAAcPPTFACAAwOAXA4AAgMpD/7trIQQAAYDBLwQABAAGf9Vr
-                                    JQYAAYDB71QAwFsBk39wGf5CCnACgEGF0wDACQCGP+9cZ9caBAAYSIILEABgCIkvQACAwSPEgLN4
-                                    EiCGzddasX+zJwmCAIByg78tuv2e9H4SASAA4Mjh35L+PXqi+0sEgACAI4b/DgOtJbpuIgAEAGw7
-                                    /HceYBliwPMCQADANsP/xGHVEoSACAABAAZ/wRAQAXAI7wPAKcO/FRxMq/7N3i8ABAAsHw4VB3+G
-                                    ayACQADAkqFg8K+/JiIABABMH/7kCAERAAIAw9+uP2EIiABAAGCYOQ0QAYAAYI+F365/n4ASASAA
-                                    MPzt+oueBogAEAAY/oZ/4dMAQABg+KfbpTL2GjsFAAGA4W9nKgIAAQCGvwgABAB2/4a/CAAEAIY/
-                                    Z0YAIAAw/A2dghHgFAAEABj+IgAQAFTd/Rv+4gwQABguFLmfnAKAAKDo7t/wFwGAAKDY8EcE+LkC
-                                    AYBBgggABACn7/4NfwABgN0j7kenACAAOH33jwgABAAGBu5TsQkCgJN3/4Y/gAAAnAI4BQABgN0/
-                                    AAIAu0OcAgACgL13/4gAQABgIIAIBQGAhRfRBwgADAIABABQO/6cRoEAYJKoBdfuH0AAAE4BAAGA
-                                    hR/u82sAEABYaBGDgAAAAAQAdnwcy+kUCAAssIhCQABgoQdAAAAAAgDIIeJ0yK+pQAAQLGJhdfwP
-                                    IAAAAAEAAAgAoCTPAwABgIUdAAHASnZUAAgAABAAALH8uggEAAAgALCjA0AAADzgiasgAACAKJdL
-                                    YIdkN8YhP+N+RQVOAAAAAQAACAAAEAAAgAAAAAQAACAAAAABAAAIAABAAAAAAgAAEAAAgAAAAAQA
-                                    ACAAAIBIl0uwPZ+BDoATAABAAAAAAgAAEAAAIAAAAAEAAAgAAEAAAAACAAAQAACAAAAABAAAIAAA
-                                    AAEAAAgAAEAAAAACAAAQAACAAAAABAAAIAAAQAAAAAIAABAAAIAAAAAEAAAgAAAAAQAACAAAQAAA
-                                    AAIAAJjhcgnYTH/z65vvDeAEAAAEAAAgAAAAAQAACAAAQAAAAAIAABAAAIAAAAAEAAAgAAAAAQAA
-                                    CAAAQAAAAAIAALjhcgnYTPO9AZwAAAACAAAQAACAAAAABAAAlOVVAMCr+htf61UNIACAIkP/0e2I
-                                    ARAAwMFDXwyAAAAM/i+/pxCAwTwJEMgy/D9//+5uAAEA1By8IgAEAFB02IoAEABA0SHrVwIgAIDC
-                                    O2wRAAIAKDpQRQAIAMAgBQQAUGX4ixcQAEDR4SkCQAAAYgYQAICBCQgA4OjhL2rgBT4MCIjSFg7p
-                                    /uEDhEAAAFMHcHvyz9ixgwAADt3x3/k6IQALeQ4AMHP4R9/GnwQFCABg0GBswYPb7+1BAAAFdv2j
-                                    b9cpAAgAQFwAAgBqitoRG9AgAAC7c6cAIAAAAAEAsPgUwBMBQQAACQYyIAAAAAEAjOQoHHjIZwFY
-                                    /PnNcXee+8HPLzgBwPAHQAAAAAIAABAAAIAAAAAEAAAgAABAAAAAAgAAEAAAgAAAAAQAACAAAAAB
-                                    AAAIAABAAAAA010uwZGaSwCAEwAAQAAAgAAAAAQAACAAAAABAAAIAABAAAAAAgAAEAAAgAAAAAQA
-                                    ACAAAICBfBrgmbpL8BKfogg4AQAABAAAIAAAAAEAAAgAAEAAAAACAAAQAADAdN4ICCCON5PCCQAA
-                                    IAAAAAEAAAgAAEAAAAACAAAI5mWAQDX9za/3Uj8EAGlZoCB26D+6LY81BADAwUP/u+8hBNiO5wAA
-                                    hn/M9+suOwIAoG54CAEEAEDhEAABAOA0AAQAgNMAEAAAIgAEAIAIAAEAIAJAAACIABAAAIAAAHAK
-                                    AAIAQATAv/kwIAsLv/lAF058fPu5RgAAvDAgRwZ1n/D9uyBAAAA8PwTbhBCYHR1iAM8BAAz/J75u
-                                    xMDsn/5/dmj4laEAADh+8Leg2zltEIsAAQBg178oAlZzGiAAAAz/ohHgNEAAAFA8AoSAAAAwoAtG
-                                    gNMAAQBg+BcmAgQAAEVjQwQIAABAAADYkVfhFEAAACACEAAA/M+pA1vxYUAAPHsK0N78eiElALAT
-                                    AYIf7zOO6e9GQH/xtq1pAgCAJ4dhmxwDEUP/mdsUAwIAwOC/+TWjhvKK2OhCQAAAGP45QmAFIfAm
-                                    rwIAOHv4j7qtlcP/89/ByxMFAIDhv+A2MxABAgDA8BcBCAAAw78SESAAACgaGSJAAAAYzCIAAQBA
-                                    JSJAAAAgAhAAADl58p8IEAAAiA4EAAA4BQjkswDA4gSVHmdOPAQAGPgwWfP4EABg8IPB/92fn/Ex
-                                    xgIAMPhh8eCfGQLleRIgjB/8Fi8M/zy3hQAAu37YYPiPuE2PTQEAdv2wwfB3EiAAwK4fQACA4Q9V
-                                    dv/R36P841UAgMUEEACA4Q9pd/8rvpcAAAx/QAAAhj+s5BRAAABgGCMAwO4fQACA4Q/wNx8GBDlF
-                                    HKkKFUAAwAa7f79HBQQA2O0DjOM5AGD4AwIA+EL08b/hDwgAsPMHEABg+AMIAFgu6vjf8AcEAAAg
-                                    AOB0dv+AAAAABADY/QMIAABAAAAAAgAm86l6gAAAAAQAACAAAAABAAAIAABAAAAAAgAAEAAAwDCX
-                                    SwAk1Py9/b1xAgAACAAAQAAAAAIAABAAAIAAAAAEAAAIAABAAAAAAuBQ3v0KAAEAAAgAAEAA8EB3
-                                    CQAQAACAAAAABMCp/BoAAAEgAgBAAGQX+V4AIgAAAeAkAAAEgAgAAAGQyoi3BO5//AcAqVwugRMB
-                                    AJwAOAUAAAEAAAgApwAAIABEAAAIAABAADgFAAABIAIAQACIAAAQACIAAASACAAAAZAnAoQAAALA
-                                    aQAACACnAQAgAIQAAGTl44DjQuAXH/0LgAAoHgOfiQMABIA4YBPCDTiO5wAAgAAAAAQAACAAAAAB
-                                    AAAIAABgF14GCOfyslPACQAAIAAAQAAAAAIAABAAAIAAAAAEAAAgAAAAAQD81F0CQAAAAAIAnAIA
-                                    CAAAQADAcpEfquMUABAAAIAAAKcAAAIAABAA4BQAQADAAREAIACgIKcAgACAoqcAIgAQAACAAACn
-                                    AAACAAAQAOAUAEAAAAACAJwCAAgAAEAAgFMAQAAAAAIAcAoACABgSQQACAAoyCkAIACg6CmACAAE
-                                    AAAgAKDKKQCAAAAABACcfArQPpwkAAIASoWDwQ9zlH6irQCAHKcABj8w1eUSwDaRAHj8OAGAAxYo
-                                    ixcgAKBQBDjuB5b7IcAAlWVxmxUVDcAAAAAASUVORK5CYII=" transform="matrix(1 0 0 1 0.1395 0.186)">
-                                    </image>
-                                    </svg>
-    
-                                    <div class="txt ">Tables</div>
                                 </div>
                             </div>
                         </div>
@@ -1286,6 +1287,12 @@ import axios from 'axios';
 
 export default {
   // ... (existing component options) ...
+  data() {
+      return {
+        branch: localStorage.getItem('branchName'),
+
+      };
+    },
   methods: {
      checkTablePermission(name, path) {
     if (this.$hasPermission(name)) {

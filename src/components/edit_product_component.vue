@@ -26,7 +26,7 @@
   
               <!-- Price and Cost -->
               <div class="form-row">
-                <div class="form-group col-md-6">
+                <div class="form-group col-md-12">
                   <label for="price">Price</label>
                   <input
                     type="number"
@@ -37,7 +37,7 @@
                     required
                   >
                 </div>
-                <div class="form-group col-md-6">
+                <!-- <div class="form-group col-md-6">
                   <label for="cost">Cost</label>
                   <input
                     type="number"
@@ -45,13 +45,12 @@
                     class="form-control"
                     id="cost"
                     v-model="form.cost"
-                    required
                   >
-                </div>
+                </div> -->
               </div>
   
               <!-- Preparation Time -->
-              <div class="form-row">
+              <!-- <div class="form-row">
                 <div class="form-group col-md-12">
                   <label for="prepare">Preparation Time (minutes)</label>
                   <input
@@ -59,10 +58,9 @@
                     class="form-control"
                     id="prepare"
                     v-model="form.prepare"
-                    required
                   >
                 </div>
-              </div>
+              </div> -->
   
               <!-- ERP Item -->
               <div class="form-row">
@@ -73,6 +71,18 @@
                     class="form-control"
                     id="erpItem"
                     v-model="form.ERP_Item"
+                  >
+                </div>
+              </div>
+                 <!-- barcode -->
+              <div class="form-row">
+                <div class="form-group col-md-12">
+                  <label for="erpItem">BarCode</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    id="erpItem"
+                    v-model="form.barcode"
                   >
                 </div>
               </div>
@@ -160,6 +170,7 @@
           isSuspend: false,
           isHotKey: false,
           ERP_Item: "",
+          barcode: "",
           isDualMenu: false
         },
       };
@@ -172,7 +183,7 @@
       
       const storedLanguages = localStorage.getItem('languages');
       if (storedLanguages) {
-        this.languages = JSON.parse(storedLanguages);
+        this.languages = JSON.parse(storedLanguages).reverse();
       }
     },
     methods: {
@@ -208,7 +219,7 @@
       populateForm(productData) {
         this.form = {
           catId: productData.catId,
-          cost: productData.cost,
+          cost: productData.cost|| 0,
           price: productData.price,
           prepare: productData.prepare,
           image: null,
@@ -217,6 +228,7 @@
           isSuspend: Boolean(productData.isSuspend),
           isHotKey: Boolean(productData.isHotKey),
           ERP_Item: productData.ERP_Item || "",
+          barcode: productData.barcode || "",
           isDualMenu: Boolean(productData.isDualMenu)
         };
         
@@ -296,6 +308,7 @@
           formData.append('isSuspend', this.form.isSuspend ? "1" : "0");
           formData.append('isHotKey', this.form.isHotKey ? "1" : "0");
           formData.append('ERP_Item', this.form.ERP_Item);
+          formData.append('barcode', this.form.barcode);
           formData.append('isDualMenu', this.form.isDualMenu ? "1" : "0");
           
           this.languages.forEach((language, index) => {

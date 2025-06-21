@@ -9,6 +9,19 @@
           <div class="col-12">
             <h2>Edit Tax</h2>
             <form @submit.prevent="handleSubmit">
+              <div class="form-row">
+  <div class="form-group col-md-12">
+    <label for="name">Tax Name</label>
+    <input 
+      type="text" 
+      class="form-control" 
+      id="name" 
+      v-model="form.name" 
+      placeholder="e.g., VAT, GST, Sales Tax" 
+      required
+    >
+  </div>
+</div>
               <!-- Percentage Input -->
               <div class="form-row">
                 <div class="form-group col-md-12">
@@ -70,6 +83,7 @@
         form: {
           percentage: '',
           nettotal: false,
+          name: '',
         },
         currentDate: '',
         currentTime: '',
@@ -109,6 +123,7 @@
           const data = await response.json();
           if (response.ok) {
             this.form.percentage = data.data.percentage;
+            this.form.name = data.data.name;
             this.form.nettotal = Boolean(data.data.nettotal); // Ensure boolean
           } else {
             throw new Error(data.message || 'Failed to fetch tax');
@@ -139,13 +154,14 @@
               branchId: branchId,
               percentage: parseFloat(this.form.percentage),
               nettotal: this.form.nettotal, // Boolean
+              name: this.form.name,
             }),
           });
   
           const data = await response.json();
           if (response.ok) {
             this.$toast.success('Tax updated successfully!');
-            this.$router.push({ name: 'TaxProductComponent', params: { id: this.$route.query.productId } });
+            this.$router.go(-1);
           } else {
             throw new Error(data.message || 'Failed to update tax');
           }

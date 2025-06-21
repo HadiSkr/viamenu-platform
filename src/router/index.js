@@ -147,7 +147,7 @@ const routes = [
     component: EditProductComponent, 
   },
   {
-    path: '/tax/:id', 
+    path: '/tax/:id/:name', 
     name: 'TaxProductComponent',
     component: TaxProductComponent, 
   },

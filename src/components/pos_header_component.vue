@@ -15,11 +15,19 @@
       
    <div class="links flex-row" id="links" :class="{ 'mobile-visible': menuVisible }" style="width: -webkit-fill-available">
   <!-- POS -->
-  <div class="centered pos" :class="{ 'active': $route.path === '/pos' }" v-if="$hasPermission('view orders')">
-    <router-link to="/pos" class="element">
-      POS
-    </router-link>
+<router-link 
+  to="/pos" 
+  class="element"
+  @click="(e) => { e.preventDefault(); forceRefreshPos() }"
+>
+  <div 
+    class="centered pos" 
+    :class="{ 'active': $route.path === '/pos' }" 
+    v-if="$hasPermission('view orders')"
+  >
+    POS  
   </div>
+</router-link>
 
   <!-- Dine-In -->
   <router-link 
@@ -52,17 +60,19 @@
   </router-link>
 
   <!-- Bills -->
+   <router-link to="/bills" class="element">
   <div class="centered bills" :class="{ 'active': $route.path === '/bills' }" v-if="$hasPermission('view orders')">
-    <router-link to="/bills" class="element">
+    
       Bills
-    </router-link>
   </div>
+      </router-link>
+
 </div>  
       
       <div class="righttext text-right d-flex flex-row">
         <div class="d-flex flex-column justify-content-center">
           <div>{{ username }}</div>
-          <div>{{ branch }}</div>
+          <!-- <div>{{ branch }}</div> -->
           <div>  
             <span>{{ currentDate }}</span>
             <span> | </span>
@@ -90,6 +100,11 @@
       this.startDateTimeUpdate();
     },
     methods: {
+       forceRefreshPos() {
+    if (this.$route.path !== '/pos') {
+      window.location.href = '/viamenu/pos'; 
+    }
+  },
       updateDateTime() {
         const now = new Date();
         this.currentDate = now.toLocaleDateString('en-GB', {
@@ -114,3 +129,9 @@
     }
   };
   </script>
+<style>
+.active {
+  text-decoration-line: underline;
+  color: #fff;
+}
+</style>

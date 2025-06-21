@@ -176,18 +176,7 @@ async confirmDelete(user) {
 </script>
 
 <style scoped>
-/* Additional styles for the table and buttons */
-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: 20px;
-}
-th,
-td {
-  border: 1px solid #ddd;
-  padding: 8px;
-  text-align: left;
-}
+
 .action-buttons-container {
   display: flex;
   justify-content: flex-end;

@@ -85,11 +85,16 @@ export default {
     this.hide();
     this.$emit('cancel');
   },
+  // done() {
+  //   this.$emit('update:value', this.inputValue);
+  //   this.hide();
+  //   this.$emit('cancel');
+  // }
   done() {
-    this.$emit('update:value', this.inputValue);
-    this.hide();
-    this.$emit('cancel');
-  }
+  this.$emit('input', this.inputValue); 
+  this.$emit('update:value', this.inputValue); 
+  this.hide();
+}
   }
 }
 </script>

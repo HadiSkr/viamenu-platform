@@ -24,20 +24,20 @@
                   </tr>
                 </thead>
                 <tbody>
-                  <tr v-for="branch in branches" :key="branch.id">
+                  <tr v-for="branch in branches" :key="branch.id" class="action-buttons">
                     <!-- <td>{{ branch.id }}</td> -->
                     <td>{{ branch.name }}</td>
-                    <td>
+                    <td class="action-buttons">
                       <span :class="{'text-success': branch.isSuspend === 0, 'text-danger': branch.isSuspend === 1}">
                         {{ branch.isSuspend === 0 ? 'Active' : 'Suspended' }}
                       </span>
                     </td>
                     <td>
-                      <button class="btn btn-sm btn-primary mr-2" @click="editBranch(branch)">
-                        <i class="fas fa-edit"></i> Edit
+                      <button data-tooltip="Update" @click="editBranch(branch)">
+                        <img src="https://cdn-icons-png.flaticon.com/512/1159/1159633.png" alt="Update">
                       </button>
-                      <button class="btn btn-sm btn-danger" @click="deleteBranch(branch)">
-                        <i class="fas fa-trash"></i> Delete
+                      <button data-tooltip="Delete" @click="deleteBranch(branch)">
+                         <img src="https://cdn-icons-png.flaticon.com/512/1214/1214428.png" alt="Delete">
                       </button>
                     </td>
                   </tr>
@@ -165,7 +165,57 @@
     margin: 0 auto;
   }
   
+.action-buttons button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    margin: 0 5px;
+    position: relative;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+  }
+  .action-buttons button:hover {
+    transform: scale(1.2); 
+    opacity: 0.8; 
+  }
+  .action-buttons button:hover::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: -25px;
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: #333;
+    color: #fff;
+    padding: 5px;
+    border-radius: 4px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .action-buttons button img {
+    width: 20px;
+    height: 20px;
+  }
+  /* Icon Colors */
+  .action-buttons button[data-tooltip="Menu"] img {
+    filter: invert(50%) sepia(100%) saturate(500%) hue-rotate(180deg); /* Blue */
+  }
+  .action-buttons button[data-tooltip="Update"] img {
+    filter: invert(50%) sepia(100%) saturate(500%) hue-rotate(90deg); /* Green */
+  }
+  .action-buttons button[data-tooltip="Suspend"] img {
+    filter: invert(50%) sepia(100%) saturate(500%) hue-rotate(45deg); /* Orange */
+  }
 
+  .action-buttons button[data-tooltip*="Hot Key"] img {
+    filter: invert(50%) sepia(100%) saturate(500%) hue-rotate(0deg); /* Red-Orange */
+  }
+
+.action-buttons button[data-tooltip="Tax"] img {
+  filter: invert(50%) sepia(100%) saturate(500%) hue-rotate(210deg); /* Blue-ish */
+}
+
+.action-buttons button[data-tooltip="Customize"] img {
+  filter: invert(50%) sepia(100%) saturate(500%) hue-rotate(300deg); /* Pink-ish */
+}
   
   
 

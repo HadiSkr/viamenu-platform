@@ -22,7 +22,7 @@
             <!-- <td>{{ company.id }}</td> -->
             <td>{{ company.name_en }}</td>
             <td>{{ company.name_ar }}</td>
-            <td :class="company.is_active ? 'text-success' : 'text-danger'">
+            <td :class="company.is_active ? '' : ''">
               {{ company.is_active ? 'Active' : 'Inactive' }}
             </td>
             <td class="action-buttons">
@@ -47,7 +47,7 @@
                     require('@/assets/activate_icon.png')" 
                   :alt="company.is_active ? 'Deactivate' : 'Activate'"
                 >
-                {{ company.is_active ? 'Deactivate' : 'Activate' }}
+                {{ company.is_active ? '' : '' }}
               </button>
             </td>
           </tr>
@@ -220,16 +220,6 @@
   </script>
   
   <style scoped>
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 20px;
-  }
-  th, td {
-    border: 1px solid #ddd;
-    padding: 8px;
-    text-align: left;
-  }
   .add-delivery-company-btn {
     float: right;
     margin-bottom: 10px;

@@ -26,7 +26,7 @@
   
               <!-- Price and Cost -->
               <div class="form-row">
-                <div class="form-group col-md-6">
+                <div class="form-group col-md-12">
                   <label for="price">Price</label>
                   <input
                     type="number"
@@ -37,7 +37,7 @@
                     required
                   >
                 </div>
-                <div class="form-group col-md-6">
+                <!-- <div class="form-group col-md-6">
                   <label for="cost">Cost</label>
                   <input
                     type="number"
@@ -45,13 +45,12 @@
                     class="form-control"
                     id="cost"
                     v-model="form.cost"
-                    required
                   >
-                </div>
+                </div> -->
               </div>
   
               <!-- Preparation Time -->
-              <div class="form-row">
+              <!-- <div class="form-row">
                 <div class="form-group col-md-12">
                   <label for="prepare">Preparation Time (minutes)</label>
                   <input
@@ -61,7 +60,7 @@
                     v-model="form.prepare"
                   >
                 </div>
-              </div>
+              </div> -->
   
               <!-- ERP Item -->
               <div class="form-row">
@@ -75,7 +74,18 @@
                   >
                 </div>
               </div>
-  
+            <!-- barcode -->
+              <div class="form-row">
+                <div class="form-group col-md-12">
+                  <label for="erpItem">BarCode</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    id="erpItem"
+                    v-model="form.barcode"
+                  >
+                </div>
+              </div>
               <!-- Status Checkboxes -->
               <div class="form-row">
                 <div class="form-group col-md-12">
@@ -165,6 +175,7 @@
           isSuspend: false,
           isHotKey: false,
           ERP_Item: "",
+          barcode: "",
           isDualMenu: false
         },
       };
@@ -259,6 +270,7 @@
           isSuspend: false,
           isHotKey: false,
           ERP_Item: "",
+          barcode: "",
           isDualMenu: false
         };
       },
@@ -279,6 +291,7 @@
           formData.append('isSuspend', this.form.isSuspend ? "1" : "0");
           formData.append('isHotKey', this.form.isHotKey ? "1" : "0");
           formData.append('ERP_Item', this.form.ERP_Item);
+          formData.append('barcode', this.form.barcode);
           formData.append('isDualMenu', this.form.isDualMenu ? "1" : "0");
           
           this.languages.forEach((language, index) => {

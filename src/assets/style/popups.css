@@ -1,7 +1,7 @@
 body {
   font-family: Poppins;
   font-size: 18px;
-  color: #FFFFFF;
+  color: var(--font-color) !important;
   background-color: #303030;
   margin: 0;
   min-height: 100vh;
@@ -597,6 +597,7 @@ body {
   cursor: pointer;
   font-size: 24px;
   font-weight: 700;
+  color: #fff !important;
 }
 
 #keypadnum .modal-content .modal-body1 .back, #currency .modal-content .modal-body1 .back {
@@ -1877,7 +1878,7 @@ body {
 
 .right {
   text-align: end;
-  padding-right: 10px !important;
+  /* padding-right: 10px !important; */
 }
 
 .endField {

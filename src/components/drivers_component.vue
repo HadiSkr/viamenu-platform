@@ -22,7 +22,7 @@
             <td>{{ driver.id }}</td>
             <td>{{ driver.name }}</td>
             <td>{{ driver.carNumber }}</td>
-            <td :class="driver.isSuspend ? 'text-danger' : 'text-success'">
+            <td :class="driver.isSuspend ? '' : ''">
               {{ driver.isSuspend ? 'Suspended' : 'Active' }}
             </td>
             <td class="action-buttons">
@@ -43,11 +43,11 @@
               >
                 <img 
                   :src="driver.isSuspend ? 
-                    'https://cdn-icons-png.flaticon.com/512/1828/1828640.png' : 
-                    'https://cdn-icons-png.flaticon.com/512/1828/1828765.png'" 
+                   require('@/assets/suspend_icon.png') : 
+                    require('@/assets/activate_icon.png')"  
                   :alt="driver.isSuspend ? 'Activate' : 'Suspend'"
                 >
-                {{ driver.isSuspend ? 'Activate' : 'Suspend' }}
+                {{ driver.isSuspend ? '' : '' }}
               </button>
             </td>
           </tr>
@@ -214,7 +214,7 @@
     margin-top: 20px;
   }
   th, td {
-    border: 1px solid #ddd;
+    border: 1px solid;
     padding: 8px;
     text-align: left;
   }

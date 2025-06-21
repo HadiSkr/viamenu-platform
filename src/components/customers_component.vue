@@ -26,7 +26,7 @@
             <td>{{ customer.phone }}</td>
             <td>{{ customer.area + ' - ' +  customer.street + ' - ' + customer.build + ' - ' + customer.flat + ' - ' + customer.floor}}</td>
             <td>{{ formatDate(customer.registration_date) }}</td>
-            <td :class="customer.isSuspend ? 'text-danger' : 'text-success'">
+            <td :class="customer.isSuspend ? '' : ''">
               {{ customer.isSuspend ? 'Suspended' : 'Active' }}
             </td>
             <td class="action-buttons">
@@ -48,11 +48,11 @@
 
                 <img 
                   :src="customer.isSuspend 
-                    ? require('@/assets/activate_icon.png') 
-                    : require('@/assets/suspend_icon.png')" 
+                    ? require('@/assets/suspend_icon.png') 
+                    : require('@/assets/activate_icon.png')" 
                   :alt="customer.isSuspend ? 'Activate' : 'Suspend'"
                 >
-                {{ customer.isSuspend ? 'Activate' : 'Suspend' }}
+                {{ customer.isSuspend ? '' : '' }}
               </button>
             </td>
           </tr>
@@ -223,13 +223,8 @@
   </script>
   
   <style scoped>
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 20px;
-  }
   th, td {
-    border: 1px solid #ddd;
+    border: 1px solid;
     padding: 8px;
     text-align: left;
   }

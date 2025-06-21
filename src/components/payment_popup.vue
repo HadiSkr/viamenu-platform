@@ -507,7 +507,7 @@
   max-height: 200px;
   overflow-y: auto;
   background: white;
-  border: 1px solid #ddd;
+  border: 1px solid;
   z-index: 1000;
   margin-top: 5px;
 }
@@ -536,7 +536,7 @@
 .search-input {
   width: 100%;
   padding: 10px 15px;
-  border: 1px solid #ddd;
+  border: 1px solid;
   border-radius: 4px;
   font-size: 16px;
 }
@@ -631,7 +631,7 @@
 .deletable {
   width: 100%;
   padding: 10px 15px;
-  border: 1px solid #ddd;
+  border: 1px solid;
   border-radius: 4px;
 }
 </style>

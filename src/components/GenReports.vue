@@ -2,10 +2,10 @@
   <div>
     <AppHeader />
  
-  <div class="container">
-    <div class="container left">
+  <div>
+    <div class="left">
       <div class="row" style="padding-left: 15px">
-        <div class="col-sm-1">
+        <!-- <div class="col-sm-1">
           <div
             class="dropdown"
             style="
@@ -19,8 +19,8 @@
           >
           
           </div>
-        </div>
-        <div v-if="!loading" class="col-sm-11">
+        </div> -->
+        <div v-if="!loading" class="col-sm-12">
           <div style="color: #fff" class="header-section">
             <h1>{{ listNameDisplay }}</h1>
             <!-- <button class="btn btn-primary text-white leftBut" @click="navigateBack">
@@ -35,6 +35,7 @@
               display: flex;
               align-items: end;
               justify-content: space-between;
+              content-visibility: hidden;
             "
             class="filter_wrapper"
           >
@@ -43,7 +44,7 @@
               :key="column.fieldname"
               class="filterbox"
             >
-              <!-- <div
+              <div
                 v-if="column.typeoffilter == '2D'"
                 className="flex-between-a-center"
               >
@@ -67,7 +68,7 @@
                     @keyup.enter="setFilter"
                   />
                 </div>
-              </div> -->
+              </div>
               <div v-if="column.typeoffilter == '2D'" class="flex-between-a-center">
                 <div style="margin: 0 1rem; width: 100%">
                   <label>{{ column.title }} Range</label>
@@ -177,13 +178,18 @@
                   </th>
                 </tr>
               </thead>
-              <tbody>
-                <tr v-for="row in data" :key="row.id">
-                  <td v-for="column in displayColumns" :key="column.fieldname">
-                    {{ row[column.fieldname] }}
-                  </td>
-                </tr>
-              </tbody>
+            <tbody>
+              <tr v-if="data.length === 0">
+                <td :colspan="displayColumns.length" style="text-align: center; color: white;">
+                  No data available
+                </td>
+              </tr>
+              <tr v-else v-for="(row, index) in data" :key="index">
+                <td>{{ row.price }}</td>
+                <td>{{ row.isHotKey }}</td>
+                <td>{{ row.created_at }}</td>
+              </tr>
+            </tbody>
             </table>
           </div>
 
@@ -233,10 +239,10 @@
             >
             <a v-if="currentPage === totalPages" class="page-link" href="#"
                 >Next</a
-              >
-              <a v-else class="page-link" href="#" @click="changePage(page + 1)"
-                >Next</a
-              >
+                          >
+                        <a v-else class="page-link" href="#" @click="changePage(currentPage + 1)">
+              Next
+            </a>
             </li>
           </ul>
           <!-- <div id="pagination-div">
@@ -310,9 +316,14 @@ export default {
         (_, i) => startPage + i
       );
     },
-    displayColumns() {
-      return this.columns.filter((col) => col.display === 1);
-    },
+   displayColumns() {
+  const debugColumns = [
+    { fieldname: 'price', title: 'Price', display: 1 },
+    { fieldname: 'isHotKey', title: 'Hot Key', display: 1 },
+    { fieldname: 'created_at', title: 'Date', display: 1 }
+  ];
+  return debugColumns;
+},
     filterColumns() {
       return this.columns.filter((col) => col.filter === 1);
     },
@@ -328,6 +339,7 @@ export default {
     async getInit() {
       await this.loadData();
       this.columns = await this.getColumns();
+      this.columns = this.columns || []; 
       this.buttons = await this.getButtons();
     },
     async loadData() {
@@ -336,46 +348,20 @@ export default {
       this.loading = false;
       Swal.close();
     },
-    async getColumns() {
+  async getColumns() {
   try {
     const token = localStorage.getItem('authToken');
-    if (!token) {
-      console.error('No authentication token found');
-      this.$toast.error('Please login again');
-      return [];
-    }
-
     const response = await axios.post(
       `${this.$BASE_API_URL}/api/reports/filter`,
-      {  
-        listname: this.listname,
-        listtype: "column"
-      },
-      {  
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        }
-      }
+      { listname: this.listname, listtype: "column" },
+      { headers: { Authorization: `Bearer ${token}` } }
     );
 
+    console.log("Columns API Response:", response.data);
     this.listNameDisplay = response.data.listname || "";
-    return response.data.columns || [];
-    
+    return response.data?.columns || []; // Use optional chaining
   } catch (error) {
-    console.error('Error fetching columns:', error);
-    
-    if (error.response) {
-      if (error.response.status === 403) {
-        this.$toast.error('Access denied. Please check your permissions.');
-      } else if (error.response.status === 401) {
-        this.$toast.error('Session expired. Please login again.');
-        this.$router.push('/login');
-      }
-    } else {
-      this.$toast.error('Network error. Please try again.');
-    }
-    
+    console.error("Error fetching columns:", error);
     return [];
   }
 },
@@ -405,8 +391,11 @@ async getData(count = 0) {
       }
     );
     
-    this.totalPages = Math.ceil(response.data.totalrows / this.itemsPerPage);
-    return response.data.results || [];
+    console.log("Full API response:", response.data); // Debug full response
+    console.log("Results data:", response.data.data.results); // Debug actual data
+    
+    this.totalPages = Math.ceil(response.data.data.totalrows / this.itemsPerPage);
+    return response.data.data.results || [];
     
   } catch (error) {
     console.error('Error fetching data:', error);

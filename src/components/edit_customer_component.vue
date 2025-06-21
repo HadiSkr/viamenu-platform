@@ -24,7 +24,7 @@
                     required
                   >
                   <div class="input-group-append">
-                    <button class="btn btn-outline-secondary" type="button" @click="openKeypad('nameInput')">
+                    <button  class="btn btn-outline-secondary" type="button" @click="openKeypad('nameInput')">
                       <i class="fas fa-keyboard"></i>
                     </button>
                   </div>
@@ -85,10 +85,10 @@
                       <span v-else>Additional Address {{ index + 1 }}</span>
                     </h6>
                     <div>
-                      <button @click="editAddress(index)" class="btn btn-sm btn-primary ml-2">
+                      <button type="button" @click="editAddress(index)" class="btn btn-sm btn-primary ml-2">
                         <i class="fas fa-edit"></i> Edit
                       </button>
-                      <button v-if="index > 0" @click="removeAddress(index)" class="btn btn-sm btn-danger ml-2">
+                      <button type="button" v-if="index > 0" @click="removeAddress(index)" class="btn btn-sm btn-danger ml-2">
                         <i class="fas fa-trash"></i> Delete
                       </button>
                     </div>
@@ -253,7 +253,7 @@
             <div class="form-row">
               <div class="form-group col-12 d-flex justify-content-between">
                 <button type="button" class="btn btn-secondary" @click="handlecancel">
-                  <i class="fas fa-times"></i> Cancel
+                   Cancel
                 </button>
                 <button type="submit" class="btn updatecat">
                   <i class="fas fa-save"></i> Update Customer
@@ -454,7 +454,7 @@ export default {
     border-radius: 8px;
     margin-bottom: 20px;
     border: 1px solid #dee2e6;
-    background-color: none !important;
+    background-color: unset !important;
 }
 
 .card-header {

@@ -198,7 +198,7 @@
   
       const storedLanguages = localStorage.getItem('languages');
       if (storedLanguages) {
-        this.languages = JSON.parse(storedLanguages);
+        this.languages = JSON.parse(storedLanguages).reverse();
       }
   
       // Fetch the category data

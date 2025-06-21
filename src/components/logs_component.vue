@@ -198,7 +198,7 @@ async fetchLogs(page = 1) {
 
 .filter-group input {
   padding: 8px 12px;
-  border: 1px solid #ddd;
+  border: 1px solid;
   border-radius: 4px;
 }
 
@@ -220,23 +220,6 @@ async fetchLogs(page = 1) {
   border-radius: 4px;
   cursor: pointer;
   height: fit-content;
-}
-
-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: 20px;
-  font-size: 0.9em;
-}
-
-th, td {
-  border: 1px solid #ddd;
-  padding: 12px 15px;
-  text-align: left;
-}
-
-th {
-  font-weight: bold;
 }
 
 .pagination {

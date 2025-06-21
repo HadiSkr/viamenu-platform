@@ -17,20 +17,20 @@
               </div>
   
               <!-- Max Chairs Input -->
-              <div class="form-row">
+              <!-- <div class="form-row">
                 <div class="form-group col-md-12">
                   <label for="maxChairs">Max Chairs</label>
-                  <input type="number" class="form-control" id="maxChairs" v-model="form.maxChairs" placeholder="Enter Max Chairs" required>
+                  <input type="number" class="form-control" id="maxChairs" v-model="form.maxChairs" placeholder="Enter Max Chairs">
                 </div>
-              </div>
+              </div> -->
   
               <!-- All Chairs Input -->
-              <div class="form-row">
+              <!-- <div class="form-row">
                 <div class="form-group col-md-12">
                   <label for="allChairs">All Chairs</label>
-                  <input type="number" class="form-control" id="allChairs" v-model="form.allChairs" placeholder="Enter All Chairs" required>
+                  <input type="number" class="form-control" id="allChairs" v-model="form.allChairs" placeholder="Enter All Chairs">
                 </div>
-              </div>
+              </div> -->
   
               <!-- ERP Customer Name Input -->
               <div class="form-row">

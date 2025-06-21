@@ -467,7 +467,7 @@ export default {
 .address-item {
   padding: 15px;
   margin-bottom: 10px;
-  border: 1px solid #ddd;
+  border: 1px solid;
   border-radius: 5px;
   cursor: pointer;
   transition: all 0.2s;
@@ -508,7 +508,7 @@ export default {
 .address-item {
   padding: 15px;
   margin-bottom: 10px;
-  border: 1px solid #ddd;
+  border: 1px solid;
   border-radius: 5px;
   cursor: pointer;
   transition: all 0.2s;
@@ -595,7 +595,7 @@ export default {
 .search-input {
   width: 100%;
   padding: 10px 15px;
-  border: 1px solid #ddd;
+  border: 1px solid;
   border-radius: 4px;
   font-size: 16px;
 }
@@ -664,7 +664,7 @@ button {
 
 .cancel-btn {
   background-color: #f8f9fa;
-  border: 1px solid #ddd;
+  border: 1px solid;
   color: #333;
 }
 
