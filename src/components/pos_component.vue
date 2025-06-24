@@ -296,7 +296,7 @@
                                         </svg>
                                     </div>
                   <div class="table-number textcenter">
-                        <span>{{ $table_name ? $table_name : '' }}</span>
+                        <span>{{ table_name ? table_name : '' }}</span>
                   </div>
                 </div>
               </div>
@@ -2208,7 +2208,8 @@ beforeUnmount() {
     if (orderResponse.ok) {
       const orderData = await orderResponse.json();
       const order = orderData.data;
-      this.table_name = order.table_name
+      console.log(order.table_name);
+      this.table_name = Number(order.table_name)
       this.oredrType = order.type
       this.selectedOrderTotal = order.grand_total
       this.ordernet = order.net_total
