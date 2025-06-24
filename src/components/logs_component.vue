@@ -132,39 +132,39 @@ async fetchLogs(page = 1) {
   try {
     this.$root.isLoading = true;
     const token = localStorage.getItem('authToken');
+    
+    // Build query parameters
+    const params = new URLSearchParams();
+    params.append('page', page);
+    
+    if (this.filters.userId) {
+      params.append('userId', this.filters.userId);
+    }
+    
+    if (this.filters.startDate) {
+      params.append('startDate', this.filters.startDate);
+    }
+    
+    if (this.filters.endDate) {
+      params.append('endDate', this.filters.endDate);
+    }
 
-    const url = `${this.$BASE_API_URL}/api/logs/users?page=${page}`;
+    const url = `${this.$BASE_API_URL}/api/logs/users?${params.toString()}`;
     const response = await fetch(url, {
       method: 'GET',
       headers: {
-        Authorization: `Bearer ${token}`,
-      },
+        Authorization: `Bearer ${token}`
+      }
     });
 
     if (!response.ok) throw new Error('Failed to fetch logs');
     const data = await response.json();
-
-    let logs = data.data.data; // assuming paginated response
-
-    // Apply frontend date filtering
-    if (this.filters.startDate) {
-      const start = new Date(this.filters.startDate);
-      logs = logs.filter(log => new Date(log.created_at) >= start);
-    }
-
-    if (this.filters.endDate) {
-      const end = new Date(this.filters.endDate);
-      end.setHours(23, 59, 59, 999); // include the full day
-      logs = logs.filter(log => new Date(log.created_at) <= end);
-    }
-
-    this.logs = {
-      ...data.data,
-      data: logs
-    };
+    
+    this.logs = data.data; // Use the paginated response directly
 
   } catch (error) {
     console.error('Error fetching logs:', error);
+    this.$toast.error('Failed to fetch logs');
   } finally {
     this.$root.isLoading = false;
   }

@@ -59,6 +59,9 @@ export default {
     this.modal = new Modal(this.$el);
   },
   methods: {
+     setTargetInput(inputRef) {
+      this.targetInput = inputRef;
+    },
     show() {
       this.modal.show();
     },

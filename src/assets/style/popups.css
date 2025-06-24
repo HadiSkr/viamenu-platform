@@ -628,8 +628,8 @@ body {
   background-color: #C5C5C5;
   border: none;
   border-radius: 5px;
-  color: #FFFFFF;
-  padding: 8px;
+  /* color: #FFFFFF; */
+  padding: 8px; 
 }
 
 #keypadnum input::-webkit-input-placeholder, #currency input::-webkit-input-placeholder {

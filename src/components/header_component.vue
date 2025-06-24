@@ -8,7 +8,7 @@
             </router-link>
           </div>
           <div>
-            <h1 style="font-weight: bold;">{{ title }}</h1> 
+            <h2 style="font-weight: bold;">{{ title }}</h2> 
           </div>
           <div class="d-flex flex-row">
             <div class="d-flex flex-row justify-content-center justify-content-sm-end">

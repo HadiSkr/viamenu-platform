@@ -180,6 +180,6 @@
     cursor: pointer;
   }
   .yellow {
-    background: yellowgreen;
+    background: #929b7f
   }
   </style>

@@ -33,9 +33,9 @@
             <button data-tooltip="Update" @click="handleUpdate(user)">
               <img src="https://cdn-icons-png.flaticon.com/512/1159/1159633.png" alt="Update">
             </button>
-            <button data-tooltip="Set as Default" @click="handleSetAsDefault(user)">
+            <!-- <button data-tooltip="Set as Default" @click="handleSetAsDefault(user)">
               <img src="https://cdn-icons-png.flaticon.com/512/1828/1828843.png" alt="Set as Default">
-            </button>
+            </button> -->
             <button data-tooltip="Delete" @click="confirmDelete(user)">
               <img src="https://cdn-icons-png.flaticon.com/512/1214/1214428.png" alt="Delete">
             </button>

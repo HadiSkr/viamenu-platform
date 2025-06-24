@@ -2,7 +2,13 @@
   font-family: Inter;
   /* src: url(fonts/Inter-Regular.otf); */
 }
-
+html{
+  transform: scale(0.9);
+    transform-origin: top left;
+    width: 111.11%;
+    height: -webkit-fill-available;
+    overflow-x: hidden;
+}
 body.class-1 {
   /* background: #303030; */
   color: #FFFFFF;
@@ -258,7 +264,7 @@ body {
 #pos .modal-content .modal-body1 .buttonsrow .clear span, #pos .modal-content .modal-body1 .buttonsrow .cancle span, #pos .modal-content .modal-body1 .buttonsrow .done span {
   text-align: center;
   margin: auto;
-  color: #303030;
+  /* color: #303030; */
   font-family: "Poppins";
   font-size: 20px;
   line-height: 30px;
@@ -1443,8 +1449,8 @@ body {
 
 #login {
   background: url("../1.png");
-  width: 100vw;
-  height: 100vh;
+  width: 111vw;
+  height: 111vh;
   color: var(--font-color) !important;
 }
 
@@ -4934,5 +4940,5 @@ td {
     display: grid;
     grid-template-rows: 1fr auto; 
     background-color: var(--bg-color) !important;
-    min-height: 100vh;
+    min-height: 111vh;
   }
