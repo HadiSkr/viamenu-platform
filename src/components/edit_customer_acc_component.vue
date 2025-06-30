@@ -214,6 +214,7 @@ export default {
   
   .invoices-table {
     width: 100%;
+    color: var(--font-color);
     border-collapse: collapse;
     margin-bottom: 20px;
   }

@@ -27,14 +27,14 @@
             </td>
             <td class="action-buttons">
               <button data-tooltip="Edit" @click="handleEdit(driver)">
-                <img src="https://cdn-icons-png.flaticon.com/512/1159/1159633.png" alt="Edit">
+                <img src="@/assets/edit_icon.png" alt="Edit">
               </button>
               <button 
                 data-tooltip="Delete" 
                 @click="handleDelete(driver)"
                 class="delete-btn"
               >
-                <img src="https://cdn-icons-png.flaticon.com/512/1214/1214428.png" alt="Delete">
+                <img src="@/assets/delete_icon.png" alt="Delete">
               </button>
               <button 
                 :data-tooltip="driver.isSuspend ? 'Activate' : 'Suspend'" 
@@ -233,6 +233,8 @@
   .action-buttons {
     display: flex;
     gap: 8px;
+    border-bottom: hidden;
+    border-right: hidden;
   }
   .action-buttons button {
     display: flex;

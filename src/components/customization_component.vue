@@ -29,10 +29,10 @@
             <td>{{ customization.defaults ? 'Yes' : 'No' }}</td>
             <td class="action-buttons">
               <button data-tooltip="Edit" @click="handleEdit(customization)">
-                <img src="https://cdn-icons-png.flaticon.com/512/1159/1159633.png" alt="Edit">
+                <img src="@/assets/edit_icon.png" alt="Edit">
               </button>
               <button data-tooltip="Delete" @click="handleDelete(customization)">
-                <img src="https://cdn-icons-png.flaticon.com/512/1214/1214428.png" alt="Delete">
+                <img src="@/assets/delete_icon.png" alt="Delete">
               </button>
             </td>
           </tr>
@@ -184,9 +184,6 @@
   </script>
   
   <style scoped>
-  .customization-management {
-    padding: 20px;
-  }
   
   th, td {
     border: 1px solid;

@@ -52,6 +52,7 @@ import ShowInvoiceComponent from '../components/show_invoices_component.vue';
 import MergeTableComponent from '../components/merge_table_component.vue'; 
 import SplitTableComponent from '../components/split_table_component.vue'; 
 import BillsComponent from '../components/bills_component.vue'; 
+import PaymentsComponent from '../components/RecordPayment_component.vue'; 
 
 const routes = [
   {
@@ -330,6 +331,11 @@ const routes = [
     path: '/bills', 
     name: 'BillsComponent',
     component: BillsComponent, 
+  },
+    {
+    path: '/payments/:customerId', 
+    name: 'PaymentsComponent',
+    component: PaymentsComponent, 
   },
 ];
 

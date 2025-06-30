@@ -8,7 +8,7 @@
         role="dialog" 
         aria-labelledby="payment" 
         aria-hidden="false"
-        style="display: block;"
+        style="display: block;height: 111%;"
       >
         <div class="modal-dialog" role="document">
           <div class="modal-content">
@@ -532,7 +532,9 @@
   width: 60%;
   position: relative;
 }
-
+.modal{
+  height: 111%;
+}
 .search-input {
   width: 100%;
   padding: 10px 15px;
@@ -614,13 +616,13 @@
   font-size: 0.9em;
 }
 
-.positive-balance {
+/* .positive-balance {
   border-left: 4px solid #28a745;
 }
 
 .negative-balance {
   border-left: 4px solid #dc3545;
-}
+} */
 
 /* Adjust other existing styles as needed */
 .input-wrapper {
