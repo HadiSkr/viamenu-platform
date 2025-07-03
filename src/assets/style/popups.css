@@ -533,6 +533,8 @@ body {
 #keypadnum .modal-dialog, #currency .modal-dialog {
   width: 400px;
   height: 400px;
+  position: relative;
+  top: 15%;
 }
 
 #keypadnum .modal-content, #currency .modal-content {
@@ -1131,7 +1133,6 @@ body {
 
 #payment .modal-dialog {
   width: auto;
-  height: 693px;
   max-width: 400px;
 }
 

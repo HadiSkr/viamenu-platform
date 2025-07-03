@@ -9,7 +9,7 @@
         <div class="left_panel">
           <div class="cards-container d-flex flex-row flex-wrap">
             <!-- Dynamic cards based on API data -->
-            <div v-for="order in orders" :key="order.id" class="takeaway-cards p-2">
+            <div v-for="order in orders" :key="order.id" class="takeaway-cards p-2"  @click="navigateToPos(order.id)">
               <div class="d-flex flex-column align-items-center">
                 <div class="symbol">
                   <svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
@@ -107,9 +107,9 @@
                   <span class="light">Amount: </span>
                   <span class="amount-value heavy">{{ order.totalPay }} AED</span>
                 </div>
-                <div class="opencard mt-2" @click="navigateToPos(order.id)">
+                <!-- <div class="opencard mt-2">
                   <span>OPEN</span>
-                </div>
+                </div> -->
               </div>
             </div>
           </div>

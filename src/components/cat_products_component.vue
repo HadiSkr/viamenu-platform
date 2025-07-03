@@ -32,7 +32,7 @@
                 <img src="https://cdn-icons-png.flaticon.com/512/1828/1828859.png" alt="Menu">
               </button> -->
               <button data-tooltip="Update" @click="handleUpdate(product)">
-                <img src="https://cdn-icons-png.flaticon.com/512/1159/1159633.png" alt="Update">
+                <img src="@/assets/edit_icon.png" alt="Update">
               </button>
               <button :data-tooltip="product.isSuspend ? 'Activate' : 'Suspend'"  @click="handleSuspend(product)">
                <img 
@@ -51,8 +51,8 @@
               >
                 <img 
                   :src="product.isHotKey 
-                    ? 'https://cdn-icons-png.flaticon.com/512/1828/1828884.png' 
-                    : 'https://cdn-icons-png.flaticon.com/512/1828/1828919.png'" 
+                    ? require('@/assets/remove_Hotkey_icon.png')
+                    : require('@/assets/add_hot_icon.png')" 
                   :alt="product.isHotKey ? 'Remove Hot Key' : 'Add Hot Key'"
                 >
               </button>
@@ -69,13 +69,13 @@
 >
               </button>
               <button data-tooltip="Delete" @click="handleDelete(product)">
-                <img src="https://cdn-icons-png.flaticon.com/512/1214/1214428.png" alt="Delete">
+                <img src="@/assets/delete_icon.png" alt="Delete">
               </button>
               <button data-tooltip="Tax" @click="handleTax(product)">
-  <img src="https://cdn-icons-png.flaticon.com/512/3144/3144456.png" alt="Tax">
+  <img src="@/assets/tax_icon.png" alt="Tax">
 </button>
 <button data-tooltip="Customize" @click="handleCustomize(product)">
-  <img src="https://cdn-icons-png.flaticon.com/512/1250/1250615.png" alt="Customize">
+  <img src="@/assets/customize.png" alt="Customize">
 </button>
             </td>
           </tr>

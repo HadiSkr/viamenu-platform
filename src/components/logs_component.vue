@@ -5,14 +5,14 @@
 
     <!-- Filters Section -->
     <div class="filters-container">
-      <!-- User ID Filter -->
+      <!-- Username Filter (changed from User ID) -->
       <div class="filter-group">
-        <label for="userIdFilter">Filter by User ID:</label>
+        <label for="usernameFilter">Filter by Username:</label>
         <input
-          type="number"
-          id="userIdFilter"
-          v-model.number="filters.userId"
-          placeholder="Enter User ID"
+          type="text"
+          id="usernameFilter"
+          v-model.trim="filters.username"
+          placeholder="Enter username"
           @input="handleFilterChange"
         />
       </div>
@@ -44,7 +44,7 @@
       <thead>
         <tr>
           <th>ID</th>
-          <th>User ID</th>
+          <th>Username</th>
           <th>Action (English)</th>
           <th>Action (Arabic)</th>
           <th>Date</th>
@@ -53,7 +53,7 @@
       <tbody>
         <tr v-for="log in logs.data" :key="log.id">
           <td>{{ log.id }}</td>
-          <td>{{ log.userId }}</td>
+          <td>{{ log.user_name }}</td>
           <td>{{ log.en }}</td>
           <td>{{ log.ar }}</td>
           <td>{{ formatDisplayDate(log.created_at) }}</td>
@@ -83,6 +83,8 @@
 <script>
 export default {
   data() {
+    const today = new Date();
+    const todayFormatted = today.toISOString().split('T')[0];
     return {
       logs: {
         data: [],
@@ -92,9 +94,9 @@ export default {
         total: 0
       },
       filters: {
-        userId: null,
-        startDate: null,
-        endDate: null
+        username: '', // Changed from userId to username
+        startDate: todayFormatted,
+        endDate: todayFormatted
       },
       debounceTimer: null
     };
@@ -122,58 +124,56 @@ export default {
     },
     clearFilters() {
       this.filters = {
-        userId: null,
+        username: '', // Changed from userId to username
         startDate: null,
         endDate: null
       };
       this.fetchLogs(1);
     },
-async fetchLogs(page = 1) {
-  try {
-    this.$root.isLoading = true;
-    const token = localStorage.getItem('authToken');
-    
-    // Build query parameters
-    const params = new URLSearchParams();
-    params.append('page', page);
-    
-    if (this.filters.userId) {
-      params.append('userId', this.filters.userId);
-    }
-    
-    if (this.filters.startDate) {
-      params.append('startDate', this.filters.startDate);
-    }
-    
-    if (this.filters.endDate) {
-      params.append('endDate', this.filters.endDate);
-    }
+    async fetchLogs(page = 1) {
+      try {
+        this.$root.isLoading = true;
+        const token = localStorage.getItem('authToken');
+        
+        // Build query parameters
+        const params = new URLSearchParams();
+        params.append('page', page);
+        
+        if (this.filters.username) {
+          params.append('username', this.filters.username); // Changed from userId to username
+        }
+        
+        if (this.filters.startDate) {
+          params.append('startDate', this.filters.startDate);
+        }
+        
+        if (this.filters.endDate) {
+          params.append('endDate', this.filters.endDate);
+        }
 
-    const url = `${this.$BASE_API_URL}/api/logs/users?${params.toString()}`;
-    const response = await fetch(url, {
-      method: 'GET',
-      headers: {
-        Authorization: `Bearer ${token}`
+        const url = `${this.$BASE_API_URL}/api/logs/users?${params.toString()}`;
+        const response = await fetch(url, {
+          method: 'GET',
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        });
+
+        if (!response.ok) throw new Error('Failed to fetch logs');
+        const data = await response.json();
+        
+        this.logs = data.data;
+
+      } catch (error) {
+        console.error('Error fetching logs:', error);
+        this.$toast.error('Failed to fetch logs');
+      } finally {
+        this.$root.isLoading = false;
       }
-    });
-
-    if (!response.ok) throw new Error('Failed to fetch logs');
-    const data = await response.json();
-    
-    this.logs = data.data; // Use the paginated response directly
-
-  } catch (error) {
-    console.error('Error fetching logs:', error);
-    this.$toast.error('Failed to fetch logs');
-  } finally {
-    this.$root.isLoading = false;
-  }
-}
-
+    }
   },
 };
 </script>
-
 <style scoped>
 .filters-container {
   padding: 15px;
@@ -228,6 +228,7 @@ async fetchLogs(page = 1) {
   justify-content: center;
   align-items: center;
   gap: 15px;
+  color: var(--font-color);
 }
 
 .pagination button {

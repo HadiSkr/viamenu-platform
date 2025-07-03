@@ -46,7 +46,15 @@
           <div class="info-value">{{ payment.discount }}</div>
         </div>
       </div>
-      
+      <div class="info-row action-row">
+  <button 
+    class="btn-update"
+    @click="updateBalance"
+    :disabled="!payment.amount || payment.amount <= 0"
+  >
+    Update Balance
+  </button>
+</div>
       <div class="divider"></div>
       
       <h3>Invoices List</h3>
@@ -71,7 +79,7 @@
 
       <div class="action-buttons">
         <button class="btn btn-secondary" @click="cancelUpdate">Cancel</button>
-        <button class="btn btn-primary" @click="submitUpdate">Update Invoice</button>
+        <!-- <button class="btn btn-primary" @click="submitUpdate">Update Invoice</button> -->
       </div>
     </div>
   </div>
@@ -104,7 +112,47 @@ export default {
     console.log(this.userId);
     this.fetchUserInvoices();
   },
+   mounted(){
+this.customerId = this.$route.params.customerId;
+  },
   methods: {
+      async updateBalance() {
+    if (!this.payment.amount || this.payment.amount <= 0) {
+      this.$toast.error('Please enter a valid amount');
+      return;
+    }
+
+    try {
+      this.$root.isLoading = true;
+      
+      const response = await axios.post(
+        `${this.$BASE_API_URL}/api/customers/edit_balance/${this.customerId}`,
+        {
+          balance: this.payment.amount,
+          note: 'Balance updated via admin panel'
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${this.token}`,
+            'Content-Type': 'application/json'
+          }
+        }
+      );
+
+      if (response.data.status) {
+        this.$toast.success('Balance updated successfully');
+        this.fetchUserInvoices();
+        this.payment.amount = '';
+      } else {
+        throw new Error(response.data.message || 'Failed to update balance');
+      }
+    } catch (error) {
+      console.error('Error updating balance:', error);
+      this.$toast.error(error.response?.data?.message || 'Failed to update balance');
+    } finally {
+      this.$root.isLoading = false;
+    }
+  },
    async fetchUserInvoices() {
   this.loading = true;
     this.$root.isLoading = true;
@@ -112,7 +160,7 @@ export default {
   this.error = null;
   
   try {
-    const response = await axios.get(`${this.$BASE_API_URL}/api/orders/user-invoices/${localStorage.getItem('userId')}`, {
+    const response = await axios.get(`${this.$BASE_API_URL}/api/orders/user-invoices/${this.customerId}`, {
       headers: {
         Authorization: `Bearer ${this.token}`,
       },
@@ -168,6 +216,38 @@ export default {
 }
 </script>
   <style scoped>
+.action-row {
+  margin-top: 20px;
+  justify-content: center;
+}
+
+.btn-update {
+  padding: 10px 20px;
+  background-color: #4CAF50;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 16px;
+  transition: background-color 0.3s;
+}
+
+.btn-update:hover {
+  background-color: #45a049;
+}
+
+.btn-update:disabled {
+  background-color: #cccccc;
+  cursor: not-allowed;
+}
+
+.info-value-input {
+  padding: 8px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  width: 100%;
+  max-width: 200px;
+}
   .invoice-update-container {
     font-family: Arial, sans-serif;
     padding: 20px;
@@ -214,6 +294,7 @@ export default {
   
   .invoices-table {
     width: 100%;
+    color: var(--font-color);
     border-collapse: collapse;
     margin-bottom: 20px;
   }

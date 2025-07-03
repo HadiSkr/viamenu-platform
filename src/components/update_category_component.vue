@@ -136,7 +136,7 @@
               </div>
   
               <!-- Category Image -->
-              <div class="form-row">
+              <!-- <div class="form-row">
                 <div class="form-group col-md-12">
                   <label for="categoryImage">Category Image</label>
                   <input
@@ -152,7 +152,7 @@
                   style="max-height: 200px;"
                 >
                 </div>
-              </div>
+              </div> -->
   
               <!-- Buttons -->
               <div class="form-row">
@@ -341,17 +341,17 @@ async fetchCategories() {
     for (let [key, value] of formData.entries()) {
       console.log(key, value);
     }
-    const isDuplicate = this.categories.some(category => {
-    return this.languages.every(lang => {
-      const langName = category.languages.find(l => l.langId === lang.id)?.name;
-      return langName === this.form.names[lang.id];
-    });
-  });
+  //   const isDuplicate = this.categories.some(category => {
+  //   return this.languages.every(lang => {
+  //     const langName = category.languages.find(l => l.langId === lang.id)?.name;
+  //     return langName === this.form.names[lang.id];
+  //   });
+  // });
   
-  if (isDuplicate) {
-    this.$toast.error('A category with these exact names already exists');
-    return;
-  }
+  // if (isDuplicate) {
+  //   this.$toast.error('A category with these exact names already exists');
+  //   return;
+  // }
     const token = localStorage.getItem('authToken');
     const response = await fetch(`${this.$BASE_API_URL}/api/categories/update/${this.categoryId}`, {
       method: 'POST',

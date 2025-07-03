@@ -24,7 +24,7 @@
                           @blur="handleInputBlur"
                           class="search-input"
                         >
-                        <label for="search">Search by phone!!</label>
+                        <!-- <label for="search">Search by phone!!</label> -->
                         <div class="dropdown-results" v-show="showResults && searchQuery">
                           <div id="list-customers">
                             <div 
@@ -552,9 +552,9 @@ export default {
   transition: background-color 0.2s;
 }
 
-.customer-item:hover {
+/* .customer-item:hover {
   background-color: #4a5568;
-}
+} */
 
 .customer-phone {
   font-weight: bold;
@@ -601,9 +601,9 @@ export default {
 }
 
 
-.customer-item:hover {
+/* .customer-item:hover {
   background-color: #f8f9fa;
-}
+} */
 
 .customer-phone {
   font-weight: bold;
@@ -694,10 +694,9 @@ button {
   border: 1px solid #007bff;
   color: white;
 }
-
-.add-new-btn:hover {
-  background-color: #0069d9;
-  border-color: #0062cc;
+.search-input::placeholder {
+  color: white;
+  opacity: 1; 
 }
 
 </style>

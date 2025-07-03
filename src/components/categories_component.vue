@@ -103,21 +103,21 @@ const CategoryRow = {
         ...this.languages.map(lang => 
           h('td', this.getCategoryNameForLanguage(this.category, lang.id))
         ),
-        h('td', this.category.parentId || 'N/A'),
+        // h('td', this.category.parentId || 'N/A'),
         h('td', this.category.isSuspend ? 'Suspended' : 'Active'),
         h('td', { class: 'action-buttons' }, [
           this.category.isGroup != 1 && h('button', {
             'data-tooltip': 'Menu',
             onClick: () => this.$emit('handle-menu', this.category)
           }, h('img', {
-            src: 'https://cdn-icons-png.flaticon.com/512/1828/1828859.png',
+            src: require('@/assets/menu_icon.png'),
             alt: 'Menu'
           })),
           h('button', {
             'data-tooltip': 'Update',
             onClick: () => this.$emit('handle-update', this.category)
           }, h('img', {
-            src: 'https://cdn-icons-png.flaticon.com/512/1159/1159633.png',
+            src:  require('@/assets/edit_icon.png') ,
             alt: 'Update'
           })),
           // h('button', {
@@ -131,7 +131,7 @@ const CategoryRow = {
             'data-tooltip': 'Delete',
             onClick: () => this.$emit('handle-delete', this.category)
           }, h('img', {
-            src: 'https://cdn-icons-png.flaticon.com/512/1214/1214428.png',
+            src: require('@/assets/delete_icon.png'),
             alt: 'Delete'
           }))
         ])
@@ -253,6 +253,9 @@ export default {
     handleSuspend(category) {
       alert(`Suspend clicked for: ${this.getCategoryName(category)}`);
     },
+      hasChildren(categoryId) {
+    return this.categories.some(cat => cat.parentId === categoryId);
+  },
     async handleDelete(category) {
       if (!this.$hasPermission('delete categories')){
         this.$toast.error('Not Permitted');

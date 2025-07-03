@@ -128,7 +128,6 @@
                     class="form-control-file"
                     id="productImage"
                     @change="handleImageUpload"
-                    required
                   >
                   <img 
                   v-if="imagePreview" 

@@ -31,13 +31,13 @@
               <img :src="require('@/assets/Update_Permissions.png')" alt="Update Permission">
             </button>
             <button data-tooltip="Update" @click="handleUpdate(user)">
-              <img src="https://cdn-icons-png.flaticon.com/512/1159/1159633.png" alt="Update">
+              <img src="@/assets/edit_icon.png" alt="Update">
             </button>
             <!-- <button data-tooltip="Set as Default" @click="handleSetAsDefault(user)">
               <img src="https://cdn-icons-png.flaticon.com/512/1828/1828843.png" alt="Set as Default">
             </button> -->
             <button data-tooltip="Delete" @click="confirmDelete(user)">
-              <img src="https://cdn-icons-png.flaticon.com/512/1214/1214428.png" alt="Delete">
+              <img src="@/assets/delete_icon.png" alt="Delete">
             </button>
           </td>
         </tr>

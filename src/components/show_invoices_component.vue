@@ -37,6 +37,7 @@ export default {
     return {
       loading: false,
       error: null,
+      customerId: null,
       customer: {
         phone: '',
         fullName: '',
@@ -49,6 +50,9 @@ export default {
       },
       invoices: []
     }
+  },
+  mounted(){
+this.customerId = this.$route.params.customerId;
   },
   created() {
   this.token = localStorage.getItem('authToken'); 
@@ -64,7 +68,7 @@ export default {
   this.error = null;
   
   try {
-    const response = await axios.get(`${this.$BASE_API_URL}/api/orders/user-invoices/${localStorage.getItem('userId')}`, {
+    const response = await axios.get(`${this.$BASE_API_URL}/api/orders/user-invoices/${this.customerId}`, {
       headers: {
         Authorization: `Bearer ${this.token}`,
       },
@@ -166,6 +170,7 @@ export default {
   
   .invoices-table {
     width: 100%;
+    color: var(--font-color);
     border-collapse: collapse;
     margin-bottom: 20px;
   }

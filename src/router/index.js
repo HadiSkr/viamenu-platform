@@ -52,6 +52,10 @@ import ShowInvoiceComponent from '../components/show_invoices_component.vue';
 import MergeTableComponent from '../components/merge_table_component.vue'; 
 import SplitTableComponent from '../components/split_table_component.vue'; 
 import BillsComponent from '../components/bills_component.vue'; 
+import PaymentsComponent from '../components/RecordPayment_component.vue'; 
+import LanguageComponent from '../components/language_component.vue'; 
+import AddLanguageComponent from '../components/add_language_component.vue'; 
+import EditLanguageComponent from '../components/edit_language_component.vue'; 
 
 const routes = [
   {
@@ -297,7 +301,7 @@ const routes = [
     component: CustomersmanageComponent, 
   },
   {
-    path: '/editAcc/:id', 
+    path: '/editAcc/:customerId', 
     name: 'EditAccComponent',
     component: EditAccComponent, 
   },
@@ -330,6 +334,27 @@ const routes = [
     path: '/bills', 
     name: 'BillsComponent',
     component: BillsComponent, 
+  },
+    {
+    path: '/payments/:customerId', 
+    name: 'PaymentsComponent',
+    component: PaymentsComponent, 
+  },
+    {
+    path: '/languages', 
+    name: 'LanguageComponent',
+    component: LanguageComponent, 
+  },
+      {
+    path: '/addlang', 
+    name: 'AddLanguageComponent',
+    component: AddLanguageComponent, 
+  },
+    {
+    path: '/editlang/:id', 
+    name: 'EditLanguageComponent',
+    component: EditLanguageComponent, 
+    
   },
 ];
 

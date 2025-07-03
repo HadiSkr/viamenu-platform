@@ -14,7 +14,7 @@
             <div v-if="loading" class="text-center">Loading branches...</div>
             <div v-else>
               <!-- Branches Table -->
-              <table class="table table-bordered">
+              <table>
                 <thead>
                   <tr>
                     <!-- <th>ID</th> -->
@@ -34,10 +34,10 @@
                     </td>
                     <td>
                       <button data-tooltip="Update" @click="editBranch(branch)">
-                        <img src="https://cdn-icons-png.flaticon.com/512/1159/1159633.png" alt="Update">
+                        <img src="@/assets/edit_icon.png" alt="Update">
                       </button>
                       <button data-tooltip="Delete" @click="deleteBranch(branch)">
-                         <img src="https://cdn-icons-png.flaticon.com/512/1214/1214428.png" alt="Delete">
+                         <img src="@/assets/delete_icon.png" alt="Delete">
                       </button>
                     </td>
                   </tr>

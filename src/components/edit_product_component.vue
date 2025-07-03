@@ -19,7 +19,6 @@
                     :id="`name_${language.id}`"
                     :placeholder="`Enter Product Name in ${language.fullName}`"
                     v-model="form.names[language.id]"
-                    required
                   >
                 </div>
               </div>

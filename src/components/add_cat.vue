@@ -149,7 +149,7 @@
             </div>
 
             <!-- Category Image -->
-            <div class="form-row">
+            <!-- <div class="form-row">
               <div class="form-group col-md-12">
                 <label for="categoryImage">Category Image</label>
                 <input
@@ -166,7 +166,7 @@
                   style="max-height: 200px;"
                 >
               </div>
-            </div>
+            </div> -->
 
             <!-- Buttons -->
             <div class="form-row">

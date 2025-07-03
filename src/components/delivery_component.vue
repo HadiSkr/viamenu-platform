@@ -28,9 +28,9 @@
                                     <span class="light">Address: </span>
                                     <span class="customer-name heavy">{{ order.build }}, Floor {{ order.floor }}, Flat {{ order.flat }}</span>
                                 </div>
-                                <div class="opencard mt-1">
+                                <!-- <div class="opencard mt-1">
                                     <span>OPEN</span>
-                                </div>
+                                </div> -->
                             </div>
                         </div>
                     </div>

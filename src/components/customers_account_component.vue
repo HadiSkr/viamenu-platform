@@ -16,7 +16,7 @@
         </div>
         <div class="filter-options">
           <select v-model="statusFilter" @change="filterCustomers">
-            <option value="all">All Statuses</option>
+            <option value="all">All</option>
             <option value="active">Active</option>
             <option value="suspended">Suspended</option>
           </select>
@@ -46,33 +46,33 @@
               <td>{{ formatAddress(customer) }}</td>
               <td>{{ formatDate(customer.registration_date) }}</td>
               <td :class="customer.isSuspend ? 'status-suspended' : 'status-active'">
-                <span class="status-indicator" :class="customer.isSuspend ? 'suspended' : 'active'"></span>
+                <!-- <span class="status-indicator" :class="customer.isSuspend ? 'suspended' : 'active'"></span> -->
                 {{ customer.isSuspend ? 'Suspended' : 'Active' }}
               </td>
               <td :class="getBalanceClass(customer.balance)">
-                {{ formatCurrency(customer.balance) }}
+                {{ customer.balance}}
               </td>
               <td class="action-buttons">
                 <button 
                   class="btn-edit"
                   @click="handleEdit(customer)"
-                  data-tooltip="Edit  "
+                  data-tooltip="Edit"
                 >
-                  <i class="fas fa-user-edit"></i>
+                   <img src="@/assets/edit_icon.png" alt="Edit">
                 </button>
                 <button 
                   class="btn-invoice"
                   @click="handleCreateInvoice(customer)"
                   data-tooltip="Invoices"
                 >
-                  <i class="fas fa-file-invoice-dollar"></i>
+                   <img style="filter: invert(50%) sepia(100%) saturate(500%) hue-rotate(0deg);" src="@/assets/invoice.png" alt="Edit">
                 </button>
                 <button 
                   class="btn-payment"
                   @click="handleRecordPayment(customer)"
                   data-tooltip="Record Payment"
                 >
-                  <i class="fas fa-hand-holding-usd"></i>
+                  <i style="filter: invert(50%) sepia(100%) saturate(500%) hue-rotate(180deg);" class="fas fa-hand-holding-usd"></i>
                 </button>
               </td>
             </tr>
@@ -210,7 +210,7 @@
       formatCurrency(amount) {
         return new Intl.NumberFormat('en-US', {
           style: 'currency',
-          currency: 'USD'
+          currency: ''
         }).format(amount || 0);
       },
       getBalanceClass(balance) {
@@ -220,7 +220,7 @@
       handleEdit(customer) {
         this.$router.push({ 
           name: "EditAccComponent", 
-          params: { id: customer.id } 
+          params: { customerId: customer.id } 
         });
       },
       handleCreateInvoice(customer) {
@@ -230,10 +230,11 @@
         });
       },
       handleRecordPayment(customer) {
+        console.log(customer.id);
         this.$router.push({ 
-          name: "RecordPayment", 
+          name: "PaymentsComponent", 
           params: { customerId: customer.id },
-          query: { balance: customer.balance }
+          // query: { balance: customer.balance }
         });
       },
       viewTransactionHistory(customer) {
@@ -305,12 +306,12 @@
   }
   
   .status-active {
-    color: #28a745;
+    /* color: #28a745; */
     font-weight: 500;
   }
   
   .status-suspended {
-    color: #dc3545;
+    /* color: #dc3545; */
     font-weight: 500;
   }
   
@@ -322,21 +323,21 @@
     margin-right: 8px;
   }
   
-  .status-indicator.active {
+  /* .status-indicator.active {
     background-color: #28a745;
-  }
+  } */
   
-  .status-indicator.suspended {
+  /* .status-indicator.suspended {
     background-color: #dc3545;
   }
-  
+   */
   .positive-balance {
-    color: #28a745;
+    /* color: #28a745; */
     font-weight: 500;
   }
   
   .negative-balance {
-    color: #dc3545;
+    /* color: #dc3545; */
     font-weight: 500;
   }
   
@@ -347,6 +348,8 @@
   .action-buttons {
     display: flex;
     gap: 8px;
+    border-bottom: hidden;
+    border-right: hidden;
   }
   
   .action-buttons button {
@@ -372,7 +375,7 @@
     bottom: -35px;
     left: 50%;
     transform: translateX(-50%);
-    background-color: #343a40;
+    /* background-color: #343a40; */
     color: white;
     padding: 5px 10px;
     border-radius: 4px;
@@ -380,33 +383,55 @@
     white-space: nowrap;
     z-index: 10;
   }
-  
-  .btn-edit {
-    background-color: rgba(13, 110, 253, 0.1);
-    color: #0d6efd;
-  }
-  
+
   .btn-edit:hover {
-    background-color: rgba(13, 110, 253, 0.2);
-  }
-  
+transform: scale(1.2);
+opacity: .8;
+  } 
+   .action-buttons button {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: 4px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative; /* Required for tooltip */
+    }
+    .action-buttons button:hover {
+      transform: scale(1.05);
+    }
+    .action-buttons button:hover::after {
+      content: attr(data-tooltip);
+      position: absolute;
+      bottom: -25px;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: #333;
+      color: #fff;
+      padding: 5px;
+      border-radius: 4px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
   .btn-invoice {
-    background-color: rgba(108, 117, 125, 0.1);
+    /* background-color: rgba(108, 117, 125, 0.1); */
     color: #6c757d;
   }
   
   .btn-invoice:hover {
-    background-color: rgba(108, 117, 125, 0.2);
+    /* background-color: rgba(108, 117, 125, 0.2); */
   }
   
   .btn-payment {
-    background-color: rgba(40, 167, 69, 0.1);
+    /* background-color: rgba(40, 167, 69, 0.1); */
     color: #28a745;
   }
   
-  .btn-payment:hover {
+  /* .btn-payment:hover {
     background-color: rgba(40, 167, 69, 0.2);
-  }
+  } */
   
   .btn-history {
     background-color: rgba(255, 193, 7, 0.1);
@@ -487,4 +512,177 @@
       font-size: 12px;
     }
   }
+    
+  .modal {
+    z-index: 1050; 
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    opacity: 1 !important;
+  }
+  .modal * {
+    pointer-events: auto;
+  }
+  .modal-dialog {
+    pointer-events: auto;
+    z-index: 1051; 
+    max-width: 500px;
+    width: 100%;
+    
+  }
+
+  .add-table-btn {
+    float: right;
+    margin-bottom: 10px;
+    padding: 10px;
+    background-color: #4caf50;
+    color: white;
+    border: none;
+    cursor: pointer;
+    width: max-content;
+    border-radius: 5px;
+    margin-top: 0.5rem;
+  }
+
+  .searchbyphone {
+    margin-bottom: 15px;
+  }
+
+  .infobox {
+    position: relative;
+    flex: 1;
+  }
+
+  .fieldOuter input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid;
+    border-radius: 4px;
+    background-color: #f8f9fa;
+  }
+
+  .fieldOuter label {
+    position: absolute;
+    top: -10px;
+    left: 10px;
+    background-color: #f8f9fa;
+    padding: 0 5px;
+    font-size: 12px;
+    color: #495057;
+  }
+
+  .icon1 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    margin-left: 10px;
+    background-color: #f8f9fa;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  .icon1 svg {
+    width: 20px;
+    height: 20px;
+    fill: #495057;
+  }
+
+  .buttons {
+    margin-top: 20px;
+  }
+
+  .cancel, .submit {
+    padding: 10px 20px;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-left: 10px;
+  }
+
+  .cancel {
+    background-color: #f8f9fa;
+    color: #495057;
+  }
+
+  .submit {
+    background-color: #4caf50;
+    color: white;
+  }
+    .add-table-btn, .add-customer-btn {
+      float: right;
+      margin-right: 1rem;
+      margin-bottom: 10px;
+      padding: 10px;
+      background-color: #4caf50;
+      color: white;
+      border: none;
+      cursor: pointer;
+      width: max-content;
+      border-radius: 5px;
+      margin-top: 0.5rem;
+    }
+    .action-buttons {
+      display: flex;
+      gap: 8px;
+      position: relative; /* Required for tooltip positioning */
+    }
+    .action-buttons button {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: 4px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative; /* Required for tooltip */
+    }
+    .action-buttons button:hover {
+      transform: scale(1.05);
+    }
+    .action-buttons button:hover::after {
+      content: attr(data-tooltip);
+      position: absolute;
+      bottom: -25px;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: #333;
+      color: #fff;
+      padding: 5px;
+      border-radius: 4px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .action-buttons button img {
+      width: 20px;
+      height: 20px;
+    }
+    /* Status colors */
+    .text-success {
+      color: #28a745;
+    }
+    .text-danger {
+      color: #dc3545;
+    }
+    .text-muted {
+      color: #6c757d;
+      font-style: italic;
+    }
+    /* Button colors */
+    .delete-btn img {
+      filter: invert(20%) sepia(100%) saturate(500%) hue-rotate(300deg);
+    }
+    .suspend-btn {
+      color: #dc3545;
+    }
+    .activate-btn {
+      color: #28a745;
+    }
   </style>
