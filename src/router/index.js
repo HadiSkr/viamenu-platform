@@ -53,9 +53,12 @@ import MergeTableComponent from '../components/merge_table_component.vue';
 import SplitTableComponent from '../components/split_table_component.vue'; 
 import BillsComponent from '../components/bills_component.vue'; 
 import PaymentsComponent from '../components/RecordPayment_component.vue'; 
+<<<<<<< HEAD
 import LanguageComponent from '../components/language_component.vue'; 
 import AddLanguageComponent from '../components/add_language_component.vue'; 
 import EditLanguageComponent from '../components/edit_language_component.vue'; 
+=======
+>>>>>>> b9a92b5e7402030c517b631386831a05d5b00e7e
 
 const routes = [
   {
@@ -340,6 +343,7 @@ const routes = [
     name: 'PaymentsComponent',
     component: PaymentsComponent, 
   },
+<<<<<<< HEAD
     {
     path: '/languages', 
     name: 'LanguageComponent',
@@ -356,6 +360,8 @@ const routes = [
     component: EditLanguageComponent, 
     
   },
+=======
+>>>>>>> b9a92b5e7402030c517b631386831a05d5b00e7e
 ];
 
 const router = createRouter({
