@@ -10,7 +10,6 @@
       <table id="deliveryCompanyTable">
         <thead>
           <tr>
-            <!-- <th>ID</th> -->
             <th>Name (English)</th>
             <th>Name (Arabic)</th>
             <th>Status</th>
@@ -48,6 +47,13 @@
                   :alt="company.is_active ? 'Deactivate' : 'Activate'"
                 >
                 {{ company.is_active ? '' : '' }}
+              </button>
+                <button 
+                class="btn-payment"
+                @click="handleRecordPayment(company)"
+                data-tooltip="Record Payment"
+              >
+                <i style="filter: invert(50%) sepia(100%) saturate(500%) hue-rotate(180deg);" class="fas fa-hand-holding-usd"></i>
               </button>
             </td>
           </tr>
@@ -214,7 +220,13 @@
       this.$root.isLoading = false;
       this.loading = false;
     }
-      }
+      },
+       handleRecordPayment(customer) {
+      this.$router.push({ 
+        name: "PaymentsComponent", 
+        params: { customerId: customer.customerId },
+      });
+    },
     },
   };
   </script>
@@ -230,6 +242,7 @@
     cursor: pointer;
     width: max-content;
     border-radius: 5px;
+    margin-right: .5rem;
     margin-top: 0.5rem;
   }
   .action-buttons {

@@ -151,14 +151,57 @@ export default {
     font-weight: 600;
 }
 
-.light {
-    color: #666;
-    font-size: 0.9em;
-}
-
 .cards-container {
     display: flex;
     flex-wrap: wrap;
     padding: 10px;
+}
+.order-no, 
+.customer, 
+.amount {
+    position: relative;
+    padding-bottom: 12px;
+    margin-bottom: 8px;
+}
+
+.order-no::after,
+.customer::after,
+.amount::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 10%;
+    right: 10%;
+    height: 1px;
+    background-color: #e0e0e0; /* Light gray divider */
+}
+
+/* Optional: Add some spacing adjustments */
+.customer, .amount, .driver {
+    margin-top: 12px;
+}
+
+/* Keep your existing styles */
+.delivery-cards {
+    width: 250px; 
+    height: 300px; 
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    margin: 10px;
+    overflow: hidden; 
+    display: flex;
+    flex-direction: column;
+}
+
+.card-scrollable-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+    justify-content: space-around;
+    overflow-x: hidden;
 }
 </style>

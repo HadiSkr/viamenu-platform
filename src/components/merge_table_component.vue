@@ -3,7 +3,11 @@
       <!-- header -->
       <PosAppHeader />
 
-  
+  <div class="back-btn-container ml-4 mt-2">
+        <button class="btn btn-secondary" @click="goBack">
+          <i class="fas fa-arrow-left"></i> Back
+        </button>
+      </div>
       <!-- main box -->
       <div class="main_box">
         <div class="left_panel dineintables ml-4">
@@ -101,7 +105,8 @@
                                         </svg>
                                     </div>
                   <div class="table-number textcenter">
-                    <span>{{ mainTableId }}</span>
+                     <span style="display: block;">{{ maintablename }}</span>
+                      <span style="display: block;">{{ maintableprice }}</span>
                   </div>
                 </div>
               </div>
@@ -110,11 +115,13 @@
 
             <div class="tables d-flex flex-row flex-wrap align-content-start">
               <!-- Dynamic table cards based on API data -->
+              
               <div v-for="order in orders" :key="order.id" 
                    class="table-cards p-2" 
                    @click="combineOrders(order.id)"
-                   :class="{'green': order.tablesold === 0, 'red': order.tablesold === 1}">
-                <div class="d-flex flex-column align-items-center">
+                   :class="{'green': order.tablesold === 0, 'red': order.tablesold === 1}"
+                   >
+                <div  class="d-flex flex-column align-items-center">
                     <div class="symbol">
                                         <svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 512 512" style="enable-background:new 0 0 512 512;" xml:space="preserve">
                                          <image style="overflow:visible;" width="512" height="512" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAYAAAD0eNT6AAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJ
@@ -201,7 +208,8 @@
                                         </svg>
                                     </div>
                   <div class="table-number textcenter">
-                    <span>{{ order.tableId }}</span>
+                     <span style="display: block;">{{ order.table_name }}</span>
+                      <span style="display: block;">{{ order.totalPrice }}</span>
                   </div>
                 </div>
               </div>
@@ -221,6 +229,8 @@ export default {
       totalTables: 0,
       availableTables: 0,
       busyTables: 0,
+      maintablename: '',
+      maintableprice: '',
       mainOrderId: 0,
       mainTableId: 0,
       reservedTables: 0,
@@ -228,6 +238,10 @@ export default {
     };
   },
   methods: {
+    goBack() {
+      this.$router.go(-1);
+     
+    },
     toggleMenu() {
       this.menuVisible = !this.menuVisible;
     },
@@ -256,6 +270,14 @@ export default {
         const data = await response.json();
         if (data.status && data.data) {
           this.orders = data.data;
+          
+          const mainOrders = this.orders.filter(order => order.id == this.mainOrderId);
+          console.log(mainOrders);
+          if (mainOrders.length > 0) {
+  this.maintablename = mainOrders[0].table_name;
+  this.maintableprice = mainOrders[0].grand_total;
+}
+this.orders = this.orders.filter(order => order.id != this.mainOrderId);
           this.calculateTableStats();
         }
       } catch (error) {

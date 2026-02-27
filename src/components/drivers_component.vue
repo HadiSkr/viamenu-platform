@@ -220,6 +220,7 @@
   }
   .add-driver-btn {
     float: right;
+    margin-right: .5rem;
     margin-bottom: 10px;
     padding: 10px;
     background-color: #4caf50;

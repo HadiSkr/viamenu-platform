@@ -103,6 +103,10 @@
                   <span class="light">Order #: </span>
                   <span class="order-id heavy">{{ order.id }}</span>
                 </div>
+                <div v-if="order.customerName" class="order-no">
+                  <span class="light">Customer </span>
+                  <span class="order-id heavy">{{ order.customerName }}</span>
+                </div>
                 <div class="amount mt-2">
                   <span class="light">Amount: </span>
                   <span class="amount-value heavy">{{ order.totalPay }} AED</span>

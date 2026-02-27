@@ -40,6 +40,25 @@
                   <input type="password" class="form-control" id="password_confirmation" v-model="form.password_confirmation" placeholder="Confirm New Password">
                 </div>
               </div>
+
+              <!-- Language Selection -->
+                  <div class="form-row">
+                    <div class="form-group col-md-12">
+                      <label>Default Language</label>
+                      <div class="form-check">
+                        <input class="form-check-input" type="radio" id="english" v-model="form.language" value="english">
+                        <label class="form-check-label" for="english">English</label>
+                      </div>
+                      <div class="form-check">
+                        <input class="form-check-input" type="radio" id="french" v-model="form.language" value="french">
+                        <label class="form-check-label" for="french">French</label>
+                      </div>
+                      <div class="form-check">
+                        <input class="form-check-input" type="radio" id="arabic" v-model="form.language" value="arabic">
+                        <label class="form-check-label" for="arabic">Arabic</label>
+                      </div>
+                    </div>
+                  </div>
   
               <!-- Buttons -->
               <div class="form-row">
@@ -61,12 +80,13 @@
   export default {
     data() {
       return {
-        form: {
-          name: '',
-          email: '',
-          password: '',
-          password_confirmation: '',
-        },
+         form: {
+      name: '',
+      email: '',
+      password: '',
+      password_confirmation: '',
+      language: 'english' 
+    },
         currentDate: '',
         currentTime: '',
         userId: null, 

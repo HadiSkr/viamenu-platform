@@ -206,7 +206,7 @@ export default {
   left: 0;
   z-index: 1050;
   display: block;
-  overflow: hidden;
+  overflow: scroll;
   outline: 0;
 }
 

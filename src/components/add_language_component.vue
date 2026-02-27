@@ -34,6 +34,32 @@
               </div>
             </div>
 
+            <!-- Sequence -->
+            <div class="form-row">
+              <div class="form-group col-md-12">
+                <label for="sequence">Sequence</label>
+                <div class="searchbyphone d-flex flex-row">
+                  <div class="infobox fieldOuter w-100">
+                    <input
+                      type="number"
+                      class="form-control"
+                      id="sequence"
+                      placeholder="Enter sequence (e.g., 2, 3)"
+                      v-model.number="form.sequence" 
+                      ref="sequence"
+                      required
+                      min="1" 
+                    >
+                  </div>
+                  <span class="icon1 icon2" @click="openKeypad('sequence')">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512">
+                      <!-- Keyboard icon SVG -->
+                    </svg>
+                  </span>
+                </div>
+              </div>
+            </div>
+
             <!-- Short Name -->
             <div class="form-row">
               <div class="form-group col-md-12">
@@ -65,14 +91,30 @@
               <div class="form-group col-md-12">
                 <label for="direction">Text Direction</label>
                 <select
-  class="form-control"
-  id="direction"
-  v-model="form.direction"
-  required
->
-  <option value="1">Right-to-Left (RTL)</option>
-  <option value="0">Left-to-Right (LTR)</option>
-</select>
+                  class="form-control"
+                  id="direction"
+                  v-model="form.direction"
+                  required
+                >
+                  <option value="1">Right-to-Left (RTL)</option>
+                  <option value="0">Left-to-Right (LTR)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Download Template -->
+            <div class="form-row">
+              <div class="form-group col-md-12">
+                <button 
+                  type="button" 
+                  class="btn btn-template"
+                  @click="downloadTemplate"
+                >
+                  <i class="fas fa-download"></i> Download Translation Template
+                </button>
+                <small class="form-text text-muted">
+                  Download the template file to prepare your translations
+                </small>
               </div>
             </div>
 
@@ -155,7 +197,8 @@ export default {
       form: {
         fullName: '',
         shortName: '',
-        direction: '2',
+        sequence: '',
+        direction: '0',
         languageFile: null,
         isDefault: false,
         isActive: true,
@@ -173,73 +216,102 @@ export default {
     });
   },
   methods: {
-   async submitForm() {
-  try {
-    this.$root.isLoading = true;
-    
-    const token = localStorage.getItem('authToken');
-    
-    // First check if language with this shortName already exists
-    const checkResponse = await fetch(`${this.$BASE_API_URL}/api/languages`, {
-      headers: {
-        Authorization: `Bearer ${token}`
+    async downloadTemplate() {
+      try {
+        this.$root.isLoading = true;
+        const token = localStorage.getItem('authToken');
+        const url = `${this.$BASE_API_URL}/files/translation_file.xlsx`;
+        
+        const response = await fetch(url, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        if (!response.ok) {
+          throw new Error('Failed to download template');
+        }
+
+        const blob = await response.blob();
+        const downloadUrl = window.URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = downloadUrl;
+        link.setAttribute('download', 'translation_template.xlsx');
+        document.body.appendChild(link);
+        link.click();
+        
+        link.parentNode.removeChild(link);
+        window.URL.revokeObjectURL(downloadUrl);
+        
+        this.$toast.success('Template downloaded successfully');
+      } catch (error) {
+        console.error('Error downloading template:', error);
+        this.$toast.error('Failed to download template');
+      } finally {
+        this.$root.isLoading = false;
       }
-    });
+    },
+    async submitForm() {
+      try {
+        this.$root.isLoading = true;
+        const token = localStorage.getItem('authToken');
+        
+        const checkResponse = await fetch(`${this.$BASE_API_URL}/api/languages`, {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        });
 
-    if (!checkResponse.ok) {
-      throw new Error('Failed to check existing languages');
-    }
+        if (!checkResponse.ok) {
+          throw new Error('Failed to check existing languages');
+        }
 
-    const checkData = await checkResponse.json();
-    
-    // Check if the shortName already exists in the returned data
-    const languageExists = checkData.data.some(
-      lang => lang.shortName.toLowerCase() === this.form.shortName.toLowerCase()
-    );
+        const checkData = await checkResponse.json();
+        const languageExists = checkData.data.some(
+          lang => lang.shortName.toLowerCase() === this.form.shortName.toLowerCase()
+        );
 
-    if (languageExists) {
-      this.$toast.error('A language with this short code already exists');
-      return;
-    }
+        if (languageExists) {
+          this.$toast.error('A language with this short code already exists');
+          return;
+        }
 
-    // Prepare form data
-    const formData = new FormData();
-    formData.append('fullName', this.form.fullName);
-    formData.append('shortName', this.form.shortName);
-    formData.append('direction', this.form.direction === '2' ? '0' : '1'); 
-    formData.append('isDefault', this.form.isDefault ? '1' : '0');
-    formData.append('isSuspend', this.form.isActive ? '0' : '1');
-    formData.append('branchId', this.form.branchId);
-    
-    if (this.form.languageFile) {
-      formData.append('languageFile', this.form.languageFile);
-    }
+        const formData = new FormData();
+        formData.append('fullName', this.form.fullName);
+        formData.append('shortName', this.form.shortName);
+        formData.append('sequence', this.form.sequence);
+        formData.append('direction', this.form.direction === '1' ? '1' : '0');
+        formData.append('isDefault', this.form.isDefault ? '1' : '0');
+        formData.append('isSuspend', this.form.isActive ? '0' : '1');
+        formData.append('branchId', this.form.branchId);
+        
+        if (this.form.languageFile) {
+          formData.append('languageFile', this.form.languageFile);
+        }
 
-    // Submit the form
-    const response = await fetch(`${this.$BASE_API_URL}/api/languages`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${token}`
-      },
-      body: formData
-    });
+        const response = await fetch(`${this.$BASE_API_URL}/api/languages`, {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${token}`
+          },
+          body: formData
+        });
 
-    const responseData = await response.json();
-    
-    if (response.ok && responseData.status) {
-      this.$toast.success(responseData.message || 'Language added successfully!');
-      this.$router.go(-1);
-
-    } else {
-      throw new Error(responseData.message || 'Failed to add language');
-    }
-  } catch (error) {
-    console.error('Error submitting form:', error);
-    this.$toast.error(error.message || 'An error occurred. Please try again.');
-  } finally {
-    this.$root.isLoading = false;
-  }
-},
+        const responseData = await response.json();
+        
+        if (response.ok && responseData.status) {
+          this.$toast.success(responseData.message || 'Language added successfully!');
+          this.$router.go(-1);
+        } else {
+          throw new Error(responseData.message || 'Failed to add language');
+        }
+      } catch (error) {
+        console.error('Error submitting form:', error);
+        this.$toast.error(error.message || 'An error occurred. Please try again.');
+      } finally {
+        this.$root.isLoading = false;
+      }
+    },
     handleFileUpload(event) {
       const file = event.target.files[0];
       if (file && file.type === 'application/json') {
@@ -282,7 +354,6 @@ export default {
 </script>
 
 <style scoped>
-/* Reuse the same styles from your category component */
 .searchbyphone {
   position: relative;
 }
@@ -326,5 +397,30 @@ export default {
 .btn-primary:hover {
   background-color: #3e8e41;
   border-color: #3e8e41;
+}
+
+.btn-template {
+  background-color: #17a2b8;
+  color: white;
+  padding: 8px 16px;
+  border-radius: 4px;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.btn-template:hover {
+  background-color: #138496;
+}
+
+.btn-template i {
+  margin-right: 8px;
+}
+
+.form-text.text-muted {
+  display: block;
+  margin-top: 5px;
+  font-size: 0.875em;
+  color: #6c757d;
 }
 </style>

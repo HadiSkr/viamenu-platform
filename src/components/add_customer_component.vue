@@ -1,17 +1,18 @@
 <template>
   <div class="class-1">
     <!-- Header -->
+    <div v-if="!fromPos">
     <app-header />
-
+</div>
     <!-- Customer Form -->
     <div class="container mt-4">
       <div class="row">
         <div class="col-12">
-          <h2>New Customer</h2>
+          <!-- <h2>New Customer</h2> -->
           <form @submit.prevent="handleRegister">
             <!-- Name Input -->
             <div class="form-row">
-              <div class="form-group col-md-12">
+              <div class=" col-md-12">
                 <label for="name">Name</label>
                 <div class="searchbyphone d-flex flex-row">
                   <div class="infobox fieldOuter w-100">
@@ -36,7 +37,7 @@
 
             <!-- Phone Number Input -->
             <div class="form-row">
-              <div class="form-group col-md-12">
+              <div class=" col-md-12">
                 <label for="number">Phone Number</label>
                 <div class="searchbyphone d-flex flex-row">
                   <div class="infobox fieldOuter w-100">
@@ -61,8 +62,8 @@
             </div>
 
             <!-- Credit Checkbox -->
-            <div class="form-row">
-              <div class="form-group col-md-12">
+            <!-- <div class="form-row">
+              <div class=" col-md-12">
                 <div class="form-check">
                   <input
                     class="form-check-input"
@@ -73,11 +74,11 @@
                   <label class="form-check-label" for="credit">Credit Customer</label>
                 </div>
               </div>
-            </div>
+            </div> -->
 
             <!-- Balance Input (shown only if credit is true) -->
             <div class="form-row" v-if="form.credit">
-              <div class="form-group col-md-12">
+              <div class=" col-md-12">
                 <label for="balance">Balance</label>
                 <div class="searchbyphone d-flex flex-row">
                   <div class="infobox fieldOuter w-100">
@@ -104,7 +105,7 @@
             <div class="address-section">
               <h5>Primary Address</h5>
               <div class="form-row">
-                <div class="form-group col-md-12">
+                <div class=" col-md-12">
                   <label for="title1">Address Title</label>
                   <div class="searchbyphone d-flex flex-row">
                     <div class="infobox fieldOuter w-100">
@@ -128,7 +129,7 @@
               </div>
 
               <div class="form-row">
-                <div class="form-group col-md-12">
+                <div class=" col-md-12">
                   <label for="area1">Area</label>
                   <div class="searchbyphone d-flex flex-row">
                     <div class="infobox fieldOuter w-100">
@@ -152,7 +153,7 @@
               </div>
 
               <div class="form-row">
-                <div class="form-group col-md-12">
+                <div class=" col-md-12">
                   <label for="street1">Street</label>
                   <div class="searchbyphone d-flex flex-row">
                     <div class="infobox fieldOuter w-100">
@@ -176,7 +177,7 @@
               </div>
 
               <div class="form-row">
-                <div class="form-group col-md-12">
+                <div class=" col-md-12">
                   <label for="build1">Building</label>
                   <div class="searchbyphone d-flex flex-row">
                     <div class="infobox fieldOuter w-100">
@@ -200,7 +201,7 @@
               </div>
 
               <div class="form-row">
-                <div class="form-group col-md-12">
+                <div class=" col-md-12">
                   <label for="floor1">Floor</label>
                   <div class="searchbyphone d-flex flex-row">
                     <div class="infobox fieldOuter w-100">
@@ -224,7 +225,7 @@
               </div>
 
               <div class="form-row">
-                <div class="form-group col-md-12">
+                <div class=" col-md-12">
                   <label for="flat1">Flat</label>
                   <div class="searchbyphone d-flex flex-row">
                     <div class="infobox fieldOuter w-100">
@@ -246,13 +247,36 @@
                   </div>
                 </div>
               </div>
+              <div class="form-row">
+                <div class=" col-md-12">
+                  <label for="link1">link</label>
+                  <div class="searchbyphone d-flex flex-row">
+                    <div class="infobox fieldOuter w-100">
+                      <input
+                        type="text"
+                        class="form-control"
+                        id="link1"
+                        placeholder="Enter location link"
+                        v-model="form.addresses[0].link"
+                        ref="link1"
+                      >
+                    </div>
+                    <span class="icon1 icon2" @click="openKeypad('link1')">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M14 1a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h12zM2 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2H2z"/>
+                            <path d="M4.5 10.5a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 0 1H5a.5.5 0 0 1-.5-.5zm0-3a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 0 1H5a.5.5 0 0 1-.5-.5zm0-3a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 0 1H5a.5.5 0 0 1-.5-.5zm-3 6a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 0 1H2a.5.5 0 0 1-.5-.5zm0-3a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 0 1H2a.5.5 0 0 1-.5-.5zm0-3a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 0 1H2a.5.5 0 0 1-.5-.5z"/>
+                        </svg>
+                    </span>
+                  </div>
+                </div>
+              </div>
             </div>
 
             <!-- Additional Address 2 -->
             <div class="address-section" v-if="showAddress2">
               <h5>Additional Address 2</h5>
               <div class="form-row">
-                <div class="form-group col-md-12">
+                <div class=" col-md-12">
                   <label for="title2">Address Title</label>
                   <div class="searchbyphone d-flex flex-row">
                     <div class="infobox fieldOuter w-100">
@@ -276,7 +300,7 @@
               </div>
 
               <div class="form-row">
-                <div class="form-group col-md-12">
+                <div class=" col-md-12">
                   <label for="area2">Area</label>
                   <div class="searchbyphone d-flex flex-row">
                     <div class="infobox fieldOuter w-100">
@@ -300,7 +324,7 @@
               </div>
 
               <div class="form-row">
-                <div class="form-group col-md-12">
+                <div class=" col-md-12">
                   <label for="street2">Street</label>
                   <div class="searchbyphone d-flex flex-row">
                     <div class="infobox fieldOuter w-100">
@@ -324,7 +348,7 @@
               </div>
 
               <div class="form-row">
-                <div class="form-group col-md-12">
+                <div class=" col-md-12">
                   <label for="build2">Building</label>
                   <div class="searchbyphone d-flex flex-row">
                     <div class="infobox fieldOuter w-100">
@@ -348,7 +372,7 @@
               </div>
 
               <div class="form-row">
-                <div class="form-group col-md-12">
+                <div class=" col-md-12">
                   <label for="floor2">Floor</label>
                   <div class="searchbyphone d-flex flex-row">
                     <div class="infobox fieldOuter w-100">
@@ -372,7 +396,7 @@
               </div>
 
               <div class="form-row">
-                <div class="form-group col-md-12">
+                <div class=" col-md-12">
                   <label for="flat2">Flat</label>
                   <div class="searchbyphone d-flex flex-row">
                     <div class="infobox fieldOuter w-100">
@@ -394,13 +418,36 @@
                   </div>
                 </div>
               </div>
+               <div class="form-row">
+                <div class=" col-md-12">
+                  <label for="link2">link</label>
+                  <div class="searchbyphone d-flex flex-row">
+                    <div class="infobox fieldOuter w-100">
+                      <input
+                        type="text"
+                        class="form-control"
+                        id="link2"
+                        placeholder="Enter location link"
+                        v-model="form.addresses[1].link"
+                        ref="link2"
+                      >
+                    </div>
+                    <span class="icon1 icon2" @click="openKeypad('link2')">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M14 1a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h12zM2 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2H2z"/>
+                            <path d="M4.5 10.5a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 0 1H5a.5.5 0 0 1-.5-.5zm0-3a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 0 1H5a.5.5 0 0 1-.5-.5zm0-3a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 0 1H5a.5.5 0 0 1-.5-.5zm-3 6a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 0 1H2a.5.5 0 0 1-.5-.5zm0-3a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 0 1H2a.5.5 0 0 1-.5-.5zm0-3a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 0 1H2a.5.5 0 0 1-.5-.5z"/>
+                        </svg>
+                    </span>
+                  </div>
+                </div>
+              </div>
             </div>
 
             <!-- Additional Address 3 -->
             <div class="address-section" v-if="showAddress3">
               <h5>Additional Address 3</h5>
               <div class="form-row">
-                <div class="form-group col-md-12">
+                <div class=" col-md-12">
                   <label for="title3">Address Title</label>
                   <div class="searchbyphone d-flex flex-row">
                     <div class="infobox fieldOuter w-100">
@@ -424,7 +471,7 @@
               </div>
 
               <div class="form-row">
-                <div class="form-group col-md-12">
+                <div class=" col-md-12">
                   <label for="area3">Area</label>
                   <div class="searchbyphone d-flex flex-row">
                     <div class="infobox fieldOuter w-100">
@@ -448,7 +495,7 @@
               </div>
 
               <div class="form-row">
-                <div class="form-group col-md-12">
+                <div class=" col-md-12">
                   <label for="street3">Street</label>
                   <div class="searchbyphone d-flex flex-row">
                     <div class="infobox fieldOuter w-100">
@@ -472,7 +519,7 @@
               </div>
 
               <div class="form-row">
-                <div class="form-group col-md-12">
+                <div class=" col-md-12">
                   <label for="build3">Building</label>
                   <div class="searchbyphone d-flex flex-row">
                     <div class="infobox fieldOuter w-100">
@@ -496,7 +543,7 @@
               </div>
 
               <div class="form-row">
-                <div class="form-group col-md-12">
+                <div class=" col-md-12">
                   <label for="floor3">Floor</label>
                   <div class="searchbyphone d-flex flex-row">
                     <div class="infobox fieldOuter w-100">
@@ -520,7 +567,7 @@
               </div>
 
               <div class="form-row">
-                <div class="form-group col-md-12">
+                <div class=" col-md-12">
                   <label for="flat3">Flat</label>
                   <div class="searchbyphone d-flex flex-row">
                     <div class="infobox fieldOuter w-100">
@@ -542,11 +589,34 @@
                   </div>
                 </div>
               </div>
+               <div class="form-row">
+                <div class=" col-md-12">
+                  <label for="link3">link</label>
+                  <div class="searchbyphone d-flex flex-row">
+                    <div class="infobox fieldOuter w-100">
+                      <input
+                        type="text"
+                        class="form-control"
+                        id="link3"
+                        placeholder="Enter location link"
+                        v-model="form.addresses[2].link"
+                        ref="link3"
+                      >
+                    </div>
+                    <span class="icon1 icon2" @click="openKeypad('link3')">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M14 1a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h12zM2 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2H2z"/>
+                            <path d="M4.5 10.5a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 0 1H5a.5.5 0 0 1-.5-.5zm0-3a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 0 1H5a.5.5 0 0 1-.5-.5zm0-3a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 0 1H5a.5.5 0 0 1-.5-.5zm-3 6a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 0 1H2a.5.5 0 0 1-.5-.5zm0-3a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 0 1H2a.5.5 0 0 1-.5-.5zm0-3a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 0 1H2a.5.5 0 0 1-.5-.5z"/>
+                        </svg>
+                    </span>
+                  </div>
+                </div>
+              </div>
             </div>
 
             <!-- Add Address Button -->
             <div class="form-row" v-if="!showAddress3">
-              <div class="form-group col-md-12 text-center">
+              <div class=" col-md-12 text-center">
                 <button
                   type="button"
                   class="btn btn-outline-secondary"
@@ -559,9 +629,9 @@
 
             <!-- Form Buttons -->
             <div class="form-row">
-              <div class="form-group col-12 d-flex justify-content-between">
+              <div class=" col-12 d-flex justify-content-between">
                 <button type="button" class="btn btn-secondary" @click="clearForm">Cancel</button>
-                <button type="submit" class="btn btn-primary">Submit</button>
+                <button type="" class="btn btn-primary">Save</button>
               </div>
             </div>
           </form>
@@ -594,6 +664,12 @@ export default {
     Keypad,
     NumericKeypad
   },
+  props: {
+  fromPos: {
+    type: Boolean,
+    default: false
+  }
+},
   data() {
     return {
       form: {
@@ -608,6 +684,7 @@ export default {
             street: '',
             build: '',
             floor: '',
+            link: '',
             flat: ''
           },
           {
@@ -616,6 +693,7 @@ export default {
             street: '',
             build: '',
             floor: '',
+            link: '',
             flat: ''
           },
           {
@@ -624,6 +702,7 @@ export default {
             street: '',
             build: '',
             floor: '',
+            link: '',
             flat: ''
           }
         ]
@@ -671,6 +750,7 @@ export default {
             street: '',
             build: '',
             floor: '',
+            link: '',
             flat: ''
           },
           {
@@ -679,6 +759,7 @@ export default {
             street: '',
             build: '',
             floor: '',
+            link: '',
             flat: ''
           },
           {
@@ -687,6 +768,7 @@ export default {
             street: '',
             build: '',
             floor: '',
+            link: '',
             flat: ''
           }
         ]
@@ -743,18 +825,21 @@ export default {
         build1: 'addresses.0.build',
         floor1: 'addresses.0.floor',
         flat1: 'addresses.0.flat',
+        link1: 'addresses.0.link',
         title2: 'addresses.1.title',
         area2: 'addresses.1.area',
         street2: 'addresses.1.street',
         build2: 'addresses.1.build',
         floor2: 'addresses.1.floor',
         flat2: 'addresses.1.flat',
+        link2: 'addresses.1.link',
         title3: 'addresses.2.title',
         area3: 'addresses.2.area',
         street3: 'addresses.2.street',
         build3: 'addresses.2.build',
         floor3: 'addresses.2.floor',
-        flat3: 'addresses.2.flat'
+        flat3: 'addresses.2.flat',
+        link3: 'addresses.2.link',
       };
       
       return mapping[inputName];
@@ -776,49 +861,67 @@ export default {
       document.body.classList.remove('modal-open');
       document.body.style.paddingRight = '';
     },
-    async handleRegister() {
-      const addressesToSend = this.form.addresses.filter((addr, index) => {
-        if (index === 0) return true;
-        return addr.title || addr.area || addr.street || addr.build || addr.floor || addr.flat;
-      });
-      
-      const payload = {
-        name: this.form.name,
-        phone: this.form.phone,
-        registration_date: new Date().toISOString().split('T')[0],
-        credit: this.form.credit,
-        balance: Number(this.form.balance) || 0,
-        addresses: addressesToSend
-      };
-      
-      try {
-        this.$root.isLoading = true; 
-        const token = localStorage.getItem('authToken');
+   async handleRegister() {
+  const addressesToSend = this.form.addresses.filter((addr, index) => {
+    if (index === 0) return true;
+    return addr.title || addr.area || addr.street || addr.build || addr.floor || addr.flat || addr.link;
+  });
+  
+  const payload = {
+    name: this.form.name,
+    phone: this.form.phone,
+    registration_date: new Date().toISOString().split('T')[0],
+    credit: this.form.credit,
+    balance: Number(this.form.balance) || 0,
+    addresses: addressesToSend
+  };
+  
+  try {
+    this.$root.isLoading = true; 
+    const token = localStorage.getItem('authToken');
 
-        const response = await fetch(`${this.$BASE_API_URL}/api/customers`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify(payload),
-        });
+    const response = await fetch(`${this.$BASE_API_URL}/api/customers`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(payload),
+    });
 
-        const data = await response.json();
+    const data = await response.json();
 
-        if (response.ok) {
-          this.$toast.success('Registration successful!');
-          this.$router.push('/customers');
-        } else {
-          this.$toast.error('Registration failed: ' + (data.message || 'Unknown error'));
-        }
-      } catch (error) {
-        console.error('Error:', error);
-        this.$toast.error('An error occurred. Please try again.');
-      } finally {
-        this.$root.isLoading = false;
+    if (response.ok) {
+      this.$toast.success('Registration successful!');
+      this.$emit('customer-added', );
+      // Check if we came from POS and redirect accordingly
+      if (this.fromPos) {
+        // this.$router.push('/pos');
+      } else {
+        this.$router.push('/customers');
       }
+    } else {
+      // Handle validation errors
+      let errorMessage = data.message || 'Registration failed';
+      this.$emit('cancel');
+      if (data.errors) {
+        const firstErrorKey = Object.keys(data.errors)[0];
+        if (firstErrorKey && data.errors[firstErrorKey][0]) {
+          errorMessage = data.errors[firstErrorKey][0];
+        }
+      } else if (data.error?.message) {
+        errorMessage = data.error.message;
+      }
+      
+      this.$toast.error(errorMessage);
     }
+  } catch (error) {
+    console.error('Error:', error);
+    this.$toast.error('An error occurred. Please try again.');
+  } finally {
+    this.$root.isLoading = false;
+  }
+}
   }
 };
 </script>

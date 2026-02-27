@@ -2,7 +2,7 @@ import axios from 'axios'
 import store from '../store'
 
 const http = axios.create({
-  baseURL: 'https://viamenu1.via-app.ca'
+  baseURL: 'https://ver2.viamenus.com'
 })
 
 http.interceptors.request.use(config => {

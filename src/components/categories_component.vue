@@ -379,6 +379,7 @@ tr.child-row{
   width: max-content;
   border-radius: 5px;
   margin-top: .5rem;
+  margin-right: .5rem;
 }
 .action-buttons button {
   background: none;

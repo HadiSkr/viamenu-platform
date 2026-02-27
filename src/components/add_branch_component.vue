@@ -6,12 +6,12 @@
       <div class="container mt-4">
         <div class="row">
           <div class="col-12">
-            <h2>Create New Branch</h2>
+            <h2>craete_new_branch</h2>
             <form @submit.prevent="handleCreateBranch">
               <!-- Name Input -->
               <div class="form-row">
                 <div class="form-group col-md-12">
-                  <label for="name">Branch Name</label>
+                  <label for="name">branch_name</label>
                   <input type="text" class="form-control" id="name" v-model="form.name" placeholder="Enter Branch Name" required>
                 </div>
               </div>
@@ -35,7 +35,7 @@
               <!-- ERP Customer Name Input -->
               <div class="form-row">
                 <div class="form-group col-md-12">
-                  <label for="ERP_CustomerName">ERP Customer Name</label>
+                  <label for="ERP_CustomerName">erp_customer_name</label>
                   <input type="text" class="form-control" id="ERP_CustomerName" v-model="form.ERP_CustomerName" placeholder="Enter ERP Customer Name">
                 </div>
               </div>
@@ -45,7 +45,7 @@
                 <div class="form-group col-md-12">
                   <div class="form-check">
                     <input type="checkbox" class="form-check-input" id="isPOS" v-model="form.isPOS">
-                    <label class="form-check-label" for="isPOS">Is POS</label>
+                    <label class="form-check-label" for="isPOS">is_pos</label>
                   </div>
                 </div>
               </div>
@@ -53,10 +53,10 @@
               <!-- Suspended Status Input -->
               <div class="form-row">
                 <div class="form-group col-md-12">
-                  <label for="isSuspend">Status</label>
+                  <label for="isSuspend">status</label>
                   <select class="form-control" id="isSuspend" v-model="form.isSuspend" required>
-                    <option value="0">Active</option>
-                    <option value="1">Suspended</option>
+                    <option value="0">active</option>
+                    <option value="1">suspended</option>
                   </select>
                 </div>
               </div>
@@ -65,7 +65,7 @@
               <div class="form-row">
                 <div class="form-group col-12 d-flex justify-content-between">
                   <button type="button" class="btn btn-secondary" @click="clearForm">Cancel</button>
-                  <button type="submit" class="btn btn-primary">Create Branch</button>
+                  <button type="submit" class="btn btn-primary">create_branch</button>
                 </div>
               </div>
             </form>

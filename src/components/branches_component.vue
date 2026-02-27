@@ -1,15 +1,14 @@
 <template>
     <div class="class-1">
       <!-- Header -->
-      <AppHeader />
+      <AppHeader title="Branches"/>
   
       <!-- Branches Section -->
       <div class=" mt-4">
         <div class="row">
           <div class="col-12">
-            <h2>Branches</h2>
             <div class="text-right mb-3">
-              <button class="btn btn-primary" @click="createNewBranch">Create New Branch</button>
+              <button class="add-language-btn" @click="createNewBranch">Create New Branch</button>
             </div>
             <div v-if="loading" class="text-center">Loading branches...</div>
             <div v-else>
@@ -28,7 +27,7 @@
                     <!-- <td>{{ branch.id }}</td> -->
                     <td>{{ branch.name }}</td>
                     <td class="action-buttons">
-                      <span :class="{'text-success': branch.isSuspend === 0, 'text-danger': branch.isSuspend === 1}">
+                      <span :class="{'': branch.isSuspend === 0, '': branch.isSuspend === 1}">
                         {{ branch.isSuspend === 0 ? 'Active' : 'Suspended' }}
                       </span>
                     </td>
@@ -39,6 +38,12 @@
                       <button data-tooltip="Delete" @click="deleteBranch(branch)">
                          <img src="@/assets/delete_icon.png" alt="Delete">
                       </button>
+                       <button 
+                      data-tooltip="Barcode" 
+                      @click="navigateToBarcodeSegmentation(branch)"
+                    >
+                      <i class="bi bi-upc-scan"></i>
+                    </button>
                     </td>
                   </tr>
                 </tbody>
@@ -68,6 +73,13 @@
       this.fetchBranches();
     },
     methods: {
+     navigateToBarcodeSegmentation(branch) {
+        this.$router.push({ 
+          name: "BarcodeSegmentation", 
+          params: { id: branch.id } 
+        });
+      
+    },
       async fetchBranches() {
         try {
           this.$root.isLoading = true; 
@@ -195,6 +207,13 @@
     height: 20px;
   }
   /* Icon Colors */
+  .bi.bi-upc-scan{
+      filter: invert(50%) sepia(100%) saturate(500%) hue-rotate(270deg); /* Purple-ish */
+
+  }
+  .action-buttons button[data-tooltip="Barcode"] img {
+  filter: invert(50%) sepia(100%) saturate(500%) hue-rotate(270deg); /* Purple-ish */
+}
   .action-buttons button[data-tooltip="Menu"] img {
     filter: invert(50%) sepia(100%) saturate(500%) hue-rotate(180deg); /* Blue */
   }
@@ -216,7 +235,15 @@
 .action-buttons button[data-tooltip="Customize"] img {
   filter: invert(50%) sepia(100%) saturate(500%) hue-rotate(300deg); /* Pink-ish */
 }
-  
+  .add-language-btn {
+  padding: 10px;
+  background-color: #4caf50;
+  border: none;
+  cursor: pointer;
+  width: max-content;
+  border-radius: 5px;
+  margin-right: 1rem;
+}
   
 
   </style>

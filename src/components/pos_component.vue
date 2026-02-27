@@ -37,72 +37,96 @@
   >
     <span>MENU</span>
   </div>
+  <div 
+      class="ac" 
+      :class="{ active: activeTab === 'delivery' }" 
+      @click="setActiveTab('delivery')"
+    >
+      <span>DELIVERY</span>
+    </div>
 </div>
   </div>
   
   <div class="line"></div>
   
   <div class="third_row d-flex flex-row flex-wrap">
-    <!-- Hot Keys Content -->
-    <template v-if="activeTab === 'hotkeys'">
-      <div v-for="(item) in filteredHotkeys" :key="item.id" class="item" @click="addToOrder(item)"
-      :style="item.image ? {background: `url(${item.image})`, backgroundSize: 'contain',backgroundRepeat: 'no-repeat',backgroundPosition: 'center'} : {backgroundColor: '#E3655B'}">
-        <div v-if="item.image" class="w-75 text1 d-flex flex-column justify-content-center">
-          <div>{{ item.price }} AED</div>
+  <!-- Hot Keys Content -->
+  <template v-if="activeTab === 'hotkeys'">
+    <div v-for="(item) in filteredHotkeys" :key="item.id" class="item" @click="addToOrder(item)"
+    :style="item.image ? {background: `url(${item.image})`, backgroundSize: 'contain',backgroundRepeat: 'no-repeat',backgroundPosition: 'center'} : {backgroundColor: '#E3655B'}">
+      <div v-if="item.image" class="w-75 text1 d-flex flex-column justify-content-center">
+        <div>{{ item.price }} AED</div>
+      </div>
+      <div v-if="item.image" class="w-75 text2 d-flex flex-column justify-content-center">
+        <div class="">{{ item.languages[0].name }}</div>
+      </div>
+      <div v-else class="itemmenue d-flex flex-column justify-content-center">
+        <span class="text3">{{ item.languages[0].name }}</span>
+      </div>
+    </div>
+  </template>
+  
+  <!-- Categories Content -->
+  <template v-else-if="activeTab === 'categories'">
+    <!-- Show categories if none selected -->
+    <template v-if="!selectedCategoryId">
+      <div v-for="category in filteredCategories" :key="category.id" class="item" 
+           @click="handleCategoryClick(category)"
+           :style="category.image ? {background: `url(${category.image})`, backgroundSize: 'contain',backgroundRepeat: 'no-repeat',backgroundPosition: 'center'} : {backgroundColor: '#E3655B'}">
+        <div v-if="category.image" class="w-75 text1 d-flex flex-column justify-content-center">
+          <!-- You might want to add something here for categories -->
         </div>
-        <div v-if="item.image" class="w-75 text2 d-flex flex-column justify-content-center">
-          <div class="">{{  item.languages[0].name }}</div>
+        <div v-if="category.image" class="w-75 text2 d-flex flex-column justify-content-center">
+          <div class="">{{ getCategoryName(category) }}</div>
         </div>
         <div v-else class="itemmenue d-flex flex-column justify-content-center">
-          <span class="text3">{{ item.languages[0].name }}</span>
+          <span class="text3">{{ getCategoryName(category) }}</span>
         </div>
       </div>
     </template>
     
-    <!-- Categories Content -->
+    <!-- Show products when a category is selected -->
     <template v-else>
-      <!-- Show categories if none selected -->
-      <template v-if="!selectedCategoryId">
-        <div v-for="category in filteredCategories" :key="category.id" class="item" 
-             @click="handleCategoryClick(category)"
-             :style="category.image ? {background: `url(${category.image})`, backgroundSize: 'contain',backgroundRepeat: 'no-repeat',backgroundPosition: 'center'} : {backgroundColor: '#E3655B'}">
-          <div v-if="category.image" class="w-75 text1 d-flex flex-column justify-content-center">
-            <!-- You might want to add something here for categories -->
-          </div>
-          <div v-if="category.image" class="w-75 text2 d-flex flex-column justify-content-center">
-            <div class="">{{ getCategoryName(category) }}</div>
-          </div>
-          <div v-else class="itemmenue d-flex flex-column justify-content-center">
-            <span class="text3">{{ getCategoryName(category) }}</span>
-          </div>
+      <div v-for="product in filteredCategoryProducts" :key="product.id" class="item" 
+           @click="addToOrder(product)"
+           :style="product.image ? {background: `url(${product.image})`, backgroundSize: 'contain',backgroundRepeat: 'no-repeat',backgroundPosition: 'center'} : {backgroundColor: '#E3655B'}">
+        <div v-if="product.image" class="w-75 text1 d-flex flex-column justify-content-center">
+          <div>{{ product.price }} AED</div>
         </div>
-      </template>
+        <div v-if="product.image" class="w-75 text2 d-flex flex-column justify-content-center">
+          <div class="">{{ product.languages[0].name }}</div>
+        </div>
+        <div v-else class="itemmenue d-flex flex-column justify-content-center">
+          <span class="text3">{{ product.languages[0].name }}</span>
+        </div>
+      </div>
       
-      <!-- Show products when a category is selected -->
-      <template v-else>
-        <div v-for="product in filteredCategoryProducts" :key="product.id" class="item" 
-             @click="addToOrder(product)"
-             :style="product.image ? {background: `url(${product.image})`, backgroundSize: 'contain',backgroundRepeat: 'no-repeat',backgroundPosition: 'center'} : {backgroundColor: '#E3655B'}">
-          <div v-if="product.image" class="w-75 text1 d-flex flex-column justify-content-center">
-            <div>{{ product.price }} AED</div>
-          </div>
-          <div v-if="product.image" class="w-75 text2 d-flex flex-column justify-content-center">
-            <div class="">{{ product.languages[0].name }}</div>
-          </div>
-          <div v-else class="itemmenue d-flex flex-column justify-content-center">
-            <span class="text3">{{ product.languages[0].name }}</span>
-          </div>
+      <!-- Back button to return to categories -->
+      <div class="item" @click="selectedCategoryId = null" style="background-color: #E3655B; cursor: pointer;">
+        <div class="itemmenue d-flex flex-column justify-content-center">
+          <span class="text3">Back to Categories</span>
         </div>
-        
-        <!-- Back button to return to categories -->
-        <div class="item" @click="selectedCategoryId = null" style="background-color: #E3655B; cursor: pointer;">
-          <div class="itemmenue d-flex flex-column justify-content-center">
-            <span class="text3">Back to Categories</span>
-          </div>
-        </div>
-      </template>
+      </div>
     </template>
+  </template>
+  
+  <!-- NEW: Delivery Menu Content -->
+  <!-- Delivery Menu Content -->
+<template v-else-if="activeTab === 'delivery'">
+  <div v-for="(item) in filteredDeliveryItems" :key="item.id" class="item" @click="addToOrder(item)"
+  :style="item.image ? {background: `url(${item.image})`, backgroundSize: 'contain',backgroundRepeat: 'no-repeat',backgroundPosition: 'center'} : {backgroundColor: '#E3655B'}">
+    <div v-if="item.image" class="w-75 text1 d-flex flex-column justify-content-center">
+      <div>{{ item.price }} AED</div>
+    </div>
+    <div v-if="item.image" class="w-75 text2 d-flex flex-column justify-content-center">
+      <div class="">{{ getProductName(item) }}</div>
+    </div>
+    <div v-else class="itemmenue d-flex flex-column justify-content-center">
+      <span class="text3">{{ getProductName(item) }}</span>
+    </div>
   </div>
+</template>
+</div>
 </div>
                     <div class="v_line"></div>
                     <div class="cards-container d-flex flex-row flex-wrap">
@@ -437,22 +461,23 @@
               </div>
             </div>
                       <div class="barcode-search-container mb-2">
-                        <input 
+                      <input 
                         type="text" 
                         v-model="barcodeQuery" 
                         ref="barcodeInput" 
                         placeholder="Scan or enter barcode..."
                         class="barcode-input"
                         @click="openNumericKeypad('barcode')"
+                        @input="searchByBarcode" 
                       />
-                        <button 
-                          class="clear-barcode-btn" 
-                          @click="clearBarcodeSearch"
-                          v-if="barcodeQuery"
-                        >
-                          ×
-                        </button>
-                      </div>
+                      <button 
+                        class="clear-barcode-btn" 
+                        @click="clearBarcodeSearch"
+                        v-if="barcodeQuery"
+                      >
+                        ×
+                      </button>
+                    </div>
                       </div>
                       <div 
                       class="barcode-results" 
@@ -464,7 +489,7 @@
                         class="barcode-result-item"
                         @click="addBarcodeProduct(product)"
                       >
-                        {{ product.name }} - {{ product.barcode }} ({{ product.price }} AED)
+                        {{ product.languages[0].name }} - {{ product.barcode }} ({{ product.price }} AED)
                       </div>
                     </div>  
                       <div class="center-panel d-flex flex-column justify-content-between ">
@@ -552,10 +577,11 @@
                                 
                                 <div class="d-flex flex-column flex-lg-row p-2 align-items-center">
       <div class="d-flex flex-column mr-0 mr-lg-2">
-    <div class="">DISCOUNT:</div>
+    <div style="align-self: center;" class="">DISCOUNT:</div>
     <div class="d-flex flex-row">
             <div class="d-flex">
         <input 
+        style="color: #000;"
             type="text" 
             id="first" 
             v-model="firstvalue"
@@ -563,18 +589,21 @@
             @click="openNumericKeypad('firstvalue')"
             :disabled="!!secondvalue"
             readonly
+            placeholder="Amount"
         >
         <label class="white" for="first">#</label>
     </div>
         <div class="d-flex">
         <input 
             type="text" 
+            style="color: #000;"
             id="second" 
             v-model="secondvalue"
             @input="validateNumber('secondvalue')"
             @click="openNumericKeypad('secondvalue')"
             :disabled="!!firstvalue"
             readonly
+            placeholder="percentage"
         >
         <label class="white" for="second">%</label>
     </div>
@@ -627,16 +656,28 @@
         </div>
         
         <!-- Notes Section -->
-        <div class="notes-section mb-3">
-          <label for="item-notes" class="form-label">Special Instructions:</label>
-          <textarea 
-            id="item-notes" 
-            class="form-control" 
-            rows="3" 
-            v-model="selectedItem.note"
-            placeholder="Add any special instructions here...">
-          </textarea>
-        </div>
+        <!-- Notes Section -->
+<div class="notes-section mb-3">
+  <label for="item-notes" class="form-label">Special Instructions:</label>
+  <div class="input-group">
+  <textarea 
+    id="item-notes" 
+    class="form-control" 
+    rows="3" 
+    v-model="selectedItem.note"
+    placeholder="Add any special instructions here..."
+    @click="openNumericKeypad('notes')"
+    readonly
+  ></textarea>
+  <button 
+    class="btn btn-outline-secondary" 
+    type="button"
+    @click="openNumericKeypad('notes')"
+  >
+    <i class="fas fa-keyboard"></i>
+  </button>
+</div>
+</div>
         
         <div class="buttonsrow">
           <div class="d-flex flex-row justify-content-between">
@@ -652,6 +693,7 @@
   </div>
 </div>
                         <!-- Add this anywhere in your template -->
+<!-- Order Notes Modal -->
 <div class="modal fade" id="orderNotesModal" tabindex="-1" role="dialog">
   <div class="modal-dialog" role="document">
     <div class="modal-content">
@@ -661,13 +703,28 @@
       <div class="modal-body1 d-flex flex-column justify-content-between">
         <div class="notes-section mb-3">
           <label for="order-notes" class="form-label">Special Instructions for the whole order:</label>
-          <textarea 
-            id="order-notes" 
-            class="form-control" 
-            rows="3" 
-            v-model="orderNote"
-            placeholder="Add any special instructions for the entire order...">
-          </textarea>
+          <div class="input-group">
+            <textarea 
+              id="order-notes" 
+              class="form-control" 
+              rows="3" 
+              v-model="orderNote"
+              placeholder="Add any special instructions for the entire order..."
+              @click="openNumericKeypad('orderNotes')"
+              readonly
+            ></textarea>
+            <button 
+              class="btn btn-outline-secondary" 
+              type="button"
+              @click="openNumericKeypad('orderNotes')"
+              style="border: 1px solid #dee2e6; border-left: none;"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-keyboard" viewBox="0 0 16 16">
+                <path d="M14 5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM2 4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/>
+                <path d="M3 8a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1A.5.5 0 0 1 3 9zm2 0a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1A.5.5 0 0 1 5 9zm2 0a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1A.5.5 0 0 1 7 9zm2 0a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm2 0a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zM3 10a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm2 0a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm2 0a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm2 0a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5z"/>
+              </svg>
+            </button>
+          </div>
         </div>
         
         <div class="buttonsrow">
@@ -692,7 +749,7 @@
                 
                    
                 <div class="right_panel">
-  <div v-if="oredrType == 2" class="right right-split d-flex flex-column justify-content-center align-items-center" @click="splitTable">
+  <div v-if="oredrType == 2" style="background-color: #52414C;" class="right right-split d-flex flex-column justify-content-center align-items-center" @click="splitTable">
     <svg xmlns="http://www.w3.org/2000/svg" width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <line x1="12" y1="5" x2="12" y2="19"></line>
       <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -710,7 +767,7 @@
     </svg>
     <div class="txt">Combine</div>
   </div>
-                    <div class="right right1 d-flex flex-column justify-content-center align-items-center" @click="showCustomerModal">
+                    <div v-if="!oredrType" class="right right1 d-flex flex-column justify-content-center align-items-center" @click="showCustomerModal">
                         <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="66" height="39" viewBox="0 0 66 39" fill="none">
                             <rect width="66" height="39" fill="url(#pattern0)"/>
                             <defs>
@@ -729,16 +786,20 @@
                       @submit="handleCustomerSubmit"
                       @close="closeModal"
                     />
-                    <div class="right right2 d-flex flex-column justify-content-center align-items-center" @click="takeawayOrder">
-                        <img class=""  src="../assets/Takeaway 1.png" alt="Takeaway">
-                            
-                        <div class="txt">Takeaway</div>
-                    </div>
-                    <div class="right right3 d-flex flex-column justify-content-center align-items-center" @click="openPopup">
-                        <img class=""  src="../assets/Delivery 1.png" alt="Delivery">
-                        <div class="txt">Delivery</div>
-                    </div>
-                    <div v-if="oredrType" class="right right8 d-flex flex-column justify-content-center align-items-center" @click="saveOrder">
+                    <div v-if="!oredrType" class="right right2 d-flex flex-column justify-content-center align-items-center" @click="takeawayOrder">
+                    <img class="" src="../assets/Takeaway 1.png" alt="Takeaway">
+                    <div class="txt">Takeaway</div>
+                  </div>
+                 <div v-if="oredrType == 1 || !oredrType" class="right right3 d-flex flex-column justify-content-center align-items-center" @click="openPopup">
+  <img 
+    :src="oredrType == 1 ? require('../assets/driver.png') : require('../assets/Delivery 1.png')" 
+    :alt="oredrType == 1? 'Drivers' : 'Delivery'"
+    :style="oredrType == 1? 'width: 50px;' : ''"
+    :class ="oredrType == 1? 'driver-img' : ''"
+  >
+  <div class="txt">{{ oredrType ? 'Drivers' : 'Delivery' }}</div>
+</div>
+                    <div v-if="showmodal || oredrType" class="right right8 d-flex flex-column justify-content-center align-items-center" @click="saveOrder">
     <svg xmlns="http://www.w3.org/2000/svg" width="52" height="52" viewBox="0 0 52 52" fill="none">
         <path d="M43.5714 1H8.42857C4.30714 1 1 4.30714 1 8.42857V43.5714C1 47.6929 4.30714 51 8.42857 51H43.5714C47.6929 51 51 47.6929 51 43.5714V8.42857C51 4.30714 47.6929 1 43.5714 1ZM38.7143 21.2857L21.2857 38.7143C20.5 39.5 19.2143 39.5 18.4286 38.7143L13.2857 33.5714C12.5 32.7857 12.5 31.5 13.2857 30.7143L15.3571 28.6429C16.1429 27.8571 17.4286 27.8571 18.2143 28.6429L19.8571 30.2857L33.7857 16.3571C34.5714 15.5714 35.8571 15.5714 36.6429 16.3571L38.7143 18.4286C39.5 19.2143 39.5 20.5 38.7143 21.2857Z" stroke="white" stroke-width="2"/>
     </svg>
@@ -764,12 +825,23 @@
           <button @click="showCancelPopup = false" class="close-btn">&times;</button>
         </div>
         <div class="modal-body">
-          <textarea 
-            v-model="cancelReason" 
-            placeholder="Please enter the reason for cancellation..."
-            class="reason-input"
-          ></textarea>
-        </div>
+  <div class="input-group">
+  <textarea 
+    v-model="cancelReason" 
+    placeholder="Please enter the reason for cancellation..."
+    class="reason-input form-control"
+    @click="openNumericKeypad('cancelReason')"
+    readonly
+  ></textarea>
+  <button 
+    class="btn btn-outline-secondary" 
+    type="button"
+    @click="openNumericKeypad('cancelReason')"
+  >
+    <i class="fas fa-keyboard"></i>
+  </button>
+</div>
+</div>
         <div class="modal-footer">
           <button @click="showCancelPopup = false" class="btn btn-secondary">Cancel</button>
           <button @click="confirmCancel" class="btn btn-danger">Confirm Cancellation</button>
@@ -777,6 +849,10 @@
       </div>
     </div>
   </div>
+<TakeawayCustomerPopup 
+  ref="takeawayCustomerModal"
+  @submit="handleTakeawayCustomerSubmit"
+/>
                     <DeliveryPopup 
                     v-if="showPopup" 
                       @close="closePopup"
@@ -818,6 +894,16 @@
                 
             </div>
                 <NumericKeypad ref="numericKeypad" @input="handleKeypadInput" @close="closeKeypad" />
+                 <Keyboard 
+    ref="keyboard"
+    @input="handleKeyboardInput"
+    @submit="handleKeyboardSubmit"
+  />
+                <!-- <Keyboard 
+    ref="keyboard"
+    @input="handleKeyboardInput"
+    @submit="handleKeyboardSubmit"
+  /> -->
 
         </div>
     </body>
@@ -831,11 +917,15 @@ import PaymentPopup from "./payment_popup.vue";
 import DriversPopup from "./drivers_popup_component.vue";
 import PosAppHeader from "./pos_header_component.vue";
 import NumericKeypad from './NumericKeypad.vue';
+import Keyboard from './keypad_popup_component.vue';
+import TakeawayCustomerPopup from './TakeawayCustomerPopup.vue';
   import { BASE_API_URL } from '@/config'; 
   import $ from 'jquery';
   import axios from 'axios';
 export default {
   components: { 
+    Keyboard,
+   TakeawayCustomerPopup,
     NumericKeypad,
     DeliveryPopup,
     PaymentPopup,
@@ -851,13 +941,19 @@ export default {
       reserved_at: new Date().toISOString().slice(0, 16) 
     },
     barcodeQuery: '',
+     showTakeawayCustomerModal: false,
+    ordernet: 0, 
+    selectedOrderTotal: 0, 
     barcodeProducts: [], 
     showCancelPopup: false,
     cancelReason: '',
+    deliveryItems: [],
+     barcodeSegments: null,
     showBarcodeResults: false,
     selectedCustomizations: [],
     availableCustomizations: [], 
     originalPrice: 0,
+    scantotal: 0,
     tableData: null,
     addressDetails: {},
     hotkeys: [],
@@ -867,7 +963,6 @@ export default {
     loading: true,
     secondvalue: '',
     firstvalue: '',
-    ordernet: '',
     orderNote: '',
     showNotesModal: false,
     error: null,
@@ -886,7 +981,6 @@ export default {
     tableId: '',
     table_name: '',
     oredrType: '',
-    selectedOrderTotal: '',
     selectedItem: {
       id: null,
       name: '',
@@ -903,12 +997,23 @@ watch: {
     }
   },
 methods: {
-  handleGlobalKeyDown(e) {
+handleGlobalKeyDown(e) {
+  // Don't process if user is typing in any input, textarea, or contenteditable
+  const activeElement = document.activeElement;
+  const isTypingInForm = activeElement.tagName === 'INPUT' || 
+                         activeElement.tagName === 'TEXTAREA' || 
+                         activeElement.isContentEditable;
+  
+  if (isTypingInForm) {
+    return;
+  }
+  
   if (e.ctrlKey || e.altKey || e.metaKey || 
       [16, 17, 18, 20, 91, 93].includes(e.keyCode)) {
     return;
   }
   
+  // Only process barcode input if barcode input is specifically focused
   if (document.activeElement.tagName === 'INPUT' && 
       document.activeElement !== this.$refs.barcodeInput) {
     return;
@@ -920,10 +1025,101 @@ methods: {
   
   this.processBarcodeInput(e.key);
 },
+async fetchBarcodeSegments() {
+  try {
+    const token = localStorage.getItem('authToken');
+    const branchId = localStorage.getItem('branchId');
+    
+    const response = await axios.get(
+      `${BASE_API_URL}/api/barcode-segs?branchId=${branchId}`,
+      {
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        }
+      }
+    );
+    
+    if (response.data.data && response.data.data.length > 0) {
+      return response.data.data[0]; // Assuming one config per branch
+    }
+    return null;
+  } catch (error) {
+    console.error('Failed to fetch barcode segments:', error);
+    return null;
+  }
+},
+async fetchDeliveryMenu() {
+  if (!this.$hasPermission('view delivery menu')) {
+    this.$toast.error('Not Permitted to view delivery menu');
+    return;
+  }
+  
+  const url = `${BASE_API_URL}/api/products/delivery_menu`;
+  const token = localStorage.getItem('authToken');
+  const headers = {
+    'Content-Type': 'application/json',
+    Accept: 'application/json',
+    Authorization: `Bearer ${token}`,
+  };
+
+  try {
+    this.$root.isLoading = true;
+    this.loading = true;
+    const response = await fetch(url, { method: 'GET', headers });
+    if (response.ok) {
+      const data = await response.json();
+      
+      // Process each product to ensure it has the expected structure
+      this.deliveryItems = (data.data || []).map(product => ({
+        ...product,
+        // Ensure price is a number
+        price: parseFloat(product.price) || 0,
+        // Ensure languages array exists with at least a default name
+        languages: product.languages || [
+          { 
+            name: product.name || `Product ${product.id}`,
+            langId: 0 
+          }
+        ],
+        // Ensure customizations array exists
+        customizations: product.customizations || [],
+        // Ensure taxes array exists
+        taxes: product.taxes || []
+      }));
+      
+      console.log('Delivery menu items loaded:', this.deliveryItems);
+    } else {
+      throw new Error('Failed to fetch delivery menu');
+    }
+  } catch (error) {
+    console.error('API Error:', error);
+    this.error = error.message;
+    this.$toast.error('Failed to load delivery menu');
+  } finally {
+    this.$root.isLoading = false;
+    this.loading = false;
+  }
+},
+getProductName(product) {
+  // Try to get name from languages array if available
+  if (product.languages && product.languages.length > 0 && product.languages[0].name) {
+    return product.languages[0].name;
+  }
+  // Fallback to direct name property
+  else if (product.name) {
+    return product.name;
+  }
+  // Last resort fallback
+  return `Product ${product.id}`;
+},
  processBarcodeInput(key) {
   if (key === 'Enter') {
-    this.submitBarcode();
+    if(this.barcodeProducts.length>0){
+    this.addBarcodeProduct(this.barcodeProducts[0]);
     return;
+    }
+
   }
   
   if (key === 'Backspace') {
@@ -944,64 +1140,77 @@ methods: {
   this.$router.push({ name: "SplitTableComponent", params: { orderId: this.orderId} });
 
   },
-  openNumericKeypad(field) {
-  this.currentInput = field;
+// openNumericKeypad(field) {
+//   this.currentInput = field;
   
-  // Set the initial value based on which field is being edited
-  let initialValue = '';
-  if (field === 'barcode') {
-    initialValue = this.barcodeQuery;
-  } else if (field === 'firstvalue') {
-    initialValue = this.firstvalue;
-  } else if (field === 'secondvalue') {
-    initialValue = this.secondvalue;
-  }
+//   // Set the initial value based on which field is being edited
+//   let initialValue = '';
+//   if (field === 'barcode') {
+//     initialValue = this.barcodeQuery;
+//   } else if (field === 'firstvalue') {
+//     initialValue = this.firstvalue;
+//   } else if (field === 'secondvalue') {
+//     initialValue = this.secondvalue;
+//   } else if (field === 'notes') {
+//     initialValue = this.selectedItem.note;
+//   } else if (field === 'orderNotes') {
+//     initialValue = this.orderNote;
+//   } else if (field === 'cancelReason') {
+//     initialValue = this.cancelReason;
+//   }
   
-  this.$refs.numericKeypad.inputValue = initialValue;
-  this.$refs.numericKeypad.show();
-},
-    async searchByBarcode() {
-    if (!this.barcodeQuery) return;
+//   this.$refs.numericKeypad.inputValue = initialValue;
+//   this.$refs.numericKeypad.show();
+// },
+    openNumericKeypad(field) {
+    this.currentInput = field;
     
-    try {
-      const token = localStorage.getItem('authToken');
-      const response = await axios.get(
-        `${BASE_API_URL}/api/products?barcode=${this.barcodeQuery}`,
-        {
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`
-          }
-        }
-      );
-      
-      if (response.data.data.length > 0) {
-        this.barcodeProducts = response.data.data;
-        this.showBarcodeResults = true;
-      } else {
-        this.$toast.error('No products found with this barcode');
+    let initialValue = '';
+    if (field === 'barcode') {
+      initialValue = this.barcodeQuery;
+      // For barcode, use numeric keypad
+      this.$refs.numericKeypad.inputValue = initialValue;
+      this.$refs.numericKeypad.show();
+    } else if (field === 'firstvalue' || field === 'secondvalue') {
+      // For discount values, use numeric keypad
+      initialValue = field === 'firstvalue' ? this.firstvalue : this.secondvalue;
+      this.$refs.numericKeypad.inputValue = initialValue;
+      this.$refs.numericKeypad.show();
+    } else {
+      // For text fields (notes, cancel reason), use full keyboard
+      if (field === 'notes') {
+        initialValue = this.selectedItem.note;
+      } else if (field === 'orderNotes') {
+        initialValue = this.orderNote;
+      } else if (field === 'cancelReason') {
+        initialValue = this.cancelReason;
       }
-    } catch (error) {
-      console.error('Barcode search error:', error);
-      this.$toast.error('Failed to search by barcode');
+      
+      // Get the actual input element if it exists
+      let inputElement = null;
+      if (field === 'notes' && document.getElementById('item-notes')) {
+        inputElement = document.getElementById('item-notes');
+      } else if (field === 'orderNotes' && document.getElementById('order-notes')) {
+        inputElement = document.getElementById('order-notes');
+      } else if (field === 'cancelReason') {
+        // Find the cancel reason textarea
+        const textareas = document.querySelectorAll('.reason-input');
+        inputElement = textareas[0];
+      }
+      
+      // Set the target input and show the keyboard
+      this.$refs.keyboard.setTargetInput(inputElement);
+      if (inputElement) {
+        inputElement.value = initialValue;
+      }
+      this.showKeyboard();
     }
   },
-  
-    closeKeypad() {
-      this.$refs.numericKeypad.hide();
-    },
-  clearBarcodeSearch() {
-    this.barcodeQuery = '';
-    this.barcodeProducts = [];
-    this.showBarcodeResults = false;
+  showKeyboard() {
+    // Use Bootstrap to show the keyboard modal
+    $('#keypad').modal('show');
   },
-  
-  addBarcodeProduct(product) {
-    this.addToOrder(product);
-    this.clearBarcodeSearch();
-  },
-  
-  handleKeypadInput(value) {
+handleKeypadInput(value) {
   if (this.currentInput === 'barcode') {
     this.barcodeQuery = value;
     this.searchByBarcode();
@@ -1011,8 +1220,157 @@ methods: {
   } else if (this.currentInput === 'secondvalue') {
     this.secondvalue = value;
     this.validateNumber('secondvalue');
+  } else if (this.currentInput === 'notes') {
+    this.selectedItem.note = value;
+  } else if (this.currentInput === 'orderNotes') {
+    this.orderNote = value;
+  } else if (this.currentInput === 'cancelReason') {
+    this.cancelReason = value;
   }
 },
+   async searchByBarcode() {
+  if (!this.barcodeQuery) {
+    this.barcodeProducts = [];
+    this.showBarcodeResults = false;
+    return;
+  }
+  
+  try {
+    this.searchQuery = '';
+    
+    // Fetch barcode segments configuration
+    const barcodeSegments = await this.fetchBarcodeSegments();
+    if (!barcodeSegments) {
+      this.$toast.error('Barcode configuration not found');
+      return;
+    }
+    // Parse barcode according to segments
+    const leadChars = parseInt(barcodeSegments.lead_characters) || 0;
+    const itemCodeChars = parseInt(barcodeSegments.item_code_characters) || 0;
+    const centralLeadChars = parseInt(barcodeSegments.central_lead) || 0;
+    const valueChars = parseInt(barcodeSegments.value) || 0;
+    
+    // Validate barcode length
+    const totalLength = leadChars + itemCodeChars + centralLeadChars + valueChars + 
+                       (parseInt(barcodeSegments.ending_lead) || 0);
+    console.log(totalLength);
+    if (this.barcodeQuery.length !== totalLength) {
+      this.$toast.error('Invalid barcode length');
+      return;
+    }
+    
+    // Extract parts
+    let position = 0;
+    position += leadChars; // Skip lead characters
+    
+    const itemCode = this.barcodeQuery.substr(position, itemCodeChars);
+    position += itemCodeChars;
+    
+    position += centralLeadChars; // Skip central lead characters
+    
+    const value = this.barcodeQuery.substr(position, valueChars);
+    position += valueChars;
+    
+    // Skip ending lead characters (no need to store them)
+    
+    // Now fetch product by item code
+    const token = localStorage.getItem('authToken');
+    const productResponse = await axios.get(
+      `${BASE_API_URL}/api/products/item-code/${itemCode}`,
+      {
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        }
+      }
+    );
+    
+    if (productResponse.data.data) {
+      const product = productResponse.data.data;
+      const barcodeType = product.barcode_type || 0; 
+      console.log(barcodeType);
+      let quantity = 1;
+      if (barcodeType === 0) {
+        console.log(parseInt(value) * parseFloat(product.price));
+        this.scantotal = ((parseInt(value) * parseFloat(product.price))/100) - parseFloat(product.price);
+      } else {
+        quantity = parseFloat(value) / parseFloat(product.price);
+        quantity = Math.round(quantity * 100) / 100; 
+        product.quantity = quantity;
+      }
+      if(this.scantotal){
+      product.price = this.scantotal;
+      this.scantotal = 0
+      }
+      // Add the product with calculated quantity to results
+      this.barcodeProducts = [{
+        ...product,
+        calculatedQuantity: quantity
+      }];
+      
+      this.showBarcodeResults = true;
+    } else {
+      this.barcodeProducts = [];
+      this.showBarcodeResults = false;
+      this.$toast.error('Product not found for this barcode');
+    }
+  } catch (error) {
+    console.error('Barcode processing error:', error);
+    this.$toast.error('Failed to process barcode');
+    this.barcodeProducts = [];
+    this.showBarcodeResults = false;
+  }
+},
+  
+    // closeKeypad() {
+    //   this.$refs.numericKeypad.hide();
+    // },
+       handleKeyboardInput(value) {
+    if (this.currentInput === 'notes') {
+      this.selectedItem.note = value;
+    } else if (this.currentInput === 'orderNotes') {
+      this.orderNote = value;
+    } else if (this.currentInput === 'cancelReason') {
+      this.cancelReason = value;
+    }
+  },
+
+    handleKeyboardSubmit(value) {
+    // This is called when "Enter" is pressed on the keyboard
+    this.handleKeyboardInput(value);
+    this.closeKeypad();
+  },
+
+    // Update your existing closeKeypad method
+    closeKeypad() {
+    this.$refs.numericKeypad.hide();
+    $('#keypad').modal('hide'); // Hide the keyboard modal
+    this.currentInput = null;
+  },
+clearBarcodeSearch() {
+  this.barcodeQuery = '';
+  this.barcodeProducts = [];
+  this.showBarcodeResults = false;
+},
+  
+  addBarcodeProduct(product) {
+    this.addToOrder(product);
+    // this.scantotal = 0;
+    this.clearBarcodeSearch();
+  },
+  
+//   handleKeypadInput(value) {
+//   if (this.currentInput === 'barcode') {
+//     this.barcodeQuery = value;
+//     this.searchByBarcode();
+//   } else if (this.currentInput === 'firstvalue') {
+//     this.firstvalue = value;
+//     this.validateNumber('firstvalue');
+//   } else if (this.currentInput === 'secondvalue') {
+//     this.secondvalue = value;
+//     this.validateNumber('secondvalue');
+//   }
+// },
   combineTables() {
     if (this.oredrType != 2) {
       return;
@@ -1048,241 +1406,259 @@ showCancelDialog() {
       this.cancelReason = ''; // Reset reason
       this.showCancelPopup = true;
     },
-    async confirmCancel() {
-      if (!this.cancelReason.trim()) {
-        alert('Please enter a cancellation reason');
-        return;
-      }
+   async confirmCancel() {
+  if (!this.cancelReason.trim()) {
+    alert('Please enter a cancellation reason');
+    return;
+  }
 
-      try {
-        this.$root.isLoading = true;
-        const token = localStorage.getItem('authToken');
-        const orderId = this.orderId;
-        
-        await axios.put(
-          `${this.$BASE_API_URL}/api/orders/cancel/${orderId}`,
-          { cancel_reason: this.cancelReason }, // Send reason with request
-          {
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': `Bearer ${token}`
-            }
-          }
-        );
-
-        this.showCancelPopup = false;
-        this.$toast.success('Order cancelled successfully');
-        // Optionally refresh order data or redirect
-      } catch (error) {
-        console.error('Order cancellation failed:', error);
-        this.$toast.error(error.response?.data?.message || 'Failed to cancel order');
-      } finally {
-        this.$root.isLoading = false;
-      }
-    },
-async printOrder() {
-
-    if (!this.checkItemsBeforeAction()) return;
-  
   try {
-    // 3. Mark order as printed via API
+    this.$root.isLoading = true;
     const token = localStorage.getItem('authToken');
-    const orderId = this.orderId; 
-    console.log(orderId);
+    const orderId = this.orderId;
+    const appId = localStorage.getItem('appId');
     
     await axios.put(
-  `${BASE_API_URL}/api/orders/${orderId}/print`,
-  {}, 
-  {
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${token}`
-    }
-  }
-);
+      `${this.$BASE_API_URL}/api/orders/cancel/${orderId}?appId=${appId}`,
+      { 
+        cancel_reason: this.cancelReason
+      },
+      {
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        }
+      }
+    );
 
-
-
-
-    // 4. Prepare print content after successful API call
-    const now = new Date();
-    const printedDate = now.toLocaleString('en-US', {
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: true
-    }).replace(',', '');
-
-    const branchName = localStorage.getItem('branchName') || 'Silicon Oasis, Dubai-UAE';
-    
-    // Determine order type text
-    let orderTypeText = '';
-    switch(this.oredrType) {
-      case 1: orderTypeText = 'Delivery Order'; break;
-      case 2: orderTypeText = 'Dine-In Order'; break;
-      case 3: orderTypeText = 'Takeaway Order'; break;
-      default: orderTypeText = 'Order';
-    }
-
-    // 5. Generate printable HTML
-    const printContent = `
-      <html>
-        <head>
-          <title>Order Invoice</title>
-          <style>
-            body { font-family: Arial, sans-serif; margin: 0; padding: 20px; }
-            .invoice-container { max-width: 800px; margin: 0 auto; }
-            .header { display: flex; flex-direction: column; align-items: center; margin-bottom: 20px; border-bottom: 1px solid #eee; padding-bottom: 20px; }
-            .logo { height: 80px; margin-bottom: 10px; }
-            .header-text { text-align: center; }
-            h1 { margin: 0 0 5px 0; color: #333; text-align: center; }
-            .order-type { font-size: 1.2em; font-weight: bold; margin-bottom: 10px; color: #E3655B; text-align: center; }
-            .invoice-info { display: flex; justify-content: space-between; margin-bottom: 20px; }
-            table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
-            th, td { border: 1px solid; padding: 12px; text-align: left; }
-            th { background-color: #f2f2f2; font-weight: bold; }
-            .total-row { font-weight: bold; }
-            .footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid #eee; font-size: 12px; text-align: center; color: #666; }
-            .footer p { margin: 5px 0; }
-            .note { margin-top: 20px; padding: 10px; background-color: #f9f9f9; border-left: 4px solid #E3655B; }
-          </style>
-        </head>
-        <body>
-          <div class="invoice-container">
-            <div class="header">
-              <img class="logo" src="https://unifi1.via-app.ca/viamenu/HOME.png" alt="Restaurant Logo">
-              <div class="header-text">
-                <h1>Restaurant Invoice</h1>
-                <div class="order-type">${orderTypeText}</div>
-                <p>${branchName}</p>
-              </div>
-            </div>
-            
-            <div class="invoice-info">
-              <div>
-                <p><strong>Invoice #:</strong> ${orderId || 'N/A'}</p>
-                ${this.oredrType === 2 ? `<p><strong>Table #:</strong> ${this.tableId || 'N/A'}</p>` : ''}
-              </div>
-              <div>
-                <p><strong>Date:</strong> ${new Date().toLocaleDateString()}</p>
-                <p><strong>Time:</strong> ${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</p>
-              </div>
-            </div>
-            
-            <table>
-              <thead>
-                <tr>
-                  <th>Item</th>
-                  <th>Price (AED)</th>
-                  <th>Qty</th>
-                  <th>Total (AED)</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${this.orderItems.map(item => `
-                  <tr>
-                    <td>
-                      ${item.name}
-                      ${item.note ? `<div class="note">Note: ${item.note}</div>` : ''}
-                      ${item.customizations.length > 0 ? `
-                        <div style="font-size: 0.9em; color: #666;">
-                          ${item.customizations.map(c => `${c.name}: ${c.option}`).join(', ')}
-                        </div>
-                      ` : ''}
-                    </td>
-                    <td>${item.price.toFixed(2)}</td>
-                    <td>${item.quantity}</td>
-                    <td>${(item.price * item.quantity).toFixed(2)}</td>
-                  </tr>
-                `).join('')}
-                <tr class="total-row">
-                  <td colspan="3">Subtotal:</td>
-                  <td>${this.netTotal.toFixed(2)}</td>
-                </tr>
-                ${this.orderItems.reduce((acc, item) => {
-  const itemTaxes = item.taxes || [];
-  return acc + itemTaxes.map(tax => `
-    <tr>
-      <td colspan="3">${tax.name} (${tax.percentage}%):</td>
-      <td>${(item.basePrice * (tax.percentage/100) * item.quantity).toFixed(2)}</td>
-    </tr>
-  `).join('');
-}, '')}
-<tr class="total-row">
-  <td colspan="3">Total Tax:</td>
-  <td>${this.tax.toFixed(2)}</td>
-</tr>
-                ${this.firstvalue ? `
-                <tr>
-                  <td colspan="3">Discount (Fixed):</td>
-                  <td>-${this.firstvalue}</td>
-                </tr>
-                ` : ''}
-                ${this.secondvalue ? `
-                <tr>
-                  <td colspan="3">Discount (${this.secondvalue}%):</td>
-                  <td>-${(this.netTotal * this.secondvalue/100).toFixed(2)}</td>
-                </tr>
-                ` : ''}
-                <tr class="total-row">
-                  <td colspan="3">Grand Total:</td>
-                  <td>${this.grandTotal.toFixed(2)}</td>
-                </tr>
-              </tbody>
-            </table>
-            
-            ${this.orderNote ? `
-            <div style="margin-top: 20px;">
-              <h4>Order Notes:</h4>
-              <p>${this.orderNote}</p>
-            </div>
-            ` : ''}
-            
-            <div class="footer">
-              <p>Printed: ${printedDate}</p>
-              <p>Office# 311, SIT Tower, Silicon Oasis, Dubai-UAE, P.O.Box: 6847</p>
-              <p>Phone: +971 4 320 7442 | Email: sales@unifi-me.com</p>
-              <p>www.unifi-me.com</p>
-            </div>
-          </div>
-        </body>
-      </html>
-    `;
-
-    await axios.post(
-  `${BASE_API_URL}/api/orders/reports/save-invoice`,
-  {
-    orderId: orderId,
-    content: printContent 
-  },
-  {
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${token}`
-    }
-  }
-);
-    // 6. Open print window
-    const printWindow = window.open('', '_blank');
-    printWindow.document.open();
-    printWindow.document.write(printContent);
-    printWindow.document.close();
-    
-    printWindow.onload = function() {
-      setTimeout(() => {
-        printWindow.print();
-        // Optional: Close the window after printing
-        // printWindow.close();
-      }, 500);
-    };
-    this.$toast.success('Order printed successfully');
-
+    this.showCancelPopup = false;
+    this.$toast.success('Order cancelled successfully');
+    this.orderItems=[];
+    this.oredrType = 0;
+    this.tableId = 0;
+    // Optionally refresh order data or redirect
   } catch (error) {
-    console.error('Printing error:', error);
-    this.$toast.error(error.response?.data?.message || 'Failed to print order');
+    console.error('Order cancellation failed:', error);
+    this.$toast.error(error.response?.data?.message || 'Failed to cancel order');
+  } finally {
+    this.$root.isLoading = false;
   }
+},
+async printOrder() {
+    try {
+        console.log('Starting print process...');
+        console.log('Order ID:', this.orderId);
+        console.log('App ID:', localStorage.getItem('appId'));
+        console.log('Branch ID:', localStorage.getItem('branchId'));
+        
+        if (!this.orderId) {
+            this.$toast.error('No order to print');
+            return;
+        }
+
+        this.$root.isLoading = true;
+        
+        const token = localStorage.getItem('authToken');
+        const appId = localStorage.getItem('appId');
+        const branchId = localStorage.getItem('branchId');
+        const orderId = this.orderId;
+
+        // First check if order already printed
+        try {
+            const checkResponse = await axios.get(
+                `${BASE_API_URL}/api/print/check-temp/${orderId}`,
+                {
+                    params: { appId, branchId },
+                    headers: { 'Authorization': `Bearer ${token}` }
+                }
+            );
+
+            if (checkResponse.data.exists) {
+                const reprint = confirm('Order already printed. Reprint?');
+                if (!reprint) {
+                    this.$root.isLoading = false;
+                    return;
+                }
+            }
+        } catch (checkError) {
+            console.log('Temp check failed, proceeding with print:', checkError);
+        }
+
+        // Call the main print endpoint
+        const response = await axios.post(
+            `${BASE_API_URL}/api/print/order/${orderId}`,
+            {
+                appId: appId,
+                branchId: branchId
+            },
+            {
+                headers: { 'Authorization': `Bearer ${token}` }
+            }
+        );
+
+        console.log('Print API response:', response.data);
+
+        if (response.data.status) {
+            this.$toast.success('Order printed successfully');
+            
+            // Save to temp table to prevent reprints
+            try {
+                await axios.post(
+                    `${BASE_API_URL}/api/print/save-temp/${orderId}`,
+                    { appId, branchId },
+                    { headers: { 'Authorization': `Bearer ${token}` } }
+                );
+            } catch (saveError) {
+                console.error('Failed to save to temp table:', saveError);
+            }
+            
+        } else {
+            this.$toast.error('Print failed: ' + response.data.message);
+        }
+
+    } catch (error) {
+        console.error('Full error details:', {
+            message: error.message,
+            response: error.response?.data,
+            status: error.response?.status
+        });
+        
+        this.$toast.error('Print failed: ' + (error.response?.data?.message || error.message));
+        
+        // Fallback: Generate text file if print fails
+        try {
+            if (this.orderId) {
+                const textContent = this.generateTextFileContent();
+                this.downloadTextFile(textContent, `order_${this.orderId}.txt`);
+                this.$toast.info('Text file generated as backup');
+            }
+        } catch (fallbackError) {
+            console.error('Fallback also failed:', fallbackError);
+        }
+        
+    } finally {
+        this.$root.isLoading = false;
+    }
+},
+
+    async testPrinters() {
+        try {
+            const token = localStorage.getItem('authToken');
+            const appId = localStorage.getItem('appId');
+            const branchId = localStorage.getItem('branchId');
+
+            // Get branch printers
+            const response = await axios.get(
+                `${BASE_API_URL}/api/print/branch-printers/${branchId}`,
+                {
+                    params: { appId },
+                    headers: { 'Authorization': `Bearer ${token}` }
+                }
+            );
+
+            const printers = response.data.data;
+            
+            for (const printer of printers) {
+                //const testContent = `TEST PRINT\nPrinter: ${printer.printer_name}\nTime: ${new Date().toLocaleString()}\n\n`;
+                
+                await axios.post(
+                    `${BASE_API_URL}/api/print/test-printer`,
+                    {
+                        printer_id: printer.cloud_printer_id,
+                        ip_address: printer.ip_address,
+                        type: printer.cloud_printer_id ? 'cloud' : 'local'
+                    },
+                    {
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    }
+                );
+                
+                this.$toast.success(`Test sent to ${printer.printer_name}`);
+            }
+
+        } catch (error) {
+            this.$toast.error('Test failed: ' + error.message);
+        }
+    },
+
+generateTextFileContent() {
+  const branchName = localStorage.getItem('branchName') || 'LAMER Branch';
+  const userName = localStorage.getItem('userName') || 'pizza';
+  const now = new Date();
+  const timeString = now.toLocaleTimeString('en-US', { 
+    hour: '2-digit', 
+    minute: '2-digit',
+    hour12: true 
+  }).toUpperCase();
+  
+  let orderType = '';
+  switch(this.oredrType) {
+    case 1: orderType = 'Delivery'; break;
+    case 2: orderType = 'Dine-In'; break;
+    case 3: orderType = 'Takeaway'; break;
+    default: orderType = 'Dine-In';
+  }
+  
+  // Get customer count or default to 1
+  const customerCount = this.formData?.customerCount || 1;
+  
+  // Create the text content in the exact format you specified
+ let content = `        ${branchName}\n\n`;
+  content += `        Order :     ${this.orderId}                ${orderType} :${customerCount}\n\n`;
+  content += `        Open Time : ${timeString}        By : ${userName} \n\n`;
+  content += `Order Details\n\n`;
+  content += `    Qty        Item                                                   \n\n`;
+  
+  // Add order items
+  this.orderItems.forEach(item => {
+    const qty = item.quantity.toString().padEnd(4);
+    const name = item.name.padEnd(50);
+    content += `  ${qty}${name}\n`;
+  });
+  
+  content += `-----------------------------------------------------------\n\n`;
+  
+  // Add totals section
+  content += `\n\n\n\n\n\n`;
+  content += `        ${branchName}\n\n`;
+  content += `        Order :     ${this.orderId}                ${orderType} :${customerCount}\n\n`;
+  content += `        Open Time : ${timeString}        By : ${userName} \n\n`;
+  content += `\n******************************************\n`;
+  content += `       Order's been Updated\n`;
+  content += `******************************************\n\n`;
+  content += `Order Details\n\n`;
+  content += `    Qty        Item                                                   \n\n`;
+  
+  // Add order items again (as shown in your example)
+  this.orderItems.forEach(item => {
+    const qty = item.quantity.toString().padEnd(4);
+    const name = item.name.padEnd(50);
+    content += `  ${qty}${name}\n`;
+  });
+  
+  content += `-----------------------------------------------------------\n\n`;
+  content += `\n\n\n`;
+  
+  return content;
+},
+
+// Add this method to download the text file
+downloadTextFile(content, filename) {
+  // Create a blob with the text content
+  const blob = new Blob([content], { type: 'text/plain' });
+  
+  // Create a download link
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = filename;
+  
+  // Append to body, click, and remove
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  
+  // Clean up the URL object
+  URL.revokeObjectURL(link.href);
 },
 
   openNotesModal() {
@@ -1297,7 +1673,21 @@ async printOrder() {
     });
   },
   
-
+printTextFile() {
+  if (!this.checkItemsBeforeAction()) return;
+  
+  try {
+   const textContent = this.generateTextFileContent({});
+    
+    // Download the text file
+    this.downloadTextFile(textContent, `order_${this.orderId}.txt`);
+    
+    this.$toast.success('Text file generated successfully');
+  } catch (error) {
+    console.error('Text file generation error:', error);
+    this.$toast.error('Failed to generate text file');
+  }
+},
   clearOrderNote() {
     this.orderNote = '';
   },
@@ -1361,114 +1751,108 @@ formatPrice(price) {
             this[otherField] = '';
         }
     },
-async saveOrder(){
+async saveOrder() {
   try {
-    this.$root.isLoading = true; 
-          this.loading = true;
+    this.$root.isLoading = true;
+    this.loading = true;
+    
     if (this.orderItems.length === 0) {
       this.toastMessage = 'Please add at least one item to create an order';
       this.showToast = true;
       setTimeout(() => this.showToast = false, 3000);
       return;
     }
-    try {
-          let token = localStorage.getItem('authToken');
-    if(localStorage.getItem('waiterToken')){
-         token = localStorage.getItem('waiterToken');
-    } 
-   const url = this.isEditing 
-  ? `${this.$BASE_API_URL}/api/tables/${this.currentTableId}?appId=${localStorage.getItem('appId')}`
-  : `${this.$BASE_API_URL}/api/tables?appId=${localStorage.getItem('appId')}`;
-      
-    const method = this.isEditing ? 'PUT' : 'POST';
-    
-    const response = await fetch(url, {
-      method,
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`,
-      },
-      body: JSON.stringify({
-        branchId: localStorage.getItem('branchId'),
-        waiterId: localStorage.getItem('waiterId'),
-        userId: localStorage.getItem('userId'),
-        name: `${this.formData.tableNumber}`
-      })
-    });
-
-    const data = await response.json();
-    // this.$emit(this.isEditing ? 'table-updated' : 'table-added', data.data);
-    this.tableId = data.data.id;
-    console.log("tablename",data.data.table_name);
-    this.table_name = Number(data.data.table_name);
-  } catch (error) {
-    this.$toast.error(`Failed to ${this.isEditing ? 'update' : 'create'} table, The table number must be unique`);
-    return;
-  }
-
-    const orderPayload = {
-  type: 2,
-  tax: this.tax,
-  totalPay: this.grandTotal,
-  grand_total: this.grandTotal,
-  note: this.orderNote,
-  branchId: localStorage.getItem('branchId') || 1,
-  net_total: this.netTotal
-};
 
     const token = localStorage.getItem('authToken');
-    
-   const orderResponse = await axios.post(
-  `${BASE_API_URL}/api/orders`, 
-  orderPayload, 
-  {
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${token}`
-    }
-  }
-);
- 
-    if (!orderResponse.data.status) {
-      throw new Error(orderResponse.data.message || 'Failed to create order');
-    }
 
-    const orderId = orderResponse.data.data.id;
-    
-    // try {
-    //   const tableResponse = await axios.get(
-    //     `${BASE_API_URL}/api/tables/${formData.tableNumber}`,
-    //     {
-    //       headers: {
-    //         'Content-Type': 'application/json',
-    //         'Authorization': `Bearer ${token}`
-    //       }
-    //     }
-    //   );
-
-    //   // if (tableResponse.data.status && tableResponse.data.data.waiterId) {
-    //   //   waiterId = tableResponse.data.data.user.id;
-    //   // }
-    //   this.waiterId = tableResponse.data.data.user.id;
-
-    // } catch (tableError) {
-    //   console.warn('Failed to fetch table details, using current user as waiter:', tableError);
-    // }
-
-    // Step 2: Assign order details (table, customers, etc.)
-
-    const formattedDate = new Date().toISOString().replace('T', ' ').split('.')[0];
-    const orderDetailsPayload = {
+    // Common order payload
+    const orderPayload = {
       type: 2,
+      tax: this.tax,
+      totalPay: this.grandTotal,
+      grand_total: this.grandTotal,
+      note: this.orderNote,
+      branchId: localStorage.getItem('branchId') || 1,
+      appId: localStorage.getItem('appId'),
+      userId: localStorage.getItem('userId'),
+      net_total: this.netTotal
+    };
+
+    let orderId = this.orderId;
+    let isNewOrder = !orderId; // Track if this is a new order
+    let orderResponse;
+
+    if (isNewOrder) {
+      // ====== NEW ORDER FLOW ======
+      // Create new table
+      const tableResponse = await axios({
+        method: 'POST',
+        url: `${BASE_API_URL}/api/tables?appId=${localStorage.getItem('appId')}`,
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`,
+        },
+        data: {
+          branchId: localStorage.getItem('branchId'),
+          waiterId: localStorage.getItem('waiterId'),
+          userId: localStorage.getItem('userId'),
+          name: `${this.formData.tableNumber}`
+        }
+      });
+
+      this.tableId = tableResponse.data.data.id;
+      this.table_name = Number(tableResponse.data.data.table_name);
+
+      // Create new order
+      orderResponse = await axios.post(
+        `${BASE_API_URL}/api/orders`,
+        orderPayload,
+        {
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          }
+        }
+      );
+
+      if (!orderResponse.data.status) {
+        throw new Error(orderResponse.data.message || 'Failed to create order');
+      }
+
+      orderId = orderResponse.data.data.id;
+      this.orderId = orderId;
+      this.oredrType = 2;
+      
+    } else {
+      // ====== EXISTING ORDER UPDATE FLOW ======
+      // For existing orders, update the order totals first
+      await axios.put(
+        `${BASE_API_URL}/api/orders/${orderId}`,
+        orderPayload,
+        {
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          }
+        }
+      );
+    }
+
+    // Assign order details (for both new and existing orders)
+    const formattedDate = new Date().toISOString().replace('T', ' ').split('.')[0];
+    let type = this.oredrType > 0 ? this.oredrType : 2;
+    
+    const orderDetailsPayload = {
+      type: type,
       tableId: this.tableId,
       customersNumber: Number(this.formData.customerCount),
       reserved_at: this.formData.reserved_at || formattedDate,
-      waiterId: Number(localStorage.getItem('waiterId')), 
+      waiterId: Number(localStorage.getItem('waiterId')),
       duration_hours: 1
     };
 
     await axios.put(
-      `${BASE_API_URL}/api/orders/assign_order_details/${orderId}`, 
+      `${BASE_API_URL}/api/orders/assign_order_details/${orderId}?appId=${localStorage.getItem('appId')}`,
       orderDetailsPayload,
       {
         headers: {
@@ -1478,12 +1862,11 @@ async saveOrder(){
       }
     );
 
-    // Step 3: Assign products to the order
+    // Prepare products payload
     const productsPayload = {
       products: this.orderItems.map(item => ({
         productId: item.id,
         count: item.quantity,
-        //quantity: item.quantity,
         price: item.price,
         note: item.note || '',
         customizations: item.customizations.map(custom => ({
@@ -1493,8 +1876,35 @@ async saveOrder(){
       }))
     };
 
+    if (!isNewOrder) {
+      // ====== ONLY FOR EXISTING ORDERS ======
+      // Remove existing products before adding updated ones
+      const productIds = this.orderItems.map(item => item.id);
+      
+      try {
+        await axios.delete(
+          `${BASE_API_URL}/api/orders/remove_products/${orderId}`,
+          {
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${token}`
+            },
+            data: {
+              product_ids: productIds
+            }
+          }
+        );
+      } catch (removeError) {
+        // If no products found to remove, it's okay - continue
+        if (removeError.response?.data?.message !== 'No matching products found in this order') {
+          throw removeError;
+        }
+      }
+    }
+
+    // Assign products to the order
     await axios.post(
-      `${BASE_API_URL}/api/orders/assign_products/${orderId}`, 
+      `${BASE_API_URL}/api/orders/assign_products/${orderId}`,
       productsPayload,
       {
         headers: {
@@ -1504,62 +1914,191 @@ async saveOrder(){
       }
     );
 
-    this.toastMessage = 'Order created successfully!';
+    // Show success message
+    this.toastMessage = isNewOrder ? 'Order created successfully!' : 'Order updated successfully!';
     this.showToast = true;
     setTimeout(() => this.showToast = false, 3000);
-    this.tableId = 0;    
-    if(localStorage.getItem('waiterToken')){
-      
-       const isModalTrue = this.$route.params.showmodal === 'true';
-if (isModalTrue) {
- this.$router.push('/loginwaiter');
- localStorage.removeItem('waiterToken');
- localStorage.removeItem('waiterId');
- localStorage.removeItem('isWaiterSuspended');
- localStorage.removeItem('WaiterBranchId');
-}
+    
+    // Print the order
+    await this.printOrder();
+    
+    // Generate and download text file as backup
+    if (orderId) {
+      try {
+        const textContent = this.generateTextFileContent();
+        this.downloadTextFile(textContent, `order_${orderId}.txt`);
+        console.log('Text file generated for order:', orderId);
+      } catch (fileError) {
+        console.error('Error generating text file:', fileError);
+      }
     }
 
-    this.orderItems = [];
-    this.orderNote = '';
-    
+    // Reset for new order flow
+    if (isNewOrder) {
+      this.orderItems = [];
+      this.orderNote = '';
+      this.formData = {
+        tableNumber: '',
+        customerCount: 1,
+        reserved_at: new Date().toISOString().slice(0, 16)
+      };
+      this.tableId = 0;
+      this.orderId = null; // Reset orderId for next new order
+      
+      // Handle waiter logout if applicable
+      const isModalTrue = this.$route.params.showmodal === 'true';
+      if (isModalTrue && localStorage.getItem('waiterToken')) {
+        this.$router.push('/loginwaiter');
+        localStorage.removeItem('waiterToken');
+        localStorage.removeItem('waiterId');
+        localStorage.removeItem('isWaiterSuspended');
+        localStorage.removeItem('WaiterBranchId');
+      }
+    }
+
     this.closeModal();
 
   } catch (error) {
-    console.error('Order creation failed:', error);
-    this.toastMessage = error.response?.data?.message || 'Failed to create order';
+    console.error('Order operation failed:', error);
+    this.toastMessage = error.response?.data?.message || 
+      (this.orderId ? 'Failed to update order' : 'Failed to create order');
     this.showToast = true;
     setTimeout(() => this.showToast = false, 3000);
+  } finally {
+    this.$root.isLoading = false;
+    this.loading = false;
   }
-  finally {
-      this.$root.isLoading = false;
-      this.loading = false;
-    }
 },
-async takeawayOrder() {
-  if (!this.$hasPermission('create orders')){
-        this.$toast.error('Not Permitted');
-        return;
-    }
-  try {
-    this.$root.isLoading = true; 
-    this.loading = true;
-    if (this.orderItems.length === 0) {
-      this.toastMessage = 'Please add at least one item to create an order';
-      this.showToast = true;
-      setTimeout(() => this.showToast = false, 3000);
-      return;
-    }
 
-    // First create the basic order
+// async takeawayOrder() {
+//   if (!this.$hasPermission('create orders')){
+//         this.$toast.error('Not Permitted');
+//         return;
+//     }
+//   try {
+//     this.$root.isLoading = true; 
+//     this.loading = true;
+//     if (this.orderItems.length === 0) {
+//       this.toastMessage = 'Please add at least one item to create an order';
+//       this.showToast = true;
+//       setTimeout(() => this.showToast = false, 3000);
+//       return;
+//     }
+
+//     // First create the basic order
+//     const orderPayload = {
+//       type: 3,
+//       uesrId: localStorage.getItem("userId"),
+//       totalPay: this.grandTotal,
+//       branchId: localStorage.getItem('branchId') || 1,
+//       note: this.orderNote,
+//       grand_total: this.grandTotal,
+//       net_total: this.netTotal
+//     };
+
+//     const token = localStorage.getItem('authToken');
+    
+//     // Step 1: Create the base order
+//     const orderResponse = await axios.post(
+//       `${BASE_API_URL}/api/orders`, 
+//       orderPayload,
+//       {
+//         headers: {
+//           'Content-Type': 'application/json',
+//           'Authorization': `Bearer ${token}`
+//         }
+//       }
+//     );
+
+//     if (!orderResponse.data.status) {
+//       throw new Error(orderResponse.data.message || 'Failed to create order');
+//     }
+
+//     const orderId = orderResponse.data.data.id;
+
+//     // Step 2: Assign products to the order
+//     const productsPayload = {
+//       products: this.orderItems.map(item => ({
+//         productId: item.id,
+//         count: item.quantity, 
+//         price: item.price,
+//         note: item.note || '',
+//         customizations: item.customizations.map(custom => ({
+//           id: custom.id,
+//           option: custom.option
+//         }))
+//       }))
+//     };
+
+//     await axios.post(
+//       `${BASE_API_URL}/api/orders/assign_products/${orderId}`, 
+//       productsPayload,
+//       {
+//         headers: {
+//           'Content-Type': 'application/json',
+//           'Authorization': `Bearer ${token}`
+//         }
+//       }
+//     );
+
+//     // Handle successful order creation
+//     this.toastMessage = 'Order created successfully!';
+//     this.showToast = true;
+//     setTimeout(() => this.showToast = false, 3000);
+    
+//     // Reset the order items
+//     this.orderItems = [];
+    
+//     // Close the modal
+//     this.closeModal();
+
+//   } catch (error) {
+//     console.error('Order creation failed:', error);
+//     this.toastMessage = error.response?.data?.message || 'Failed to create order';
+//     this.showToast = true;
+//     setTimeout(() => this.showToast = false, 30000000000000);
+//   }
+//   finally {
+//       this.$root.isLoading = false;
+//       this.loading = false;
+//     }
+// },
+takeawayOrder() {
+  if (!this.$hasPermission('create orders')) {
+    this.$toast.error('Not Permitted');
+    return;
+  }
+  
+  if (this.orderItems.length === 0) {
+    this.toastMessage = 'Please add at least one item to create an order';
+    this.showToast = true;
+    setTimeout(() => this.showToast = false, 3000);
+    return;
+  }
+
+  // Show customer information popup
+  this.$nextTick(() => {
+    if (this.$refs.takeawayCustomerModal) {
+      this.$refs.takeawayCustomerModal.show();
+    }
+  });
+},
+async handleTakeawayCustomerSubmit(customerInfo) {
+  try {
+    this.$root.isLoading = true;
+    this.loading = true;
+
+    // Create the order payload with customer information
     const orderPayload = {
       type: 3,
-      uesrId: localStorage.getItem("userId"),
+      userId: localStorage.getItem("userId"),
       totalPay: this.grandTotal,
       branchId: localStorage.getItem('branchId') || 1,
       note: this.orderNote,
       grand_total: this.grandTotal,
-      net_total: this.netTotal
+      net_total: this.netTotal,
+      customerName: customerInfo.customerName,
+      customerPhone: customerInfo.customerPhone || '' 
     };
 
     const token = localStorage.getItem('authToken');
@@ -1608,28 +2147,25 @@ async takeawayOrder() {
     );
 
     // Handle successful order creation
-    this.toastMessage = 'Order created successfully!';
+    this.toastMessage = 'Takeaway order created successfully!';
     this.showToast = true;
     setTimeout(() => this.showToast = false, 3000);
     
-    // Reset the order items
+    // Reset the order items and notes
     this.orderItems = [];
-    
-    // Close the modal
-    this.closeModal();
+    this.orderNote = '';
 
   } catch (error) {
-    console.error('Order creation failed:', error);
-    this.toastMessage = error.response?.data?.message || 'Failed to create order';
+    console.error('Takeaway order creation failed:', error);
+    this.toastMessage = error.response?.data?.message || 'Failed to create takeaway order';
     this.showToast = true;
-    setTimeout(() => this.showToast = false, 30000000000000);
+    setTimeout(() => this.showToast = false, 3000);
+  } finally {
+    this.$root.isLoading = false;
+    this.loading = false;
   }
-  finally {
-      this.$root.isLoading = false;
-      this.loading = false;
-    }
-},
-  openPopup() {
+}, 
+openPopup() {
     if (!this.$hasPermission('create orders')){
         this.$toast.error('Not Permitted');
         return;
@@ -1683,7 +2219,7 @@ async takeawayOrder() {
     };
 
     const response = await axios.put(
-      `${BASE_API_URL}/api/orders/assign_order_details/${orderId}`,
+      `${BASE_API_URL}/api/orders/assign_order_details/${orderId}?appId=${localStorage.getItem('appId')}`,
       assignDriverPayload,
       {
         headers: {
@@ -1714,6 +2250,10 @@ async takeawayOrder() {
 },
 
     async handleDeliverySubmit(deliveryData) {
+    console.log(!deliveryData.csutomer);
+      if(!deliveryData.csutomer){
+        return
+      }
   try {
     this.$root.isLoading = true; 
     this.loading = true;
@@ -1723,7 +2263,7 @@ async takeawayOrder() {
       setTimeout(() => this.showToast = false, 3000);
       return;
     }
-
+    console.log(deliveryData);
     const orderPayload = {
       type: 1,
       area: deliveryData.area,
@@ -1731,6 +2271,8 @@ async takeawayOrder() {
       build: deliveryData.build,
       floor: deliveryData.floor,
       flat: deliveryData.flat,
+      link: deliveryData.link,
+      customer: deliveryData.csutomer,
       note: this.orderNote,
       totalPay: this.grandTotal,
       total: this.grandTotal,
@@ -1871,11 +2413,16 @@ async takeawayOrder() {
   
   // Modify setActiveTab to reset selected category when switching tabs
   setActiveTab(tab) {
-    this.activeTab = tab;
-    if (tab !== 'categories') {
-      this.selectedCategoryId = null;
-    }
-  },
+  this.activeTab = tab;
+  if (tab !== 'categories') {
+    this.selectedCategoryId = null;
+  }
+  
+  // Fetch delivery items when delivery tab is selected
+  if (tab === 'delivery' && this.deliveryItems.length === 0) {
+    this.fetchDeliveryMenu();
+  }
+},
   async fetchHotkeys() {
      if (!this.$hasPermission('view hotkeys')){
         this.$toast.error('Not Permitted to view hot keys');
@@ -1975,14 +2522,28 @@ totalTaxPercentage() {
     return total + (itemTax * item.quantity);
   }, 0);
 },
-  addToOrder(product) {
-  // Calculate total tax percentage
+addToOrder(product) {
+  // Safely get the product name
+  let productName = '';
+  
+  // Try to get name from languages array if it exists
+  if (product.languages && product.languages.length > 0 && product.languages[0].name) {
+    productName = product.languages[0].name;
+  } 
+  // Fallback to direct name property
+  else if (product.name) {
+    productName = product.name;
+  }
+  // Last resort fallback
+  else {
+    productName = `Product ${product.id}`;
+  }
+
   const totalTaxPercentage = product.taxes?.reduce((sum, tax) => sum + tax.percentage, 0) || 0;
   
-  // Check if item already exists in order
   const existingItem = this.orderItems.find(
     orderItem => orderItem.id === product.id
-  );
+  );  
   
   if (existingItem) {
     existingItem.quantity++;
@@ -1990,9 +2551,9 @@ totalTaxPercentage() {
     // Create a deep copy of the product with fresh customization state
     const newItem = {
       id: product.id,
-      name: product.languages[0].name,
-      basePrice: parseFloat(product.price),
-      price: parseFloat(product.price) * (1 + totalTaxPercentage / 100),
+      name: productName,
+      basePrice: parseFloat(product.price) || 0,
+      price: (parseFloat(product.price) || 0) * (1 + totalTaxPercentage / 100),
       quantity: 1,
       customizations: (product.customizations || []).map(c => ({
         ...c,
@@ -2011,6 +2572,12 @@ totalTaxPercentage() {
     }
     
     this.orderItems.push(newItem);
+    console.log(this.orderItems);
+  }
+  
+  if (this.orderId) {
+    this.ordernet = 0; // Reset so computed properties use current items
+    this.selectedOrderTotal = 0;
   }
 },
 
@@ -2112,17 +2679,28 @@ customizeItem(item) {
   this.availableCustomizations = [];
 },
 handleSearch() {
-    // If we're searching, make sure we're showing the appropriate tab
-    if (this.searchQuery && this.activeTab !== 'hotkeys' && !this.selectedCategoryId) {
-      // If searching in categories view but no category selected,
-      // we're already showing categories which is fine
-    }
-  },
-  clearSearch() {
-    this.searchQuery = '';
-  },
+  // This will trigger the computed properties that filter the lists
+  if (this.searchQuery) {
+    this.barcodeQuery = ''; // Clear barcode search when using product search
+    this.showBarcodeResults = false;
+  }
+},
+clearSearch() {
+  this.searchQuery = '';
+  // Optionally clear barcode results too
+  this.barcodeProducts = [];
+  this.showBarcodeResults = false;
+},
 },
 computed: {
+   filteredDeliveryItems() {
+    if (!this.searchQuery) return this.deliveryItems;
+    const query = this.searchQuery.toLowerCase();
+    return this.deliveryItems.filter(item => {
+      const itemName = this.getProductName(item).toLowerCase();
+      return itemName.includes(query);
+    });
+  },
   selectedCustomizationIds: {
     get() {
       return this.selectedCustomizations.map(c => c.id);
@@ -2153,45 +2731,56 @@ computed: {
       product.languages[0].name.toLowerCase().includes(query)
     );
   },
-    netTotal() {
-      if(this.ordernet > 0){
-        return (parseFloat(this.ordernet) - this.firstvalue)* (1 - (this.secondvalue / 100));
-      }
-      else{
-  return this.orderItems.reduce((total, item) => {
-    // Sum up the base prices (without tax)
-    return total + (item.basePrice * item.quantity);
-  }, 0);
-      }
-
-},
-    tax() {
-      if(this.ordernet > 0){
-        return this.grandTotal - this.netTotal;
-      }
-  return this.orderItems.reduce((total, item) => {
-    const itemTaxPercentage = item.taxes?.reduce((sum, tax) => sum + tax.percentage, 0) || 0;
-    const itemTaxAmount = item.basePrice * (itemTaxPercentage / 100) * item.quantity;
-    return total + itemTaxAmount;
-  }, 0);
-},
- grandTotal() {
-  // Return selectedOrderTotal if it exists and is valid
-  if (this.selectedOrderTotal && parseFloat(this.selectedOrderTotal) > 0) {
-    return (parseFloat(this.selectedOrderTotal)- this.firstvalue)* (1 - (this.secondvalue / 100));
+  netTotal() {
+    // Convert to numbers and provide fallback for NaN
+    const ordernet = Number(this.ordernet) || 0;
+    const firstvalue = Number(this.firstvalue) || 0;
+    const secondvalue = Number(this.secondvalue) || 0;
+    
+    if (ordernet > 0 && this.selectedOrderTotal > 0) {
+      return ((ordernet - firstvalue) * (1 - (secondvalue / 100)));
+    }
+    
+    return this.orderItems.reduce((total, item) => {
+      const basePrice = Number(item.basePrice) || 0;
+      return total + (basePrice * item.quantity);
+    }, 0);
+  },
+  
+  tax() {
+    const ordernet = Number(this.ordernet) || 0;
+    const selectedTotal = Number(this.selectedOrderTotal) || 0;
+    
+    if (ordernet > 0 && selectedTotal > 0) {
+      const grandTotal = Number(this.grandTotal) || 0;
+      const netTotal = Number(this.netTotal) || 0;
+      return grandTotal - netTotal;
+    }
+    
+    return this.orderItems.reduce((total, item) => {
+      const basePrice = Number(item.basePrice) || 0;
+      const itemTaxPercentage = (item.taxes || []).reduce((sum, tax) => 
+        sum + (Number(tax.percentage) || 0), 0);
+      return total + (basePrice * (itemTaxPercentage / 100) * item.quantity);
+    }, 0);
+  },
+  
+  grandTotal() {
+    const selectedTotal = Number(this.selectedOrderTotal) || 0;
+    const ordernet = Number(this.ordernet) || 0;
+    const firstvalue = Number(this.firstvalue) || 0;
+    const secondvalue = Number(this.secondvalue) || 0;
+    const netTotal = Number(this.netTotal) || 0;
+    const tax = Number(this.tax) || 0;
+    
+    if (selectedTotal > 0 && ordernet > 0) {
+      return (selectedTotal - firstvalue) * (1 - (secondvalue / 100));
+    }
+    
+    const afterFixedDiscount = netTotal - firstvalue;
+    const afterPercentageDiscount = afterFixedDiscount * (1 - (secondvalue / 100));
+    return afterPercentageDiscount + tax;
   }
-  
-  // Apply fixed discount (firstvalue)
-  const afterFixedDiscount = this.netTotal - this.firstvalue;
-  
-  // Apply percentage discount (secondvalue)
-  const afterPercentageDiscount = afterFixedDiscount * (1 - (this.secondvalue / 100));
-  
-  // Add tax to the discounted subtotal
-  const finalTotal = afterPercentageDiscount + this.tax;
-  
-  return finalTotal;
-},
   },
   created() {
   window.addEventListener('keydown', this.handleGlobalKeyDown);
@@ -2199,71 +2788,41 @@ computed: {
 beforeUnmount() {  
   window.removeEventListener('keydown', this.handleGlobalKeyDown);
 },
-  async mounted() {
-     this.$nextTick(() => {
+async mounted() {
+  this.barcodeSegments = await this.fetchBarcodeSegments();
+  this.$nextTick(() => {
     this.$refs.barcodeInput.focus();
   });
-  if(this.$route.params.showmodal){
+  
+  if (this.$route.params.showmodal) {
     this.showmodal = true;
     this.showCustomerModal();
   }
+  
   this.orderId = this.$route.params.orderId;
-  this.tableId = this.$route.params.tableId;  
+  this.tableId = this.$route.params.tableId;
   console.log(this.orderId);
   
-  const token = localStorage.getItem('authToken');
-  const headers = {
-    'Content-Type': 'application/json',
-    Accept: 'application/json',
-    Authorization: `Bearer ${token}`,
-  };
+  // const token = localStorage.getItem('authToken');
+  // const headers = {
+  //   'Content-Type': 'application/json',
+  //   Accept: 'application/json',
+  //   Authorization: `Bearer ${token}`,
+  // };
 
   try {
-  await Promise.all([this.fetchHotkeys(), this.fetchCategories()]);
-  
-  if (this.orderId) {
-    const orderResponse = await fetch(
-      `${BASE_API_URL}/api/orders/${this.orderId}`,
-      {
-        method: 'GET',
-        headers: headers,
-      }
-    );
-
-    if (orderResponse.ok) {
-      const orderData = await orderResponse.json();
-      const order = orderData.data;
-      this.table_name = order.table_name
-      this.oredrType = order.type
-      this.selectedOrderTotal = order.grand_total
-      this.ordernet = order.net_total
-      
-      this.orderItems = order.products.map(product => ({
-        id: product.id,
-        name: product.name || `Product ${product.id}`,
-        price: parseFloat(product.pivot.price),
-        quantity: product.pivot.count,
-        customizations: [], 
-        note: product.pivot.note || ''
-      }));
-      
-      this.addressDetails = {
-        area: order.area,
-        street: order.street,
-        build: order.build,
-        floor: order.floor,
-        flat: order.flat
-      };
-      console.log('Order data loaded:', order);
-    } else {
-      throw new Error('Failed to fetch order details');
-    }
-  }
-} catch (error) {
+    // Fetch hotkeys and categories
+    await Promise.all([this.fetchHotkeys(), this.fetchCategories()]);
+    
+    // Optionally pre-fetch delivery items in the background
+    this.fetchDeliveryMenu();
+    
+    // ... rest of your existing mounted code
+  } catch (error) {
     console.error('API Error:', error);
     this.error = error.message || 'An error occurred while fetching data.';
   } finally {
-    this.loading = false; 
+    this.loading = false;
   }
 },
 };
@@ -2276,7 +2835,9 @@ beforeUnmount() {
 body {
   font-size: 14px;
 }
-
+.right8{
+  background: #cfd186;
+}
 @media (max-width: 600px) {
   .main_box {
     flex-direction: column; 
@@ -2288,9 +2849,47 @@ body {
   }
 
   .content_table {
-    overflow-x: auto; /* Allow horizontal scrolling for tables */
+    overflow-x: auto; 
   }
+.input-group {
+  display: flex;
+  align-items: stretch;
+}
 
+.input-group .form-control {
+  border-right: none;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.input-group .btn {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.reason-input {
+  width: 100%;
+  min-height: 100px;
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  resize: vertical;
+}
+
+/* Ensure textareas are properly styled when readonly */
+.form-control[readonly] {
+  background-color: #fff;
+  cursor: pointer;
+}
+
+.form-control[readonly]:focus {
+  border-color: #86b7fe;
+  outline: 0;
+  box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+}
   .table_header, .table_row {
     flex-wrap: wrap; /* Allow items to wrap */
   }
@@ -2329,7 +2928,9 @@ body {
     max-height: 400px; 
     overflow-y: auto; 
   } */
-
+.driver-img{
+  filter: invert(100%) sepia(0%) saturate(0%) hue-rotate(0deg);
+}
   .right_panel {
     justify-content: flex-start !important;
     /* overflow-y: auto; */
@@ -2353,6 +2954,7 @@ body {
   border-radius: 20px;
   font-size: 14px;
   outline: none;
+  color: #000;
 }
 .barcode-search-container {
      height: fit-content;
@@ -2368,6 +2970,7 @@ body {
     font-size: 14px;
     outline: none;
     width: -webkit-fill-available;
+    color: #000;
 }
 
 .clear-barcode-btn {
@@ -2496,5 +3099,23 @@ background-color: rgb(255 18 0 / 50%);
 .btn-danger {
   background: #dc3545;
   color: white;
+}
+.aa, .ab, .ac {
+  padding: 10px 15px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.aa.active, .ab.active, .ac.active {
+  background-color: #E3655B;
+  color: white;
+  border-radius: 5px;
+}
+.ac {
+  height: 35px;
+  width: 159px;
+  text-align-last: center;
+  border-radius: 5px;
+  background-color: #E3655B;
 }
 </style>

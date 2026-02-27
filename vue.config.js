@@ -7,7 +7,7 @@ module.exports = defineConfig({
     historyApiFallback: true,
     proxy: {
       '/api': {
-        target: 'https://viamenu1.via-app.ca',  
+        target: 'https://ver2.viamenus.com',  
         changeOrigin: true,                    
         secure: false,                         
         pathRewrite: {

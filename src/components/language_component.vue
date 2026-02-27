@@ -13,16 +13,17 @@
       <thead>
         <tr>
           <th>Name</th>
-          <th>Code</th>
+          <th>Sequence</th>
           <th>Created At</th>
           <th>Status</th>
-          <th>Operations</th>
+          <th>sequence</th>
         </tr>
       </thead>
       <tbody>
         <tr v-for="(language, index) in languages" :key="index">
           <td>{{ language.fullName }}</td>
-          <td>{{ language.shortName }}</td>
+          <!-- <td>{{ language.shortName }}</td> -->
+          <td>{{ language.sequence }}</td>
           <td>{{ formatDisplayDate(language.created_at) }}</td>
           <td>{{ language.isSuspend ? 'Inactive' : 'Active' }}</td>
           <td class="action-buttons">
@@ -134,7 +135,7 @@ export default {
           console.error('Error deleting language:', error);
           this.$toast.error('Failed to delete language');
         } finally {
-          this.$root.isLoading = false;
+          this.$root.isLoading = true;
         }
       }
     },
@@ -161,6 +162,7 @@ export default {
 
 <style scoped>
 .action-buttons-container {
+  margin-right: .5rem;
   display: flex;
   justify-content: flex-end;
   gap: 10px;
@@ -175,6 +177,7 @@ export default {
   cursor: pointer;
   width: max-content;
   border-radius: 5px;
+  margin-right: 1rem;
 }
 
 .action-buttons button {

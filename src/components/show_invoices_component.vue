@@ -25,6 +25,9 @@
   <div class="table-cell">{{ formatDate(invoice.issuedAt) }}</div>
 </div>
       </div>
+      <button class="back-btn" @click="goBack">
+        <i class="fas fa-arrow-left"></i> Back
+      </button>
     </div>
   </div>
   </template>
@@ -89,6 +92,9 @@ this.customerId = this.$route.params.customerId;
 
   }
 },
+goBack() {
+      this.$router.go(-1);
+    },
     calculateCustomerTotals() {
   this.customer.totalUnpaid = this.invoices.reduce((sum, invoice) => {
     return sum + parseFloat(invoice.remainingAmount || 0);

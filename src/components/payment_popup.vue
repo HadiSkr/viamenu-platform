@@ -1,201 +1,246 @@
 <template>
-    <div>
-      <!-- Modal is shown by default without needing a button -->
-      <div 
-        id="payment" 
-        class="modal fade show"  
-        tabindex="-1" 
-        role="dialog" 
-        aria-labelledby="payment" 
-        aria-hidden="false"
-        style="display: block;height: 111%;"
-      >
-        <div class="modal-dialog" role="document">
-          <div class="modal-content">
-            <div>
-              <div class="modal-header">
-                <span>PAY BILL</span>
-              </div>
-              <div class="modal-body1 d-flex flex-column justify-content-between">
-                  <div class="totalvalue1 d-flex flex-row justify-content-between">
-                    <span>Total</span>
-                    <span id="totalvalue">{{ grandTotal }}</span>
-                  </div>
-                  <div class="buttons d-flex flex-row justify-content-between">
-                    <div 
-                      class="cash d-flex justify-content-center align-items-center"
-                      :class="{ 'active-method': activeMethod === 'cash' }"
-                      @click="setPaymentMethod('cash')"
-                    > 
-                      <span>Cash</span>
-                    </div>
-                    <div 
-                      class="credit d-flex justify-content-center align-items-center"
-                      :class="{ 'active-method': activeMethod === 'credit' }"
-                      @click="setPaymentMethod('credit')"
-                    > 
-                      <span>Credit</span>
-                    </div>
-                  </div>
-  
-                  <div class="d-flex flex-row justify-content-between mt-4">
-                    <span class="d-flex justify-content-center align-items-center">Cash</span>
-                    <div class="input-wrapper">
-                      <input 
-                        id="cash-amount" 
-                        v-model="cashAmount"
-                        class="deletable d-flex justify-content-center align-items-center" 
-                        type="text" 
-                        placeholder="  "
-                        @input="calculateBalance"
-                        :disabled="activeMethod !== 'cash'"
-                      />
-                      <span class="clear-icon" @click="clearInput('cashAmount')">x</span>
-                    </div>
-                  </div>
-  
-                  <div class="d-flex flex-row justify-content-between mt-4">
-                    <span class="d-flex justify-content-center align-items-center">Credit</span>
-                    <div class="input-wrapper">
-                      <input 
-                        id="credit-amount" 
-                        v-model="creditAmount"
-                        class="deletable d-flex justify-content-center align-items-center" 
-                        type="text" 
-                        placeholder="  "
-                        @input="calculateBalance"
-                       
-                      />
-                      <span class="clear-icon" @click="clearInput('creditAmount')">x</span>
-                    </div>
-                  </div>
-  
-                  <div class="hrrow mt-4"></div>
-  
-                  <div class="d-flex flex-row justify-content-between mt-4">
-  <span class="d-flex justify-content-center align-items-center">Account</span>
-  <div class="infobox fieldOuter position-relative">
-    <input 
-      type="text" 
-      autocomplete="off" 
-      placeholder="Search by phone!!" 
-      id="account-search"
-      v-model="accountSearchQuery"
-      @input="filterAccountCustomers"
-      @focus="showAccountResults = true"
-      @blur="handleAccountInputBlur"
-      class="search-input"
+  <div>
+    <!-- Modal -->
+    <div 
+      id="payment" 
+      class="modal fade show"  
+      tabindex="-1" 
+      role="dialog" 
+      aria-labelledby="paymentModalLabel" 
+      aria-hidden="false"
+      style="display: block;"
     >
-    <div class="dropdown-results" v-show="showAccountResults && accountSearchQuery">
-      <div id="list-account-customers">
-        <div 
-          v-for="customer in filteredAccountCustomers" 
-          :key="customer.id" 
-          class="customer-item"
-          @mousedown.prevent="selectAccountCustomer(customer)"
-        >
-          <span class="customer-phone">{{ customer.phone }}</span>
-          <span class="customer-name">{{ customer.name }}</span>
-        </div>
-        <div v-if="filteredAccountCustomers.length === 0" class="no-results">
-          No customers found
-        </div>
-        <div class="dropdown-footer">
-          <div class="end-results">- End of results -</div>
-        </div>
-      </div>
-    </div>
-    <span class="clear-icon" @click="clearAccountSearch">x</span>
-  </div>
-</div>
-<div v-if="selectedAccountCustomer" class="customer-balance-info p-2" :class="{ 'positive-balance': selectedAccountCustomer.balance > 0, 'negative-balance': selectedAccountCustomer.balance < 0 }">
-  <div class="d-flex justify-content-between">
-    <span>Customer: {{ selectedAccountCustomer.name }}</span>
-    <span>Balance: {{ formatCurrency(selectedAccountCustomer.balance) }}</span>
-  </div>
-</div>
-                  <div class="hrrow mt-2"></div>
-  
-                  <div class="d-flex flex-row justify-content-between mt-4">
-                    <span class="d-flex justify-content-center align-items-center">Previous Pay</span>
-                    <div class="input-wrapper">
-                      <input 
-                        id="previous_pay" 
-                        v-model="previousPayment"
-                        class="deletable d-flex justify-content-center align-items-center" 
-                        type="text" 
-                        placeholder="  "
-                        @input="calculateBalance"
-                      />
-                      <span class="clear-icon" @click="clearInput('previousPayment')">x</span>
-                    </div>
-                  </div>
-  
-                  <div class="d-flex flex-row justify-content-between mt-4">
-                    <span class="d-flex justify-content-center align-items-center">Paid Amount</span>
+      <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+          <div class="modal-header text-white">
+            <h5 class="modal-title" id="paymentModalLabel">PAYMENT PROCESSING</h5>
+            <button type="button" class="close text-white" @click="closeModal" aria-label="Close">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          
+          <div class="modal-body">
+            <!-- Total Amount Section -->
+            <div class="total-section mb-4 p-3 bg-light rounded">
+              <div class="d-flex justify-content-between align-items-center">
+                <h6 style="color: #45a049;" class="mb-0"> TOTAL</h6>
+                <h4 style="color: #45a049;" class="mb-0 font-weight-bold">{{ formatCurrency(grandTotal) }} AED</h4>
+              </div>
+            </div>
+            
+            <!-- Payment Inputs -->
+            <div class="payment-inputs mb-4">
+              <div class="row mb-3">
+                <!-- Cash Amount Input -->
+                <div class="col-md-6">
+                  <label for="cash-amount" class="form-label">Cash Amount (AED)</label>
+                  <div class="input-group">
                     <input 
-                      id="paid-amount" 
-                      v-model="paidAmount"
-                      class="deletable d-flex justify-content-center align-items-center" 
+                      id="cash-amount" 
+                      v-model="cashAmount"
+                      class="form-control" 
                       type="text" 
-                      placeholder="  "
+                      placeholder="0.00"
+                      @input="calculateBalance"
+                      @click="openNumericKeypad('cashAmount')"
                       readonly
                     />
+                    <button class="btn btn-outline-secondary" @click="clearInput('cashAmount')">
+                      <i class="fas fa-times"></i>
+                    </button>
                   </div>
-  
-                  <div class="d-flex flex-row justify-content-between mt-4">
-                    <span class="d-flex justify-content-center align-items-center">Balance</span>
+                </div>
+                
+                <!-- Credit Amount Input -->
+                <div class="col-md-6">
+                  <label for="credit-amount" class="form-label">Credit Amount (AED)</label>
+                  <div class="input-group">
                     <input 
-                      id="balance" 
-                      v-model="balance"
-                      class="deletable d-flex justify-content-center align-items-center" 
+                      id="credit-amount" 
+                      v-model="creditAmount"
+                      class="form-control" 
                       type="text" 
-                      placeholder="  "
+                      placeholder="0.00"
+                      @input="calculateBalance"
+                      @click="openNumericKeypad('creditAmount')"
                       readonly
                     />
+                    <button class="btn btn-outline-secondary" @click="clearInput('creditAmount')">
+                      <i class="fas fa-times"></i>
+                    </button>
                   </div>
-  
-                  <div class="buttons d-flex flex-row justify-content-between mt-4">
-                    <div 
-                      class="cancel d-flex justify-content-center align-items-center" 
-                      @click="closeModal"
-                    > 
-                      <span>Cancel</span>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Customer Account Section -->
+            <div class="customer-account mb-4">
+              <h6 class="section-title mb-3">CUSTOMER ACCOUNT (OPTIONAL)</h6>
+              <div class="row">
+                <div class="col-md-12">
+                  <label for="account-search" class="form-label">Search Customer</label>
+                  <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-search"></i></span>
+                    <input 
+                      type="text" 
+                      class="form-control"
+                      id="account-search"
+                      v-model="accountSearchQuery"
+                      @input="filterAccountCustomers"
+                      @focus="showAccountResults = true"
+                      @blur="handleAccountInputBlur"
+                      placeholder="Search by phone or name"
+                    />
+                    <button class="btn btn-outline-secondary" @click="clearAccountSearch">
+                      <i class="fas fa-times"></i>
+                    </button>
+                  </div>
+                  
+                  <!-- Customer Dropdown Results -->
+                  <div class="dropdown-results mt-1" v-show="showAccountResults && accountSearchQuery">
+                    <div class="list-group">
+                      <div 
+                        v-for="customer in filteredAccountCustomers" 
+                        :key="customer.id" 
+                        class="list-group-item list-group-item-action"
+                        @mousedown.prevent="selectAccountCustomer(customer)"
+                      >
+                        <div class="d-flex justify-content-between">
+                          <div>
+                            <strong>{{ customer.phone }}</strong>
+                            <span class="ms-2">{{ customer.name }}</span>
+                          </div>
+                          <span :class="{'text-success': customer.balance > 0, 'text-danger': customer.balance < 0}">
+                            {{ formatCurrency(customer.balance) }} AED
+                          </span>
+                        </div>
+                      </div>
+                      <div v-if="filteredAccountCustomers.length === 0" class="list-group-item text-muted">
+                        No customers found
+                      </div>
                     </div>
-                    <div 
-                      class="done d-flex justify-content-center align-items-center"
-                      @click="processPayment"
-                    > 
-                      <span>Done</span>
+                  </div>
+                  
+                  <!-- Selected Customer Info -->
+                  <div v-if="selectedAccountCustomer" class="customer-info mt-3 p-3 rounded" 
+                       :class="{'bg-success-light': selectedAccountCustomer.balance > 0, 'bg-danger-light': selectedAccountCustomer.balance < 0}">
+                    <div class="d-flex justify-content-between align-items-center">
+                      <div>
+                        <strong>{{ selectedAccountCustomer.name }}</strong>
+                        <div class="text-muted small">{{ selectedAccountCustomer.phone }}</div>
+                      </div>
+                      <div class="text-end">
+                        <div class="small">Current Balance</div>
+                        <strong :class="{'text-success': selectedAccountCustomer.balance > 0, 'text-danger': selectedAccountCustomer.balance < 0}">
+                          {{ formatCurrency(selectedAccountCustomer.balance) }} AED
+                        </strong>
+                      </div>
                     </div>
                   </div>
                 </div>
+              </div>
             </div>
+            
+            <!-- Payment Summary -->
+            <div class="payment-summary mb-4 p-3 rounded border">
+              <div class="row mb-2">
+                <div class="col-md-6">
+                  <label for="previous_pay" class="form-label">Previous Payment (AED)</label>
+                  <div class="input-group">
+                    <input 
+                      id="previous_pay" 
+                      v-model="previousPayment"
+                      class="form-control" 
+                      type="text" 
+                      placeholder="0.00"
+                      @input="calculateBalance"
+                      @click="openNumericKeypad('previousPayment')"
+                      readonly
+                    />
+                    <button class="btn btn-outline-secondary" @click="clearInput('previousPayment')">
+                      <i class="fas fa-times"></i>
+                    </button>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <label for="paid-amount" class="form-label">Paid Amount (AED)</label>
+                  <div class="input-group">
+                    <input 
+                      id="paid-amount" 
+                      v-model="paidAmount"
+                      class="form-control" 
+                      type="text" 
+                      placeholder="0.00"
+                      readonly
+                    />
+                  </div>
+                </div>
+              </div>
+              
+              <div class="row">
+                <div class="col-md-12">
+                  <label for="balance" class="form-label">Balance (AED)</label>
+                  <div class="input-group">
+                    <input 
+                      id="balance" 
+                      v-model="balance"
+                      class="form-control font-weight-bold" 
+                      :class="{'text-success': parseFloat(balance) >= 0, 'text-danger': parseFloat(balance) < 0}"
+                      type="text" 
+                      placeholder="0.00"
+                      readonly
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Modal Footer -->
+          <div class="modal-footer">
+            <button class="btn btn-lg btn-outline-secondary" @click="closeModal">
+              <i class="fas fa-times mr-2"></i> Cancel
+            </button>
+            <button class="btn btn-lg submit-btn" @click="processPayment" :disabled="parseFloat(balance) > 0">
+              <i class="fas fa-check-circle mr-2"></i> Complete Payment
+            </button>
           </div>
         </div>
       </div>
-      
-      <!-- Modal backdrop - shown by default -->
-      <div class="modal-backdrop fade show"></div>
     </div>
-  </template>
-  
-  <script>
-  export default {
-    name: 'PaymentPopup',
-    props: {
+    
+    <!-- Modal Backdrop -->
+    <div class="modal-backdrop fade show"></div>
+    
+    <!-- Numeric Keypad Component -->
+    <NumericKeypad 
+      ref="numericKeypad"
+      @input="handleKeypadInput"
+      @close="closeKeypad"
+    />
+  </div>
+</template>
+
+<script>
+import NumericKeypad from './NumericKeypad.vue';
+
+export default {
+  name: 'PaymentModal',
+  components: {
+    NumericKeypad
+  },
+  props: {
     grandTotal: {
       type: Number,
       required: true
     },
     orderId: {
-    type: Number,
-    required: true
-  }
+      type: Number,
+      required: true
+    }
   },
   data() {
     return {
-      activeMethod: 'cash',
       cashAmount: '',
       creditAmount: '',
       previousPayment: '',
@@ -205,8 +250,10 @@
       filteredAccountCustomers: [],
       showAccountResults: false,
       selectedAccountCustomer: null,
-      customers: [], // This will be populated from API
-      loadingCustomers: false
+      customers: [],
+      loadingCustomers: false,
+      showKeypad: false,
+      currentInputField: null
     }
   },
   watch: {
@@ -226,10 +273,31 @@
   async mounted() {
     await this.fetchCustomers();
     this.filteredCustomers = [...this.customers];
-
   },
-    methods: {
-      async fetchCustomers() {
+  methods: {
+openNumericKeypad(field) {
+      this.currentInputField = field;
+      // Set initial value
+      this.$refs.numericKeypad.inputValue = this[field] || '';
+      // Show the keypad
+      this.$refs.numericKeypad.show();
+    },
+  
+    handleKeypadInput(value) {
+      if (this.currentInputField) {
+        this[this.currentInputField] = value;
+        this.calculateBalance();
+      }
+    },
+  
+  closeKeypad() {
+    this.showKeypad = false;
+    this.currentInputField = null;
+  },
+      setInputValue(value) {
+    this.inputValue = value;
+  },
+    async fetchCustomers() {
       this.loadingCustomers = true;
       try {
         const token = localStorage.getItem('authToken');
@@ -294,34 +362,27 @@
       const customerBalance = parseFloat(this.selectedAccountCustomer.balance) || 0;
       
       if (customerBalance >= this.grandTotal) {
-        // Customer has enough balance to cover the total
         this.paidAmount = this.grandTotal;
         this.balance = 0;
         this.cashAmount = '';
         this.creditAmount = '';
       } else if (customerBalance > 0) {
-        // Customer has some balance but not enough
         const remaining = this.grandTotal - customerBalance;
         this.paidAmount = customerBalance;
         
-        // If there's already cash/credit entered, adjust accordingly
         const cash = parseFloat(this.cashAmount) || 0;
         const credit = parseFloat(this.creditAmount) || 0;
         
         if (cash > 0 || credit > 0) {
-          // If user already entered payment, see if balance can cover the remaining
-          const totalEntered = cash + credit;
-          if (totalEntered >= remaining) {
+          if (cash + credit >= remaining) {
             this.balance = 0;
           } else {
-            this.balance = remaining - totalEntered;
+            this.balance = remaining - cash - credit;
           }
         } else {
-          // Show the remaining amount to be paid
           this.balance = remaining;
         }
       } else {
-        // Customer has no balance or negative balance
         this.calculateBalance();
       }
     },
@@ -333,7 +394,6 @@
       
       this.paidAmount = cash + credit;
       
-      // If we have a customer with balance, factor that in
       const customerBalance = this.selectedAccountCustomer ? 
         (parseFloat(this.selectedAccountCustomer.balance) || 0) : 0;
       
@@ -342,78 +402,175 @@
         const remainingAfterBalance = this.grandTotal - balanceUsed;
         this.balance = remainingAfterBalance - this.paidAmount - previous;
       } else {
-        this.balance = -this.grandTotal + this.paidAmount + previous;
+        this.balance = -this.grandTotal + this.paidAmount + previous + credit;
       }
     },
     
     formatCurrency(value) {
-      return parseFloat(value).toFixed(2);
-    },
-      filterCustomers() {
-      this.filteredCustomers = this.customers.filter(customer =>
-        customer.toLowerCase().includes(this.accountInput.toLowerCase())
-      );
-      this.activeCustomerIndex = -1;
+      return parseFloat(value || 0).toFixed(2);
     },
     
-    hideCustomerList() {
-      setTimeout(() => {
-        this.showCustomerList = false;
-      }, 200);
+    clearInput(field) {
+      this[field] = '';
+      this.calculateBalance();
     },
     
-    moveDown() {
-      if (this.activeCustomerIndex < this.filteredCustomers.length - 1) {
-        this.activeCustomerIndex++;
-      }
-    },
-    
-    moveUp() {
-      if (this.activeCustomerIndex > 0) {
-        this.activeCustomerIndex--;
-      }
-    },
-    
-    selectCustomer(customer = null) {
-      if (customer || this.activeCustomerIndex >= 0) {
-        this.accountInput = customer || this.filteredCustomers[this.activeCustomerIndex];
-        this.showCustomerList = false;
-      }
-    },
-    
-    // clearInput(field) {
-    //   this[field] = '';
-    //   if (field === 'accountInput') {
-    //     this.filteredCustomers = [...this.customers];
-    //   }
-    //   this.calculateBalance();
-    // },
-
-      setPaymentMethod(method) {
-        this.activeMethod = method;
-        this.calculateBalance();
-      },
-      clearInput(field) {
-        this[field] = '';
-        this.calculateBalance();
-      },
-      // calculateBalance() {
-      //   const cash = parseFloat(this.cashAmount) || 0;
-      //   const credit = parseFloat(this.creditAmount) || 0;
-      //   const previous = parseFloat(this.previousPayment) || 0;
+    // async processPayment() {
+    //   try {
+    //     const payments = [];
+    //     let paymentType = '';
         
-      //   // this.paidAmount = this.activeMethod === 'cash' ? cash : credit;
-      //   this.paidAmount = cash + credit;
+    //     // Determine payment type based on inputs
+    //     const cashAmount = parseFloat(this.cashAmount) || 0;
+    //     const creditAmount = parseFloat(this.creditAmount) || 0;
+    //     const hasCustomer = !!this.selectedAccountCustomer;
+    //     const previousPayment = parseFloat(this.previousPayment) || 0;
+        
+    //     if (cashAmount > 0 && creditAmount > 0 && hasCustomer) {
+    //       paymentType = "Mixed";
+    //     } else if (cashAmount > 0 && creditAmount > 0) {
+    //       paymentType = "Mixed";
+    //     } else if (cashAmount > 0 && hasCustomer) {
+    //       paymentType = "Mixed";
+    //     } else if (creditAmount > 0 && hasCustomer) {
+    //       paymentType = "Mixed";
+    //     } else if (cashAmount > 0) {
+    //       paymentType = "Cash";
+    //     } else if (creditAmount > 0) {
+    //       paymentType = "Credit Card";
+    //     } else if (hasCustomer) {
+    //       paymentType = "Balance";
+    //     } else {
+    //       // throw new Error("Please enter payment details");
+    //       paymentType = "Mixed";
+    //     }
+    //     console.log(paymentType)
+    //     // Customer balance payment if available
+    //     if (this.selectedAccountCustomer && this.selectedAccountCustomer.balance > 0) {
+    //       const balanceUsed = Math.min(this.selectedAccountCustomer.balance, this.grandTotal);
+    //       if (balanceUsed > 0) {
+    //         payments.push({
+    //           paymentType: "Balance",
+    //           amount: balanceUsed
+    //         });
+    //       }
+    //     }
+        
+    //     // Cash payment if entered
+    //     if (cashAmount > 0) {
+    //       payments.push({
+    //         paymentType: "Cash",
+    //         amount: cashAmount
+    //       });
+    //     }
+        
+    //     // Credit payment if entered
+    //     if (creditAmount > 0) {
+    //       payments.push({
+    //         paymentType: "Credit Card",
+    //         amount: creditAmount
+    //       });
+    //     }
+        
+    //     // Previous payment if entered
+    //     if (previousPayment > 0) {
+    //       payments.push({
+    //         paymentType: "Balance",
+    //         amount: previousPayment
+    //       });
+    //     }
 
-      //   this.balance = -this.grandTotal + this.paidAmount + previous;
-      // },
-      async processPayment() {
+    //     const paymentData = {
+    //       customerId: this.selectedAccountCustomer?.id || null,
+    //       paymentType: paymentType,
+    //       payments: payments
+    //     };
+
+    //     const token = localStorage.getItem('authToken');
+    //     if (!token) {
+    //       throw new Error('Authentication token not found');
+    //     }
+
+    //     const response = await fetch(`${this.$BASE_API_URL}/api/orders/pay/${this.orderId}`, {
+    //       method: 'POST',
+    //       headers: {
+    //         'Content-Type': 'application/json',
+    //         'Authorization': `Bearer ${token}`
+    //       },
+    //       body: JSON.stringify(paymentData)
+    //     });
+
+    //     if (!response.ok) {
+    //       const errorData = await response.json();
+    //       throw new Error(errorData.message || 'Payment failed');
+    //     }
+
+    //     this.$emit('payment-success');
+    //     this.closeModal();
+
+    //   } catch (error) {
+    //     console.error('Payment error:', error);
+    //     this.$emit('payment-error', error.message);
+    //   }
+    // },
+    async processPayment() {
   try {
-    // Prepare payments array
     const payments = [];
-    
-    // Add balance payment if customer has balance and it's being used
-    if (this.selectedAccountCustomer && this.selectedAccountCustomer.balance > 0) {
+    const cashAmount = parseFloat(this.cashAmount) || 0;
+    const creditAmount = parseFloat(this.creditAmount) || 0;
+    const hasCustomer = !!this.selectedAccountCustomer;
+    const previousPayment = parseFloat(this.previousPayment) || 0;
+    const totalPaid = cashAmount + creditAmount + (hasCustomer ? (parseFloat(this.selectedAccountCustomer.balance) || 0) : 0) + previousPayment;
+    const remainingAmount = this.grandTotal - totalPaid;
+
+    // 1. If only cash amount entered
+    if (cashAmount > 0 && creditAmount === 0) {
+      payments.push({
+        paymentType: "Cash",
+        amount: cashAmount
+      });
+    }
+
+    // 2. If only credit amount entered
+    if (creditAmount > 0 && cashAmount === 0) {
+      payments.push({
+        paymentType: "Credit Card",
+        amount: creditAmount
+      });
+    }
+
+    // 3. If both cash and credit entered
+    if (cashAmount > 0 && creditAmount > 0) {
+      payments.push(
+        {
+          paymentType: "Cash",
+          amount: cashAmount
+        },
+        {
+          paymentType: "Credit Card",
+          amount: creditAmount
+        }
+      );
+    }
+
+    // 4. If customer selected and remaining amount exists
+    if (hasCustomer && remainingAmount > 0) {
+      payments.push({
+        paymentType: "Balance",
+        amount: remainingAmount
+      });
+    }
+
+    // 5. If previous payment exists
+    if (previousPayment > 0) {
+      payments.push({
+        paymentType: "Balance",
+        amount: previousPayment
+      });
+    }
+
+    // 6. If only customer balance is used (no cash/credit)
+    if (hasCustomer && cashAmount === 0 && creditAmount === 0 && previousPayment === 0) {
       const balanceUsed = Math.min(this.selectedAccountCustomer.balance, this.grandTotal);
       if (balanceUsed > 0) {
         payments.push({
@@ -422,47 +579,18 @@
         });
       }
     }
-    
-    // Add cash payment if any
-    const cashAmount = parseFloat(this.cashAmount) || 0;
-    if (cashAmount > 0) {
-      payments.push({
-        paymentType: "Cash",
-        amount: cashAmount
-      });
-    }
-    
-    // Add credit payment if any
-    const creditAmount = parseFloat(this.creditAmount) || 0;
-    if (creditAmount > 0) {
-      payments.push({
-        paymentType: "Credit Card",
-        amount: creditAmount
-      });
-    }
-    
-    // Add previous payment if any
-    const previousPayment = parseFloat(this.previousPayment) || 0;
-    if (previousPayment > 0) {
-      payments.push({
-        paymentType: "Previous Payment",
-        amount: previousPayment
-      });
-    }
 
-    // Prepare the request payload
+    // Prepare payment data
     const paymentData = {
       customerId: this.selectedAccountCustomer?.id || null,
       payments: payments
     };
 
-    // Get auth token
     const token = localStorage.getItem('authToken');
     if (!token) {
       throw new Error('Authentication token not found');
     }
 
-    // Make the API call
     const response = await fetch(`${this.$BASE_API_URL}/api/orders/pay/${this.orderId}`, {
       method: 'POST',
       headers: {
@@ -477,168 +605,210 @@
       throw new Error(errorData.message || 'Payment failed');
     }
 
-    // Emit success event and close modal
     this.$emit('payment-success');
     this.closeModal();
 
   } catch (error) {
     console.error('Payment error:', error);
-    // You can show an error message to the user here
     this.$emit('payment-error', error.message);
   }
 },
-      closeModal() {
-        // Since we're not using Bootstrap's JS to show/hide, we need to manage state ourselves
-        this.$emit('close');
-      }
-    },
-
+    closeModal() {
+      this.$emit('close');
+    }
   }
-  </script>
-<style>
-.fieldOuter {
-  position: relative;
-  width: 60%;
+}
+</script>
+
+<style scoped>
+/* Existing styles remain the same, just adding new ones for the keypad button */
+.input-group-append .btn-keypad {
+  border-color: #ced4da;
+  background-color: #f8f9fa;
 }
 
-.resaults {
-  position: absolute;
-  width: 100%;
-  max-height: 200px;
-  overflow-y: auto;
-  background: white;
-  border: 1px solid;
-  z-index: 1000;
-  margin-top: 5px;
+.input-group-append .btn-keypad:hover {
+  background-color: #e9ecef;
 }
 
-.resaultrow {
-  padding: 5px 10px;
-  cursor: pointer;
+.input-group-append .btn-keypad svg {
+  width: 16px;
+  height: 16px;
 }
 
-.resaultrow:hover, .active-customer {
-  background-color: #f5f5f5;
+.modal {
+  display: block;
+  background-color: rgba(0, 0, 0, 0.5);
+}
+.modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1050;
+    display: none;
+    width: 100%;
+    /* height: 111%; */
+    height: 100%;
+    overflow-y: scroll;
 }
 
-.clear-icon {
-  position: absolute;
-  right: 10px;
-  top: 50%;
-  transform: translateY(-50%);
-  cursor: pointer;
-}
-.infobox {
-  width: 60%;
-  position: relative;
-}
-.modal{
-  height: 111%;
-}
-.search-input {
-  width: 100%;
-  padding: 10px 15px;
-  border: 1px solid;
-  border-radius: 4px;
-  font-size: 16px;
+.modal-dialog {
+  max-width: 800px;
+  margin: 1.75rem auto;
 }
 
-.clear-icon {
-  position: absolute;
-  right: 10px;
-  top: 50%;
-  transform: translateY(-50%);
-  cursor: pointer;
-  color: #999;
+.modal-content {
+  border: none;
+  border-radius: 0.5rem;
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
 }
 
-/* Dropdown results styles */
+.modal-header {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 1.25rem 1.5rem;
+}
+
+.modal-title {
+  font-weight: 600;
+  font-size: 1.25rem;
+}
+
+.modal-body {
+  padding: 0 1.5rem;
+}
+
+.modal-footer {
+  border-top: 1px solid rgba(0, 0, 0, 0.1);
+  padding: 0 1rem 1.5rem;
+  justify-content: space-between;
+}
+
+.section-title {
+  font-weight: 600;
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.submit-btn{
+      background-color: #45a049;
+      color: #fff;
+}
+.total-section {
+  background-color: #f8f9fa;
+  border-left: 4px solid #4caf50;
+}
+
+.input-group-text {
+  background-color: #f8f9fa;
+}
+
+.form-control:disabled {
+  background-color: #e9ecef;
+  opacity: 1;
+}
+
 .dropdown-results {
   position: absolute;
   width: 100%;
   max-height: 300px;
   overflow-y: auto;
   z-index: 1000;
-  background: #2d3748;
-  border: 1px solid #4a5568;
-  border-radius: 4px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-  margin-top: 5px;
-  color: white;
+  background: white;
+  border: 1px solid #dee2e6;
+  border-radius: 0.375rem;
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1);
 }
 
-.customer-item {
-  padding: 12px 15px;
+.list-group-item {
+  border-left: none;
+  border-right: none;
+  padding: 0.75rem 1.25rem;
   cursor: pointer;
-  display: flex;
-  gap: 15px;
-  border-bottom: 1px solid #4a5568;
-  transition: background-color 0.2s;
 }
 
-.customer-item:hover {
-  background-color: #4a5568;
+.list-group-item:first-child {
+  border-top: none;
 }
 
-.customer-phone {
-  font-weight: bold;
-  min-width: 120px;
-  color: #ffffff;
+.list-group-item:last-child {
+  border-bottom: none;
 }
 
-.customer-name {
-  flex-grow: 1;
-  color: #e2e8f0;
+.customer-info {
+  border-left: 4px solid;
 }
 
-.customer-area {
-  color: #a0aec0;
-  min-width: 80px;
-  text-align: right;
+.bg-success-light {
+  background-color: rgba(40, 167, 69, 0.1);
+  border-left-color: #28a745;
 }
 
-.no-results {
-  padding: 12px 15px;
-  color: #a0aec0;
-  text-align: center;
-  font-style: italic;
+.bg-danger-light {
+  background-color: rgba(220, 53, 69, 0.1);
+  border-left-color: #dc3545;
 }
 
-.dropdown-footer {
-  padding: 8px 15px;
-  background-color: #4a5568;
-  border-top: 1px solid #4a5568;
+.btn-lg {
+  padding: 0.75rem 1.5rem;
+  font-size: 1rem;
+  line-height: 1.5;
+  border-radius: 0.375rem;
 }
 
-.end-results {
-  color: #a0aec0;
-  text-align: center;
-  font-size: 0.9em;
+.btn-outline-secondary:hover {
+  color: #fff;
+  background-color: #6c757d;
+  border-color: #6c757d;
+}
+.btn.btn-lg.btn-outline-secondary{
+  background-color: #E91C0C;
+  color: #fff;
+}
+.text-success {
+  color: #28a745 !important;
 }
 
-/* .positive-balance {
-  border-left: 4px solid #28a745;
+.text-danger {
+  color: #dc3545 !important;
 }
 
-.negative-balance {
-  border-left: 4px solid #dc3545;
-} */
-
-/* Adjust other existing styles as needed */
-.input-wrapper {
-  position: relative;
-  width: 60%;
+.font-weight-bold {
+  font-weight: 600 !important;
 }
 
-.deletable {
-  width: 100%;
-  padding: 10px 15px;
-  border: 1px solid;
-  border-radius: 4px;
+.rounded {
+  border-radius: 0.375rem !important;
 }
-.search-input::placeholder {
-  color: white;
+
+.close {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1;
   opacity: 1;
 }
 
+.close:hover {
+  opacity: 0.75;
+}
+/* Add to your style section */
+.numeric-keypad-container {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 1100; /* Higher than modal z-index (1050) */
+  background: white;
+  padding: 15px;
+  box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+}
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .modal-dialog {
+    margin: 0.5rem auto;
+  }
+  
+  .modal-body {
+    padding: 1rem;
+  }
+}
 </style>

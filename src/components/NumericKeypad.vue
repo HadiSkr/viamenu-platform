@@ -24,7 +24,8 @@
               <div class="num" @click="appendNumber(9)">9</div>
             </div>
             <div class="d-flex flex-row">
-              <div class="num numwide" @click="appendNumber(0)">0</div>
+              <div class="num" style="width: -webkit-fill-available;" @click="appendNumber(0)">0</div>
+              <div class="num" @click="appendDecimal()">.</div>
             </div>
           </div>
           <div>
@@ -66,11 +67,22 @@ export default {
       this.modal.show();
     },
     hide() {
-    this.modal.hide();
-    this.removeBackdrop();
-  },
+      this.modal.hide();
+      this.removeBackdrop();
+    },
     appendNumber(num) {
       this.inputValue += num.toString();
+    },
+    appendDecimal() {
+      // Only add decimal point if there isn't one already
+      if (this.inputValue.indexOf('.') === -1) {
+        // If empty, add '0.' instead of just '.'
+        if (this.inputValue === '') {
+          this.inputValue = '0.';
+        } else {
+          this.inputValue += '.';
+        }
+      }
     },
     backspace() {
       this.inputValue = this.inputValue.slice(0, -1);
@@ -79,25 +91,20 @@ export default {
       this.inputValue = '';
     },
     removeBackdrop() {
-    const backdrops = document.querySelectorAll('.modal-backdrop');
-    backdrops.forEach(backdrop => backdrop.remove());
-    document.body.classList.remove('modal-open');
-    document.body.style.paddingRight = '';
-  },
-  cancel() {
-    this.hide();
-    this.$emit('cancel');
-  },
-  // done() {
-  //   this.$emit('update:value', this.inputValue);
-  //   this.hide();
-  //   this.$emit('cancel');
-  // }
-  done() {
-  this.$emit('input', this.inputValue); 
-  this.$emit('update:value', this.inputValue); 
-  this.hide();
-}
+      const backdrops = document.querySelectorAll('.modal-backdrop');
+      backdrops.forEach(backdrop => backdrop.remove());
+      document.body.classList.remove('modal-open');
+      document.body.style.paddingRight = '';
+    },
+    cancel() {
+      this.hide();
+      this.$emit('cancel');
+    },
+    done() {
+      this.$emit('input', this.inputValue); 
+      this.$emit('update:value', this.inputValue); 
+      this.hide();
+    }
   }
 }
 </script>

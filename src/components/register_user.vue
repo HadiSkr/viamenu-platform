@@ -65,7 +65,7 @@ export default {
       };
 
       try {
-        const response = await axios.post('https://viamenu1.via-app.ca/api/users', payload);
+        const response = await axios.post('https://ver2.viamenus.com/api/users', payload);
 
         if (response.status === 200 || response.status === 201) {
           this.$toast.success('Registration successful!');

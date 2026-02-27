@@ -23,31 +23,30 @@
                 </div>
               </div>
   
-              <!-- Printer ID Checkboxes -->
+              <!-- Printer ID Checkboxes - DYNAMIC FROM API -->
               <div class="form-row">
                 <div class="form-group col-md-12">
-                  <label>Printer ID</label>
-                  <div>
-                    <div class="form-check">
+                  <label>Printers</label>
+                  <div v-if="printers.length > 0">
+                    <div 
+                      class="form-check"
+                      v-for="printer in printers"
+                      :key="printer.id"
+                    >
                       <input
                         class="form-check-input"
                         type="checkbox"
-                        id="juicePrinter"
-                        value="1"
+                        :id="`printer_${printer.id}`"
+                        :value="printer.id"
                         v-model="form.printerIds"
                       >
-                      <label class="form-check-label" for="juicePrinter">Juice Printer</label>
+                      <label class="form-check-label" :for="`printer_${printer.id}`">
+                        {{ getPrinterName(printer) }}
+                      </label>
                     </div>
-                    <div class="form-check">
-                      <input
-                        class="form-check-input"
-                        type="checkbox"
-                        id="chinesePrinter"
-                        value="2"
-                        v-model="form.printerIds"
-                      >
-                      <label class="form-check-label" for="chinesePrinter">Chinese Printer</label>
-                    </div>
+                  </div>
+                  <div v-else>
+                    <p class="text-muted">No printers found. Please add printers first.</p>
                   </div>
                 </div>
               </div>
@@ -73,20 +72,20 @@
                 <div class="form-group col-md-12">
                   <label for="parentCategory">Parent Category</label>
                   <select
-  class="form-control"
-  id="parentCategory"
-  v-model="form.parentId"
-  ref="parentCategory"
->
-  <option value="">Select a category</option>
-  <option 
-    v-for="category in groupCategories" 
-    :key="category.id" 
-    :value="category.id"
-  >
-  {{ getCategoryName(category) }}
-  </option>
-</select>
+                    class="form-control"
+                    id="parentCategory"
+                    v-model="form.parentId"
+                    ref="parentCategory"
+                  >
+                    <option value="">Select a category</option>
+                    <option 
+                      v-for="category in groupCategories" 
+                      :key="category.id" 
+                      :value="category.id"
+                    >
+                      {{ getCategoryName(category) }}
+                    </option>
+                  </select>
                 </div>
               </div>
   
@@ -135,25 +134,6 @@
                 </div>
               </div>
   
-              <!-- Category Image -->
-              <!-- <div class="form-row">
-                <div class="form-group col-md-12">
-                  <label for="categoryImage">Category Image</label>
-                  <input
-                    type="file"
-                    class="form-control-file"
-                    id="categoryImage"
-                    @change="handleImageUpload"
-                  >
-                  <img 
-                  v-if="imagePreview" 
-                  :src="imagePreview" 
-                  class="mt-2 img-thumbnail" 
-                  style="max-height: 200px;"
-                >
-                </div>
-              </div> -->
-  
               <!-- Buttons -->
               <div class="form-row">
                 <div class="form-group col-12 d-flex justify-content-between">
@@ -178,6 +158,7 @@
         categoryId: null,
         languages: [], 
         categories: [], 
+        printers: [], // Add printers array
         imagePreview: null,
         form: {
           names: {}, 
@@ -193,7 +174,6 @@
       };
     },
     created() {
-      this.fetchCategories()
       this.categoryId = this.$route.params.id;
   
       const storedLanguages = localStorage.getItem('languages');
@@ -203,181 +183,233 @@
   
       // Fetch the category data
       this.fetchCategoryData();
+      
+      // Fetch categories for parent dropdown
+      this.fetchCategories();
+      
+      // Fetch printers from API
+      this.fetchPrinters();
     },
     computed: {
-  groupCategories() {
-    return this.categories.filter(category => category.isGroup === 1);
-  }
-},
+      groupCategories() {
+        return this.categories.filter(category => category.isGroup === 1);
+      }
+    },
     methods: {
       getCategoryName(category) {
-    if (category.languages && category.languages.length > 0) {
-      return category.languages[0].name;
-    }
-    return `Category ${category.id}`;
-  },
+        if (category.languages && category.languages.length > 0) {
+          return category.languages[0].name;
+        }
+        return `Category ${category.id}`;
+      },
+      
+      getPrinterName(printer) {
+        // Get printer name based on available languages
+        if (printer.languages && printer.languages.length > 0) {
+          // Try to find name in current language or use first available
+          const currentLang = this.languages.find(lang => lang.id === printer.languages[0]?.langId);
+          if (currentLang) {
+            return printer.languages[0].name;
+          }
+          return printer.languages[0].name;
+        }
+        return `Printer ${printer.id}`;
+      },
+      
+      async fetchPrinters() {
+        try {
+          this.$root.isLoading = true;
+          const token = localStorage.getItem('authToken');
+          
+          // Get appId from user data or localStorage
+          let appId = localStorage.getItem('appId');
+          
+          
+          // If no appId found, try to get from localStorage
+          if (!appId) {
+            appId = localStorage.getItem('currentAppId');
+          }
+          
+          if (!appId) {
+            console.warn('No appId found. Please select an app first.');
+            this.$toast.error('Please select an application first');
+            return;
+          }
+          
+          // Add appId to request
+          const response = await axios.get(`${this.$BASE_API_URL}/api/printers`, {
+            headers: {
+              Authorization: `Bearer ${token}`,
+              Accept: 'application/json',
+            },
+            params: {
+              appId: appId
+            }
+          });
+          
+          console.log('Printers API Response:', response.data);
+          
+          if (response.data.status && response.data.data) {
+            this.printers = response.data.data;
+            console.log('Printers loaded:', this.printers.length);
+          } else {
+            console.error('Failed to fetch printers:', response.data.message);
+            this.$toast.error('Failed to load printers');
+          }
+        } catch (error) {
+          console.error('Error fetching printers:', error);
+          this.$toast.error('Error loading printers');
+        } finally {
+          this.$root.isLoading = false;
+        }
+      },
+      
       async fetchCategoryData() {
-  try {
-    this.$root.isLoading = true; 
-          this.loading = true;
-    const token = localStorage.getItem('authToken');
-    const response = await fetch(`${this.$BASE_API_URL}/api/categories/${this.categoryId}`, {
-      method: 'GET',
-      headers: {
-        Authorization: `Bearer ${token}`,
-        Accept: 'application/json',
-      },
-    });
-
-    if (response.ok) {
-      const data = await response.json();
-      const category = data.data;
-
-      // Initialize names object with all languages
-      const names = {};
-      this.languages.forEach(language => {
-        // Find if this language exists in the category data
-        const langData = category.languages.find(lang => lang.langId === language.id);
-        names[language.id] = langData ? langData.name : '';
-      });
-
-      // Map printer IDs (convert numbers to strings for v-model compatibility)
-      const printerIds = category.printers.map(printer => printer.id.toString());
-
-      // Update form
-      this.form = {
-        names: names,
-        printerIds: printerIds,
-        erpWarehouse: category.ERP_warehouse || '',
-        parentId: category.parentId ? category.parentId.toString() : '',
-        isGroup: category.isGroup === 1,
-        isSuspend: category.isSuspend === 1,
-        is_process: category.is_process === 1,
-        categoryImage: null,
-        branchId: category.branchId,
-      };
-
-      // Set image preview if image exists
-      if (category.image) {
-        this.imagePreview = category.image;
-      }
-    } else {
-      console.error('Failed to fetch category data');
-    }
-  } catch (error) {
-    console.error('Error fetching category data:', error);
-  }
-  finally {
-      this.$root.isLoading = false;
-      this.loading = false;
-    }
-},
-handleImageUpload(event) {
-  const file = event.target.files[0];
+        try {
+          this.$root.isLoading = true; 
+          const token = localStorage.getItem('authToken');
+          const response = await fetch(`${this.$BASE_API_URL}/api/categories/${this.categoryId}`, {
+            method: 'GET',
+            headers: {
+              Authorization: `Bearer ${token}`,
+              Accept: 'application/json',
+            },
+          });
   
-  if (file) {
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      this.imagePreview = e.target.result;
-    };
-    reader.readAsDataURL(file);
-    
-    this.form.categoryImage = file;
-  } else {
-    this.imagePreview = null;
-    this.form.categoryImage = null;
-  }
-},
-async fetchCategories() {
-  const token = localStorage.getItem('authToken');
-  try {
-    this.$root.isLoading = true; 
-    this.loading = true;
-    const response = await axios.get(`${this.$BASE_API_URL}/api/categories`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
+          if (response.ok) {
+            const data = await response.json();
+            const category = data.data;
+  
+            // Initialize names object with all languages
+            const names = {};
+            this.languages.forEach(language => {
+              // Find if this language exists in the category data
+              const langData = category.languages.find(lang => lang.langId === language.id);
+              names[language.id] = langData ? langData.name : '';
+            });
+  
+            // Map printer IDs (convert numbers to strings for v-model compatibility)
+            const printerIds = category.printers.map(printer => printer.id.toString());
+  
+            // Update form
+            this.form = {
+              names: names,
+              printerIds: printerIds,
+              erpWarehouse: category.ERP_warehouse || '',
+              parentId: category.parentId ? category.parentId.toString() : '',
+              isGroup: category.isGroup === 1,
+              isSuspend: category.isSuspend === 1,
+              is_process: category.is_process === 1,
+              categoryImage: null,
+              branchId: category.branchId,
+            };
+  
+            // Set image preview if image exists
+            if (category.image) {
+              this.imagePreview = category.image;
+            }
+          } else {
+            console.error('Failed to fetch category data');
+            this.$toast.error('Failed to load category data');
+          }
+        } catch (error) {
+          console.error('Error fetching category data:', error);
+          this.$toast.error('Error loading category data');
+        } finally {
+          this.$root.isLoading = false;
+        }
       },
-    });
-    console.log('API Response:', response.data); 
-    if (response.data.status && response.data.data) {
-      this.categories = response.data.data;
-      console.log('Categories set:', this.categories); 
-    }
-  } catch (error) {
-    console.error('Error fetching categories:', error);
-  }
-  finally {
-      this.$root.isLoading = false;
-      this.loading = false;
-    }
-},
+      
+      handleImageUpload(event) {
+        const file = event.target.files[0];
+        
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            this.imagePreview = e.target.result;
+          };
+          reader.readAsDataURL(file);
+          
+          this.form.categoryImage = file;
+        } else {
+          this.imagePreview = null;
+          this.form.categoryImage = null;
+        }
+      },
+      
+      async fetchCategories() {
+        const token = localStorage.getItem('authToken');
+        try {
+          this.$root.isLoading = true; 
+          const response = await axios.get(`${this.$BASE_API_URL}/api/categories`, {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          });
+          console.log('API Response:', response.data); 
+          if (response.data.status && response.data.data) {
+            this.categories = response.data.data;
+            console.log('Categories set:', this.categories.length); 
+          }
+        } catch (error) {
+          console.error('Error fetching categories:', error);
+          this.$toast.error('Error loading categories');
+        } finally {
+          this.$root.isLoading = false;
+        }
+      },
+      
       async submitForm() {
-  try {
-    this.$root.isLoading = true; 
-          this.loading = true;
-    const formData = new FormData();
-
-    formData.append('isSuspend', this.form.isSuspend ?'1' : '0');
-    formData.append('isGroup', this.form.isGroup ? '1' : '0');
-
-    formData.append('ERP_warehouse', this.form.erpWarehouse);
-    formData.append('branchId', this.form.branchId.toString());
-    formData.append('parentId', this.form.parentId.toString());
-    formData.append('is_process', this.form.is_process ? "1" : "0");
-
-    this.form.printerIds.forEach((printerId) => {
-      formData.append('printerIds[]', printerId.toString());
-    });
-
-    this.languages.forEach((language, index) => {
-      formData.append(`names[${index}][langId]`, language.id.toString());
-      formData.append(`names[${index}][name]`, this.form.names[language.id] || '');
-    });
-
-    if (this.form.categoryImage) {
-      formData.append('image', this.form.categoryImage);
-    }
-
-    for (let [key, value] of formData.entries()) {
-      console.log(key, value);
-    }
-  //   const isDuplicate = this.categories.some(category => {
-  //   return this.languages.every(lang => {
-  //     const langName = category.languages.find(l => l.langId === lang.id)?.name;
-  //     return langName === this.form.names[lang.id];
-  //   });
-  // });
+        try {
+          this.$root.isLoading = true; 
+          const formData = new FormData();
   
-  // if (isDuplicate) {
-  //   this.$toast.error('A category with these exact names already exists');
-  //   return;
-  // }
-    const token = localStorage.getItem('authToken');
-    const response = await fetch(`${this.$BASE_API_URL}/api/categories/update/${this.categoryId}`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${token}`,
-        Accept: 'application/json',
+          formData.append('isSuspend', this.form.isSuspend ?'1' : '0');
+          formData.append('isGroup', this.form.isGroup ? '1' : '0');
+  
+          formData.append('ERP_warehouse', this.form.erpWarehouse);
+          formData.append('branchId', this.form.branchId.toString());
+          formData.append('parentId', this.form.parentId.toString());
+          formData.append('is_process', this.form.is_process ? "1" : "0");
+  
+          this.form.printerIds.forEach((printerId) => {
+            formData.append('printerIds[]', printerId.toString());
+          });
+  
+          this.languages.forEach((language, index) => {
+            formData.append(`names[${index}][langId]`, language.id.toString());
+            formData.append(`names[${index}][name]`, this.form.names[language.id] || '');
+          });
+  
+          if (this.form.categoryImage) {
+            formData.append('image', this.form.categoryImage);
+          }
+  
+          const token = localStorage.getItem('authToken');
+          const response = await fetch(`${this.$BASE_API_URL}/api/categories/update/${this.categoryId}`, {
+            method: 'POST',
+            headers: {
+              Authorization: `Bearer ${token}`,
+              Accept: 'application/json',
+            },
+            body: formData,
+          });
+  
+          if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.message || "Failed to update category");
+          }
+  
+          this.$toast.success('Category updated successfully!');
+          this.$router.push({ name: 'CategoriesComponent' });
+        } catch (error) {
+          console.error('Error:', error);
+          this.$toast.error(error.message || 'An error occurred.');
+        } finally {
+          this.$root.isLoading = false;
+        }
       },
-      body: formData,
-    });
-
-    if (!response.ok) {
-      const errorData = await response.json();
-      throw new Error(errorData.message || "Failed to update category");
-    }
-
-    this.$toast.success('Category updated successfully!');
-    this.$router.push({ name: 'CategoriesComponent' });
-  } catch (error) {
-    console.error('Error:', error);
-    this.$toast.error(error.message || 'An error occurred.');
-  }
-  finally {
-      this.$root.isLoading = false;
-      this.loading = false;
-    }
-},
+      
       cancelForm() {
         this.$router.push({ name: 'CategoriesComponent' });
       },
@@ -398,5 +430,13 @@ async fetchCategories() {
   .updatecat {
     background-color: #4caf50;
     color: #fff;
+  }
+  
+  .form-check {
+    margin-bottom: 8px;
+  }
+  
+  .form-check-label {
+    margin-left: 5px;
   }
   </style>

@@ -9,7 +9,7 @@ let isLoading;
 
 export function setupAxiosInterceptors() {  // Accept app instance as parameter
   // Get the global BASE_API_URL from app config
-  const BASE_API_URL =`https://viamenu1.via-app.ca`;
+  const BASE_API_URL =`https://ver2.viamenus.com`;
   
   // Set baseURL for all requests
   api.defaults.baseURL = BASE_API_URL ? `${BASE_API_URL}/api` : '/api';

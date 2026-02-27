@@ -53,12 +53,17 @@ import MergeTableComponent from '../components/merge_table_component.vue';
 import SplitTableComponent from '../components/split_table_component.vue'; 
 import BillsComponent from '../components/bills_component.vue'; 
 import PaymentsComponent from '../components/RecordPayment_component.vue'; 
-<<<<<<< HEAD
 import LanguageComponent from '../components/language_component.vue'; 
 import AddLanguageComponent from '../components/add_language_component.vue'; 
 import EditLanguageComponent from '../components/edit_language_component.vue'; 
-=======
->>>>>>> b9a92b5e7402030c517b631386831a05d5b00e7e
+import BarcodeSegmentation from '../components/barcode_component.vue'; 
+import EditPrinterComponent from '../components/EditPrinterComponent.vue'; 
+import AddPrinterComponent from '../components/AddPrinterComponent.vue'; 
+import PrintersManagement from '../components/PrintersManagement.vue'; 
+import PosSettings from '../components/pos_settings.vue'; 
+
+import PrintComponent from '../components/print_order_component.vue'; 
+import PaymentPage from '../components/PaymentPage.vue'; 
 
 const routes = [
   {
@@ -66,11 +71,26 @@ const routes = [
   redirect: '/home'
   },
   {
+  path: '/payment-page/:orderId',
+  name: 'PaymentPage',
+  component: PaymentPage, 
+
+  meta: { public: true }
+},
+  {
     path: '/login', 
     name: 'Login',
     component: Login, 
     meta: { guestOnly: true } 
   },
+ {
+  path: '/print/:tableId/:appId/:branchId', 
+  name: 'Print',
+  component: PrintComponent, 
+  meta: { 
+    public: true,
+  }
+},
   {
     path: '/loginwaiter', 
     name: 'LoginWaiter',
@@ -343,7 +363,6 @@ const routes = [
     name: 'PaymentsComponent',
     component: PaymentsComponent, 
   },
-<<<<<<< HEAD
     {
     path: '/languages', 
     name: 'LanguageComponent',
@@ -360,8 +379,36 @@ const routes = [
     component: EditLanguageComponent, 
     
   },
-=======
->>>>>>> b9a92b5e7402030c517b631386831a05d5b00e7e
+      {
+    path: '/barcode/:id', 
+    name: 'BarcodeSegmentation',
+    component: BarcodeSegmentation, 
+    
+  },
+  {
+  path: '/printers',
+  name: 'PrintersManagement',
+  component: PrintersManagement,
+  meta: { requiresAuth: true }
+},
+{
+  path: '/printers/add',
+  name: 'AddPrinterComponent',
+  component: AddPrinterComponent,
+  meta: { requiresAuth: true }
+},
+{
+  path: '/printers/edit/:id',
+  name: 'EditPrinterComponent',
+  component: EditPrinterComponent,
+  meta: { requiresAuth: true }
+},
+{
+  path: '/pos_settings',
+  name: 'PosSettings',
+  component: PosSettings,
+  meta: { requiresAuth: true }
+}
 ];
 
 const router = createRouter({
@@ -372,31 +419,39 @@ router.beforeEach((to, from, next) => {
   const token = localStorage.getItem('authToken')
   const isAuthenticated = !!token
 
+  // Handle root path redirect
   if (to.path === '/viamenu/' || to.path === '/viamenu') {
-    if (isAuthenticated) {
-      return next({ name: 'HomeComponent' })
-    } else {
-      return next({ name: 'Login' })
-    }
+    return isAuthenticated 
+      ? next({ name: 'HomeComponent' })
+      : next({ name: 'Login' })
   }
 
+  // 1. First check for public routes
+  if (to.matched.some(record => record.meta.public)) {
+    return next() // Always allow access
+  }
+
+  // 2. Then check for auth-required routes
   if (to.matched.some(record => record.meta.requiresAuth)) {
     if (!isAuthenticated) {
-      next({ name: 'Login', query: { redirect: to.fullPath } })
-    } else {
-      next()
+      return next({
+        name: 'Login',
+        query: { redirect: to.fullPath }
+      })
     }
+    return next()
   }
-  else if (to.matched.some(record => record.meta.guestOnly)) {
+
+  // 3. Then check for guest-only routes
+  if (to.matched.some(record => record.meta.guestOnly)) {
     if (isAuthenticated) {
-      next({ name: 'HomeComponent' })
-    } else {
-      next()
+      return next({ name: 'HomeComponent' })
     }
+    return next()
   }
-  else {
-    next()
-  }
+
+  // 4. Default case - allow access
+  next()
 })
 export default router;
 

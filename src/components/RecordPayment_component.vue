@@ -33,20 +33,26 @@
     </div>
 
     <!-- Summary Cards -->
-    <div class="summary-cards">
-      <div class="summary-card">
-        <div class="summary-title">Total Paid</div>
-        <div class="summary-value">{{ formatCurrency(totalPaid) }}</div>
-      </div>
-      <div class="summary-card">
-        <div class="summary-title">Total Orders</div>
-        <div class="summary-value">{{ filteredPayments.length }}</div>
-      </div>
-      <div class="summary-card">
-        <div class="summary-title">Average Payment</div>
-        <div class="summary-value">{{ formatCurrency(averagePayment) }}</div>
-      </div>
+<div class="summary-cards">
+  <div class="summary-card">
+    <div class="summary-title">Total Sales</div>
+    <div class="summary-value">{{ filteredPayments.length }}</div>
+  </div>
+  <div class="summary-card">
+    <div class="summary-title">Invoice #</div>
+    <div class="summary-value">{{ totalInvoices }}</div>
+  </div>
+  <div class="summary-card">
+    <div class="summary-title">Total</div>
+    <div class="summary-value">{{ formatCurrency(totalAmount) }}</div>
+  </div>
+  <div class="summary-card">
+    <div class="summary-title">Outstanding</div>
+    <div class="summary-value" :class="{'negative-value': outstandingBalance < 0}">
+      {{ formatCurrency(outstandingBalance) }}
     </div>
+  </div>
+</div>
 
     <!-- Table Structure -->
     <div class="table-responsive">
@@ -149,6 +155,20 @@ export default {
     };
   },
   computed: {
+      totalInvoices() {
+    return new Set(this.filteredPayments.map(p => p.invoice)).size;
+  },
+   totalAmount() {
+    return this.filteredPayments.reduce((sum, payment) => {
+      return sum + parseFloat(payment.totalPrice || 0);
+    }, 0);
+  },
+  
+  outstandingBalance() {
+    return this.filteredPayments.reduce((sum, payment) => {
+      return sum + (parseFloat(payment.totalPrice || 0) - (parseFloat(payment.totalPay || 0)));
+    }, 0);
+  },
     emptyStateMessage() {
     if (this.searchQuery || this.statusFilter !== 'all' || this.paymentTypeFilter !== 'all') {
       return 'No payments match your search criteria';
@@ -314,7 +334,7 @@ export default {
 .toolbar {
   display: flex;
   justify-content: space-between;
-  margin-bottom: 20px;
+  margin: 20px;
   gap: 15px;
   flex-wrap: wrap;
 }
@@ -350,19 +370,23 @@ export default {
 }
 
 .summary-cards {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 15px;
-  margin-bottom: 20px;
-  flex-wrap: wrap;
+  margin-inline: 20px;
 }
 
+
 .summary-card {
-  flex: 1;
-  min-width: 200px;
   padding: 15px;
   border-radius: 8px;
   background-color: #f8f9fa;
   box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  text-align: center;
+}
+
+.negative-value {
+  color: #dc3545;
 }
 
 .summary-title {
@@ -388,17 +412,17 @@ th, td {
 }
 
 .status-paid {
-  color: #28a745;
+  /* color: #28a745; */
   font-weight: 500;
 }
 
 .status-unpaid {
-  color: #ffc107;
+  /* color: #ffc107; */
   font-weight: 500;
 }
 
 .status-canceled {
-  color: #dc3545;
+  /* color: #dc3545; */
   font-weight: 500;
 }
 

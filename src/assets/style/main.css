@@ -3,9 +3,10 @@
   /* src: url(fonts/Inter-Regular.otf); */
 }
 html{
-  transform: scale(0.9);
-    transform-origin: top left;
-    width: 111.11%;
+  /* transform: scale(0.9);
+    transform-origin: top left; */
+    /* width: 111.11%; */
+     width: 100%;
     height: -webkit-fill-available;
     overflow-x: hidden;
 }
@@ -52,7 +53,9 @@ body {
       -ms-flex-flow: column;
           flex-flow: column;
 }
-
+input{
+  color: var(--font-color);
+}
 #pos {
   display: -webkit-box;
   display: -ms-flexbox;
@@ -84,7 +87,7 @@ body {
 
 #pos .modal-content .modal-header {
   border-bottom: none;
-  padding-left: 0;
+  /* padding-left: 0; */
 }
   .action-buttons button img {
     width: 20px;
@@ -291,6 +294,8 @@ body {
 
 #pos .modal-content .active {
   opacity: 100% !important;
+  background-color: #4caf50;
+    border-color: #4caf50;
 }
 
 #pos .header_row {
@@ -556,6 +561,7 @@ body {
   margin-bottom: 9px;
   margin-right: 9px;
   color: #fff;
+  border-radius: 5px;
 }
 
 #pos .main_box .left_panel .menue .third_row .item .text1, #pos .main_box .left_panel .menue .third_row .item .text2 {
@@ -667,6 +673,7 @@ body {
   top: 0;
   z-index: 1;
   background-color: #303030;
+      border-radius: 5px;
 }
 
 #pos .main_box .left_panel .content_table .center-panel .itemcell {
@@ -730,6 +737,7 @@ body {
   background-color: #303030;
   border-top: 1px solid white;
   font-weight: 600;
+      border-radius: 5px;
 }
 
 #pos .main_box .left_panel .content_table .center-panel .table_footer .notefooter {
@@ -1453,8 +1461,8 @@ body {
 
 #login {
   background: url("../1.png");
-  width: 111vw;
-  height: 111vh;
+  /* width: 111vw;
+  height: 111vh; */
   color: var(--font-color) !important;
 }
 
@@ -3104,11 +3112,13 @@ body {
 }
 
 #home .right .right2 {
-  background-color: #E3655B;
+  /* background-color: #E3655B; */
+  background-color: rgba(227, 101, 91, 0.5);
 }
 
 #home .right .right3 {
-  background-color: #52414C;
+  /* background-color: #52414C; */
+  background-color: rgba(82, 65, 76, 0.4);
 }
 
 #home .txtfooter {
@@ -4941,9 +4951,23 @@ td {
     margin-top: 5px;
     font-style: italic;
   }
+  .modal{
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1050;
+    display: none;
+    width: 90% !important;
+    height: 90% !important;
+    overflow: scroll !important;
+    outline: 0;
+    place-self: anchor-center;
+    scrollbar-width: none;
+  }
   div#app{
     display: grid;
     grid-template-rows: 1fr auto; 
     background-color: var(--bg-color) !important;
-    min-height: 111vh;
+    /* min-height: 111vh; */
+    min-height: 100vh;
   }

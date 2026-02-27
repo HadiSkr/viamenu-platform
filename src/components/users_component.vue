@@ -183,6 +183,7 @@ async confirmDelete(user) {
   gap: 10px;
   margin-bottom: 10px;
   margin-top: 0.5rem;
+  margin-right: .5rem;
 }
 .add-user-btn, .waiters-list-btn {
   padding: 10px;

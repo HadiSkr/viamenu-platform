@@ -85,7 +85,46 @@
                   >
                 </div>
               </div>
-  
+              <!-- Barcode Type -->
+<div class="form-row">
+  <div class="form-group col-md-12">
+    <div class="form-check">
+      <input
+        class="form-check-input"
+        type="checkbox"
+        id="hasBarcode"
+        v-model="hasBarcode"
+        @change="handleBarcodeToggle"
+      >
+      <label class="form-check-label" for="hasBarcode">Has Barcode</label>
+    </div>
+    
+    <div v-if="hasBarcode" class="ml-4 mt-2">
+      <div class="form-check">
+        <input
+          class="form-check-input"
+          type="radio"
+          id="barcodeTypeQuantity"
+          v-model="form.barcode_type"
+          :value="0"
+          :disabled="!hasBarcode"
+        >
+        <label class="form-check-label" for="barcodeTypeQuantity">Quantity</label>
+      </div>
+      <div class="form-check">
+        <input
+          class="form-check-input"
+          type="radio"
+          id="barcodeTypeRate"
+          v-model="form.barcode_type"
+          :value="1"
+          :disabled="!hasBarcode"
+        >
+        <label class="form-check-label" for="barcodeTypeRate">Rate</label>
+      </div>
+    </div>
+  </div>
+</div>
               <!-- Status Checkboxes -->
               <!-- <div class="form-row">
                 <div class="form-group col-md-12">
@@ -153,27 +192,29 @@
   import axios from 'axios';
   export default {
     data() {
-      return {
-        languages: [],
-        currentDate: "",
-        currentTime: "",
-        productId: this.$route.params.id, 
-        form: {
-          catId: "",
-          cost: "",
-          price: "",
-          prepare: "",
-          image: null,
-          existingImage: null,
-          names: {},
-          isSuspend: false,
-          isHotKey: false,
-          ERP_Item: "",
-          barcode: "",
-          isDualMenu: false
-        },
-      };
+  return {
+    languages: [],
+    currentDate: "",
+    currentTime: "",
+    productId: this.$route.params.id,
+    hasBarcode: false, // Add this
+    form: {
+      catId: "",
+      cost: "",
+      price: "",
+      prepare: "",
+      image: null,
+      existingImage: null,
+      names: {},
+      isSuspend: false,
+      isHotKey: false,
+      ERP_Item: "",
+      barcode: "",
+      barcode_type: 0, // Add this (default to 0 - quantity)
+      isDualMenu: false
     },
+  };
+},
     created() {
       this.fetchProducts();
       this.fetchProduct();
@@ -216,6 +257,7 @@
       },
       
       populateForm(productData) {
+          this.hasBarcode = !!productData.barcode || productData.barcode_type !== undefined;
         this.form = {
           catId: productData.catId,
           cost: productData.cost|| 0,
@@ -228,7 +270,8 @@
           isHotKey: Boolean(productData.isHotKey),
           ERP_Item: productData.ERP_Item || "",
           barcode: productData.barcode || "",
-          isDualMenu: Boolean(productData.isDualMenu)
+          barcode_type: productData.barcode_type !== undefined ? productData.barcode_type : 0,
+           isDualMenu: Boolean(productData.isDualMenu)
         };
         
         // Populate names for each language
@@ -252,7 +295,11 @@
           hour12: true,
         });
       },
-      
+       handleBarcodeToggle() {
+    if (!this.hasBarcode) {
+      this.form.barcode_type = 0;
+    }
+  },
       handleImageUpload(event) {
         const file = event.target.files[0];
         if (file) {
@@ -309,7 +356,7 @@
           formData.append('ERP_Item', this.form.ERP_Item);
           formData.append('barcode', this.form.barcode);
           formData.append('isDualMenu', this.form.isDualMenu ? "1" : "0");
-          
+          formData.append('barcode_type', this.hasBarcode ? this.form.barcode_type.toString() : "0"); 
           this.languages.forEach((language, index) => {
             formData.append(`names[${index}][langId]`, language.id.toString());
             formData.append(`names[${index}][name]`, this.form.names[language.id] || '');

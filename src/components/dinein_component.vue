@@ -58,9 +58,10 @@
                 <div class="d-flex flex-column align-items-center">
                     <div class="symbol"></div>
                     <div class="table-number textcenter">
-                      <span style="display: block;">{{ order.table_name }}</span>
+                      <!-- <span style="display: block;">{{ order.table_name }}</span> -->
+                       <span style="display: block;">{{ order.displayTableName }}</span>
                       <span style="display: block;">{{ order.totalPrice }}</span>
-                    </div>
+</div>
                 </div>
               </div>
             </div>
@@ -82,39 +83,48 @@
         reservedTables: 0
       }
     },
-    computed: {
-      processedOrders() {
-        // Create a map to count occurrences of each tableId
-        const tableIdCount = {};
-        
-        // First pass to count occurrences
-        this.orders.forEach(order => {
-          if (!tableIdCount[order.tableId]) {
-            tableIdCount[order.tableId] = 0;
-          }
-          tableIdCount[order.tableId]++;
-        });
-        
-        // Second pass to add suffixes where needed
-        const tableIdIndex = {};
-        return this.orders.map(order => {
-          if (!tableIdIndex[order.tableId]) {
-            tableIdIndex[order.tableId] = 0;
-          }
-          tableIdIndex[order.tableId]++;
-          
-          // Only add suffix if there are duplicates
-          const displayTableId = tableIdCount[order.tableId] > 1 
-            ? `${order.tableId}.${tableIdIndex[order.tableId]}`
-            : order.tableId;
-            
-          return {
-            ...order,
-            displayTableId
-          };
-        });
+    // Update your computed property:
+computed: {
+  processedOrders() {
+    // Create a map to count occurrences of each table name
+    const tableNameCount = {};
+    
+    // First pass to count occurrences
+    this.orders.forEach(order => {
+      if (!tableNameCount[order.table_name]) {
+        tableNameCount[order.table_name] = 0;
       }
-    },
+      tableNameCount[order.table_name]++;
+    });
+    
+    // Second pass to add suffixes where needed
+    const tableNameIndex = {};
+    const processed = this.orders.map(order => {
+      if (!tableNameIndex[order.table_name]) {
+        tableNameIndex[order.table_name] = 0;
+      }
+      tableNameIndex[order.table_name]++;
+      
+      // Only add suffix if there are duplicates
+      const displayTableName = tableNameCount[order.table_name] > 1 
+        ? `${order.table_name}.${tableNameIndex[order.table_name]}`
+        : order.table_name;
+        
+      return {
+        ...order,
+        displayTableName
+      };
+    });
+
+    // Sort the processed orders by table_name in ascending numerical order
+    return processed.sort((a, b) => {
+      // Convert table names to numbers for proper numerical sorting
+      const tableA = parseInt(a.table_name) || 0;
+      const tableB = parseInt(b.table_name) || 0;
+      return tableA - tableB;
+    });
+  }
+},
     methods: {
       toggleMenu() {
         this.menuVisible = !this.menuVisible;

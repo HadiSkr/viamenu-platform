@@ -1,253 +1,404 @@
 <template>
   <div>
     <div id="takeawayproc" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="takeawayproc" aria-hidden="true">
-      <div class="modal-dialog" role="document">
-        <div class="modal-content d-flex flex-column justify-content-start h-100">
-          <div>
-            <div class="modal-header">
-<hr>            </div>
-            <div class="modal-body1 d-flex flex-column w-100 justify-content-start">
-              <div class="w-100 green">
-                <!-- Search Section (shown when no customer selected) -->
-                <div v-if="!selectedCustomer" class="modal-body1 d-flex flex-column justify-content-between">
-                  <div class="">
-                    <div class="searchbyphone d-flex flex-row">
-                      <div class="infobox fieldOuter position-relative">
-                        <input 
-                          type="text" 
-                          autocomplete="off" 
-                          placeholder="Search by phone!!" 
-                          id="search" 
-                          v-model="searchQuery"
-                          @input="filterCustomers"
-                          @focus="showResults = true"
-                          @blur="handleInputBlur"
-                          class="search-input"
+      <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content cont">
+          <div class="modal-header">
+            <h5 class="modal-title">
+              <span v-if="!selectedCustomer">Find Customer</span>
+              <span v-else>Delivery Address</span>
+            </h5>
+            <!-- <button type="button" class="close" data-dismiss="modal" aria-label="Close" @click="closeModal">
+              <span aria-hidden="true">&times;</span>
+            </button> -->
+          </div>
+          
+          <div class="modal-body">
+            <!-- Search Section -->
+            <transition name="fade-slide" mode="out-in">
+              <div v-if="!selectedCustomer" key="search" class="search-section">
+                <div class="search-container">
+                  <div class="search-input-group">
+                    <input 
+                      type="text" 
+                      autocomplete="off" 
+                      placeholder="Search by phone or name" 
+                      id="search" 
+                      v-model="searchQuery"
+                      @input="filterCustomers"
+                      @focus="showResults = true"
+                      @blur="handleInputBlur"
+                      class="form-control search-input"
+                    >
+                    <button class="search-icon-btn" @click="openKeypad('search')">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                      </svg>
+                    </button>
+                  </div>
+                  
+                  <transition name="fade-slide">
+                    <div class="search-results" v-show="showResults && searchQuery">
+                      <div v-if="filteredCustomers.length > 0" class="results-list">
+                        <div 
+                          v-for="customer in filteredCustomers" 
+                          :key="customer.id" 
+                          class="customer-item"
+                          @mousedown.prevent="selectCustomer(customer)"
                         >
-                        <!-- <label for="search">Search by phone!!</label> -->
-                        <div class="dropdown-results" v-show="showResults && searchQuery">
-                          <div id="list-customers">
-                            <div 
-                              v-for="customer in filteredCustomers" 
-                              :key="customer.id" 
-                              class="customer-item"
-                              @mousedown.prevent="selectCustomer(customer)"
-                            >
+                          <div class="customer-avatar">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                              <circle cx="12" cy="7" r="4"></circle>
+                            </svg>
+                          </div>
+                          <div class="customer-details">
+                            <div class="customer-name">{{ customer.name }}</div>
+                            <div class="customer-meta">
                               <span class="customer-phone">{{ customer.phone }}</span>
-                              <span class="customer-name">{{ customer.name }}</span>
                               <span class="customer-area">{{ customer.area }}</span>
-                            </div>
-                            <div v-if="filteredCustomers.length === 0" class="no-results">
-                              No customers found
-                            </div>
-                            <div class="dropdown-footer">
-                              <div class="end-results">- End of results -</div>
                             </div>
                           </div>
                         </div>
                       </div>
-                      <span class="icon1 icon2" @click="openKeypad('search')">
-                        <svg version="1.1" width="47" height="47" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 512 512" style="enable-background:new 0 0 512 512;" xml:space="preserve">
-                                        <image style="overflow:visible;" width="512" height="512" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAYAAAD0eNT6AAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJ
-                                        bWFnZVJlYWR5ccllPAAAAyFpVFh0WE1MOmNvbS5hZG9iZS54bXAAAAAAADw/eHBhY2tldCBiZWdp
-                                        bj0i77u/IiBpZD0iVzVNME1wQ2VoaUh6cmVTek5UY3prYzlkIj8+IDx4OnhtcG1ldGEgeG1sbnM6
-                                        eD0iYWRvYmU6bnM6bWV0YS8iIHg6eG1wdGs9IkFkb2JlIFhNUCBDb3JlIDUuNS1jMDE0IDc5LjE1
-                                        MTQ4MSwgMjAxMy8wMy8xMy0xMjowOToxNSAgICAgICAgIj4gPHJkZjpSREYgeG1sbnM6cmRmPSJo
-                                        dHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIj4gPHJkZjpEZXNjcmlw
-                                        dGlvbiByZGY6YWJvdXQ9IiIgeG1sbnM6eG1wPSJodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAv
-                                        IiB4bWxuczp4bXBNTT0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL21tLyIgeG1sbnM6c3RS
-                                        ZWY9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC9zVHlwZS9SZXNvdXJjZVJlZiMiIHhtcDpD
-                                        cmVhdG9yVG9vbD0iQWRvYmUgUGhvdG9zaG9wIENDIChXaW5kb3dzKSIgeG1wTU06SW5zdGFuY2VJ
-                                        RD0ieG1wLmlpZDo0MjZBOTJGRjA4Q0QxMUVEQkM4M0FFNjRBQjhCM0Q0QiIgeG1wTU06RG9jdW1l
-                                        bnRJRD0ieG1wLmRpZDo0MjZBOTMwMDA4Q0QxMUVEQkM4M0FFNjRBQjhCM0Q0QiI+IDx4bXBNTTpE
-                                        ZXJpdmVkRnJvbSBzdFJlZjppbnN0YW5jZUlEPSJ4bXAuaWlkOjQyNkE5MkZEMDhDRDExRURCQzgz
-                                        QUU2NEFCOEIzRDRCIiBzdFJlZjpkb2N1bWVudElEPSJ4bXAuZGlkOjQyNkE5MkZFMDhDRDExRURC
-                                        QzgzQUU2NEFCOEIzRDRCIi8+IDwvcmRmOkRlc2NyaXB0aW9uPiA8L3JkZjpSREY+IDwveDp4bXBt
-                                        ZXRhPiA8P3hwYWNrZXQgZW5kPSJyIj8+REw/PgAAEttJREFUeNrs3dty68YOBUAhpf//5cmTK6d8
-                                        bOtGDnHpfktlWyIhElgzkq1Ya9340aeFCSVU22J1VVsY5K4EhzfQ3x4r1PWUxwvXrNoCAkCGBvro
-                                        eUJtDaxi16wwAAKAJioIqO3Auk4NsCAAaKIaqtqqrSAAAoAGqqGqrdoKAlDcP4a/Y1Rbxz2wtiAA
-                                        GP6OVW1THqvaAgLAsMZUofmvwrV1jI4baBwAqg6oCg11uTbUVggAAYBZDVWDV1vXCAgAGtCw81FX
-                                        tRUCQADQeHC9uGbdiyAAaDjdz01tUVsQADSaYeeotmrrHEEAYFgz1bzVFhAANFIMZNQWBACNpfs5
-                                        q63aAo3dleBpj770RFNX24zDP0tt180XB4EAUKiRxpv/dm0491Bbg6pYbQEBoFUD/evnNVS13Rms
-                                        jqjtOvn87QJAElU/A3Bmk4qkj7WrBmpbM1zEgY9jSIMAYHWafFCpLVGstnbFQAAYMaAMKrU9c/BF
-                                        4dcNEABGNNKznmOprUGltoAdgPwNLtS2zHMttR1bWxAAEAKcZ8qBp7aAAKCRHjZcltcTtQUBYMpK
-                                        SjN1fmoLCAAaKV7XloHTPQMIAGAAAwgAmrnz4hp2V0AAMKQAQAAAAQ9AAIDibHUDAgAAIADABN6O
-                                        AASARGzLen0BBAAMKecFIAAAwtXZvDUCAgAggAACwL5Vw5XNrHsj7VJbq1RAAKB9KDLshCurfxAA
-                                        NFONVG0ThjQAAcBAZvDruIo/n0AEAsC45jEtbFQ+31BbARkEAIMq63NE8serXNub2hr+IAAIARpp
-                                        zvNfantqbasEIWBQADiriRw9UAyo8wbKKnh9qS0gAAxoqGc30Sj2uEcGoqoDKnttBVYY5F742OO2
-                                        b9s+3vw5/q5RxrqG2qotCAD81SDPDiBXNtJd55atrh2C6+TaAi+o/hbAlSuK1fycY1hdJ6xQ1RZo
-                                        EwBAcHW+wNAAMKm5hNo6VwABQPOm7vUTagsIABpN5vNTV7V1fiAAMLSRauRq67xAANB0hp6T2qot
-                                        IABo6kPPRW3VVqABAUADGnoOaqu2hj8IABrR0GNXW7X96bgNfxAANKUBAyBcC2pr1Q8CgAY1N6yE
-                                        118QBAQAjWpmE1XbeQHLlj8UN+3bAL8a1kp2PGqrtmoLCAADGmqordqqLSAAzGmoobZqW6y2hj4I
-                                        ACMa6hlNNdT2lNoaTGoLCABbBvb64Gf5vT7qqraAAFAyGKCuaguU49sAAUAAAAAEAABAAAAABAAA
-                                        QAAAAAQAAEAAAAAEAABAAAAABAAAQAAAAAQAAEAAAAAEAADgobsSvGx9+2/fua621eqqtoAA8ELD
-                                        fOffarJqq7aAANCoeb7zmKG2aqu2gADQt3lqqmrbsbaCAAgAmqimmrauX88frlnXLCAAZBtQXZuq
-                                        uqotUMikXwNcyRpp1gbf6fiX2qotMDsALMeotgKr2gKzAsAqdqzLsboO3GOAADBnQFVqqMs1obZC
-                                        AAgAmtGsc1Bbte0YukEA0Nydi9o6HkAA0NSdk9qqrWsFBACGNlQNXW2dFwgAGg4GlWvW+YEAoNF0
-                                        P0e1RW1BANBghp2r2qotIAAAhr/zBQFAY+l+zmoL0NhdCZ7y7DefGSBqm+k8ItHxdP6aZqjZfNcq
-                                        21d3HHg0PDa17V3baPq6A3YAUq1KH/181W+hU1u1BZqr+hmAMxtUJH2sK1ZralunrlVqCwgA7QfU
-                                        Wc25al2jyOvlmj33ce0ugAAwppFOH1bqet7gU1tgVACo2Eir1KLq6iyKXGcVr1khAAQAK1TNVG3d
-                                        I6ODJggAGFTO89KBp7aAAKCRHjZcltcTtQUBYMJK6sqG1r2Zqq3zAwQAKMt71cIHCACAAQwIAGjm
-                                        hhSfsLsCAoAhhdcXQAAAAAQAKM5WNyAAwEDejgAEAABAALiSbVmvL4AAgCHlvNjMWyMgAADCFSAA
-                                        aKbkeV2tUt0zIAAk0aUhd2+kBoXaAgKAZlokFPlqZNQWBAA0UueZMKSpLSAAFG2mS23V1uvosxUg
-                                        AORpHlWHRxSobdXhHwPPWbACAcAqRyNVV8HV8AcBwLD69DGXup5WW9dsrce1/Q8CQNomspI+VodG
-                                        qrY1ApZgBQKAFevAVX+obena3obWFni1Ia1V+n7fdfBR9HjUtt+QPvpcsh0PsMldCdI1bbVtHrpv
-                                        Mz/Bb/hDMtXfApjYVEJtnTPA9AAAgobzBYYGgEnNJdRWbQEEgFnNNNTWOaotIABoNNS/bkJtAQFA
-                                        w8l8Xuqqts4LBACGNlINXW1dKyAAaD5Dz0Vt1RYQADT3oeegtmr71/ELMiAAaEaNB0G4JtS2YTAE
-                                        AcBugAHVMGA5VscLDAsAVRqUlZ/aVgxYhj8UNenLgL4a1Up6XNVruxK/5mqrtsDgAJAxCIS6qqva
-                                        AgLAnJVVNK/rTW3b1dbgBwGgZUPd0VRDbdVWbQEBYEZT1TzVVm0BAaBoU/1uaZZqq7aAAKDJorZq
-                                        C5Tjy4AAQAAAAAQAAEAAAAAEAABAAAAABAAAQAAAAAQAAEAAAAAEAABAAAAABAAAQAAAAAQAAOCh
-                                        uxI8bT3xb3znurpmr6WaAgLAAU30mZ/VaD+vrboee53+9POuUxAANNMTHzvU9rTHDfU85HEFARAA
-                                        NFNNVm0H1nJ6YAUBwHAyrNRWLQUBEAAMJw1WbefWcwkB0M+kXwNcju20Y1fb/vVcxa9TYGgAWEWO
-                                        camr118tAQHAUHWcM64FtQQEACuVEseutmppNwAEAI1p2DmorVoKASAAaEhWq2qrlkIACAAakdWq
-                                        2qolIABoQFaraquWgACA1arX0DkCAoCmw6jrxzUKCAAaa5lzVVt1dL4gAAAIASAAzG4ycbvuy1GW
-                                        2pY656sHoS/xAX50V4KPmmhc1PDP/na2dXFdf/p/FVeUK+l1ujNECiAgAJRrrvHhz9kCPba2sem1
-                                        rzi0ImkthQBIzGcAjh3+3x+j4ip9nVzXSPL6dFj9H1FPwxkEAKv/k4a2BntOHc4MWGtYPaPo/QrY
-                                        AUjfBENtR9W2wi7KzkAFCAAjB9SZz7GSP17l2rpOAQFg0OpKc3W+n15nq0Etw30LAoAhhdfRuQEC
-                                        gMaqmavt5lVuNHr97AKAAEDCpqo5MzWsggAwaNhd3dy6N9YutV0XXZsGMCAAgNV3q+Ow0wQCAAAg
-                                        AFjhOS+y1tBrCgKABovX9we2tdULBACgZTgVmkEAAAAEAABAAIAEVtHnyr7N7m0AEAAMCAAQABBC
-                                        hCsAAQBAUAQBQAOi6uu68z1v768DAsCAJtk9fAhXAAKAQVUkFIXXE0AAwJBynnQNikDRAFD560mn
-                                        DcXKtTXoAAHAoEr7HJH88SrXFkAAEAIMKLUFEAAMKgNKbQEEgEuc+f7sSvpYu2qgtt7/Bwa4K8Gf
-                                        wyU+/HnUFkAAOGGVdvYwWC+sCtfmc1dbq38AOwAbV66oLUB51T8EOHG1FmrrnAGmBwBNG9cRwNAA
-                                        YEgZigAMDQATBlWorXMEEABmNfFQW+cGIABo5rheAASA5k09HIfzARAArFAdDwACwB+DKhqcg+Ny
-                                        bQAIAEOGVYUBFYVrC8BtxlsA4Vgdr+EPMC8AVGn+obZqC7DLpC8D+hoCK+lxqa3aAggAA4ZVqK3a
-                                        AggAc4ZVqK3aAggAeYbV2QNr8tfrqiuAADAmDBhMv9dCbQEEgDJDC7UFaMOfAgYAAQAAEAAAAAEA
-                                        ABAAAAABAAAQAAAAAQAAEAAAAAEAABAAAAABAAAQAAAAAQAAEAAAAAEAAPh/dyUAClpv/lwoHQgA
-                                        wIyh/9tjCAMIAACNh74wAAIAYPD/+XyCAAIAwIDBLwggAAAMHvyCAOP4NUDA8K95bCAAAGUH/ypy
-                                        nCAAAAgrIAAATAsCIAAACAEgAAAIASAAAAgBIAAACAEgAAAAAgCAXQAQAACEABAAAIBD+TIgoIu4
-                                        eFW+br48CAEAYPvAzxAIhADK8BYAUHHwx8afeycEgAAAcPHgf7QzAAIAQOLhnzFMgAAAUGT473hs
-                                        bwMgAAAkHf47nwMEAIAhg9kuAAIAQPLhbxcAAQBg6Mr/jOe1C4AAAFBgJW4nAAEAABAAAKasvo8+
-                                        Dm8DIAAAJB/+IAAACCQgAAAYtiAAAAgmL/A5ANK5KwFAep8GCLssCABA21W2of/cY6k5AgBA46H/
-                                        6DkEAQEAgF/E5qF8VdgQBgbyIUDgyuFqxZ/jA4I+pGgHAIChA9dbA3YAABi82rYbYAcAgKGD1W6A
-                                        HQAAhBYEAACEAAQAAIQABAAAhAAEAACEAAQAAIQABAAAQAAAwC4AAgAAQgACAABwKH8KGKCeR3+i
-                                        d9fqfN38uWABAIBLh/5P/3ZHEBACBAAALh78VwYBivEZAICew/+Mx/lrFwA7AAAkHNh2A7ADADBs
-                                        +O94fMHCDgADvHuj+6AQ5LhHwsBGAGBnql+CAbQOyH4jQADA0H/7+TQPDH+7AAgANB76wgDkCB7r
-                                        hHvYvVuADwGyEq8CMh8bVF79Z3p+BAAGr/oFAQx/EAAwUMsHFqg2/AURAQCrfuEFENYFAKz6nQ9M
-                                        WXHbBRAAkMadG0B3fg3Q8O9yjlYvWP3P7WdqKgAweHUsBMAx4WQluCfXAf9ePxAADH8hABjYr/xR
-                                        MQHAzSQEAMN7lTDwAx8CRFOBfQyf/+7RNfC5BQAMP3WAkSEl0/Ad3yMEAIQAYOr9OHo3QABwg6kJ
-                                        MH3IjuwTPgTIUSLxTeWDgWCwPnusY3qFAOBGO2LQVwgFQgCgV/wPbwHwyjCPAx8nLrqxAfQKAYCN
-                                        g3/3YwsBgF4hALhQkw/nq3YEAMaGAAGA3wbyVc8bbmpACBAAEEDc1IAQIADQePUvBAAIAFw0xLK9
-                                        D+9zAYBdAAGAocJNDQgBAgBCgJsa4AD+EiCVQoBBDRYBVwf5Nn8p0A4AdgLsAkDW+/2VXw3e+fdE
-                                        WvQLAQAhQAiATve5PywmAKA5AEVX/RX6RPkFgwAAdgGga7C3GyAAuGmctxAAg/vYWY9fulcIAFS+
-                                        mCV7MPz1CwEAzUOyB/evhZMAAIDhbxdAAKB1mrULAO5ZIUAAQEMRAsDwt3ASANxQhh6AXQABADe1
-                                        QAQGrxAgANBv6AkBAAKAZA2gR1k0CQDYBbALAFg4CQAIAYD7UQDATYZdANA3BQCwCwDQt1cKANKs
-                                        etgFAD3JDgAYegACABJ3jxBgFwBAAACALYsmAQC7AHYBAAQAACxEEACwC6AZAQgACAEACABgFwBA
-                                        AMAugBAAIABg6AEgAHAFuwAAAgCGHgACAFNCgN8IABAAYHQYAhAAsAsAgAAAdgEABADsAuD6AwQA
-                                        NGF1ABAAKMsugMAECABo5uqAWoMAgF0ADHFAAEAzV4dR9Qo1hjzuSgAcFAKWYAUCADUb+ZFb96to
-                                        4z+6DnYEgJS8BQCwJ9gISAgAjFnBWUkDCAAwNggBCAAYfjDwvnBfIQAwjrcBAAQAGLPiwzXhWkIA
-                                        wPCDRvdGnPBvYTt/B4Ad/E0AOofkJTwjANCtwRl+8FoYgDK8BQAAAgCcpupugtUdIAAwjuEHIAAA
-                                        AAIAdgFe520AAAEAABAAAAABgFS8DeBtAEAAAAAEAABAAKAtW+BqgGsdAQA+4jsGQIhAAADAAEcA
-                                        QENQA3CfIADQlrcBoMYgjzd+hgLuSgDAk0N9GfwCAABzgwANeAsADQBAAICt/FlgAAEAABAAAAAB
-                                        gFRsgQMIAPARnwMAEAAAAAEAK2AABAAAQACgD98LACAAAAACAJn5HACAAAAACADwmoqfA7ADAggA
-                                        AIAAwBxWwQACAAAgAAAAAgA84A8CAQgAAIAAQGbh3NUPEAAAwx8QAMAQBxAA4G9VPwgYLwaBV/89
-                                        gACAVXDhOhj8QAp3JQBhCLADAAAIAACAAAB7+IuAAAIAhXjvG0AAAAAEAABAAAAABAD4zgcBAQQA
-                                        CvFBQAABAAAQAAAAAQAAEAAAAAEA/CYAgABAJX4TACC5uxIARe3cIRJqEQAABgz8R88tEFCetwAA
-                                        w/+94/EZFQQAgEHDv8qxgQCA5o/X3zUKAgB7eI8UgxUEAABAAADoxW4FAgAAIAAAAAIAvMX2KoAA
-                                        QCF+EwBAAAAQdkEAAAAEAACrahAAAAQVEADAbwIYro4PBAA0cKZdQ+HahmPdlQAoGCZXgmMAAQDA
-                                        IIZavAUAAAIAACAAQC5+EwBAAKAQ79cCCAAAgAAAAAgAAIAAAN/5ICCAAAAACAAAgAAAAAgAAIAA
-                                        wGb+GBCAAAAACAAAwFZ3JQCSqf63HrzdhQAAMGTo/3YuwgBpeQsAKyOuHpar+fmBAAAwNOSAAAAf
-                                        sotgMIL+JADgBsHwd77oTQIA3W804QHIGgLK9ScBAOkcYCABgCsHerzwb6E6bwP0603v/Ps0/B0A
-                                        Mq3s/f40kL03telPAgBZbzhwfeO1O5G3AABgIAEAAAQAgC1sh4MAACDwgAAAGIqAAAAIAc4RjufX
-                                        AIEsA3I1PS9I6V8BBgDSmpgPE5GiqwAAAABJRU5ErkJggg==" transform="matrix(1 0 0 1 -0.0233 -0.2326)">
-                                        </image>
-                                      </svg>
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Address Selection Section (shown when customer is selected) -->
-                <div v-else class="address-selection">
-                  <div class="customer-info mb-4">
-                    <h4>{{ selectedCustomer.name }}</h4>
-                    <p>{{ selectedCustomer.phone }}</p>
-                  </div>
-                  
-                  <div class="address-list">
-                    <h5 class="mb-3">Select Delivery Address:</h5>
-                    <div 
-                      v-for="(address, index) in customerAddresses" 
-                      :key="index"
-                      class="address-item"
-                      :class="{ 'address-selected': selectedAddress === address }"
-                      @click="selectAddress(address)"
-                    >
-                      <div class="address-title">{{ address.title || `Address ${index + 1}` }}</div>
-                      <div class="address-details">
-                        {{ address.area }}, {{ address.street }}, 
-                        Bldg: {{ address.build }}, 
-                        Floor: {{ address.floor }}, 
-                        Flat: {{ address.flat }}
+                      <div v-else class="no-results">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <circle cx="12" cy="12" r="10"></circle>
+                          <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
+                        </svg>
+                        <p>No customers found</p>
                       </div>
                     </div>
-                    <button class="btn btn-secondary mt-3" @click="backToSearch">
-                      Back to Search
-                    </button>
+                  </transition>
+                </div>
+                
+                <div class="divider">
+                  <span>OR</span>
+                </div>
+                
+                <button style="background-color: #52D04F !important;" class="btn btn-block add-new-btn" @mousedown.prevent="addNewCustomer">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                  </svg>
+                  Add New Customer
+                </button>
+              </div>
+              
+              <!-- Address Selection Section -->
+              <div v-else key="address" class="address-section">
+                <div class="customer-card">
+                  <div class="customer-avatar large">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                      <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                  </div>
+                  <div class="customer-info">
+                    <h4>{{ selectedCustomer.name }}</h4>
+                    <p class="text-muted">{{ selectedCustomer.phone }}</p>
                   </div>
                 </div>
                 
-                <div class="action-buttons">
-                  <div class="left-buttons">
-                    <button class="cancel-btn" data-dismiss="modal" @click="closeModal"> 
-                      Cancel
-                    </button>
-                    <button 
-                      class="submit-btn" 
-                      @click="submitForm" 
-                      :disabled="!selectedCustomer || !selectedAddress"
-                      v-if="selectedCustomer"
-                    > 
-                      Submit
-                    </button>
-                  </div>
-                  <button 
-                    class="add-new-btn" 
-                    @mousedown.prevent="addNewCustomer"
-                    v-if="!selectedCustomer"
+                <h6 class="section-title">Select Delivery Address</h6>
+                
+                <div class="address-list">
+                  <div 
+                    v-for="(address, index) in customerAddresses" 
+                    :key="index"
+                    class="address-item"
+                    :class="{ 'selected': selectedAddress === address }"
+                    @click="selectAddress(address)"
                   >
-                    Add New Customer
-                  </button>
+                    <div class="address-icon">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                        <circle cx="12" cy="10" r="3"></circle>
+                      </svg>
+                    </div>
+                    <div class="address-content">
+                      <div class="address-title">{{ address.title || `Address ${index + 1}` }}</div>
+                      <div class="address-details">
+                        <div>{{ address.area }}, {{ address.street }}</div>
+                        <div>Bldg: {{ address.build }}, Floor: {{ address.floor }}, Flat: {{ address.flat }}</div>
+                      </div>
+                    </div>
+                    <div class="address-check">
+                      <svg v-if="selectedAddress === address" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="20 6 9 17 4 12"></polyline>
+                      </svg>
+                    </div>
+                  </div>
                 </div>
+                  <!-- <div v-if="selectedAddress" class="address-confirmation">
+    <div class="selected-address-preview">
+      <h6>Selected Address:</h6>
+      <div class="address-preview-content">
+        <div>{{ selectedAddress.area }}, {{ selectedAddress.street }}</div>
+        <div>Bldg: {{ selectedAddress.build }}, Floor: {{ selectedAddress.floor }}, Flat: {{ selectedAddress.flat }}</div>
+      </div>
+    </div>
+  </div> -->
+                <button class="btn btn-outline-secondary btn-block back-btn" @click="backToSearch">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                  </svg>
+                  Back to Search
+                </button>
               </div>
-            </div>
+            </transition>
+          </div>
+          <!-- Order Details Modal -->
+<div id="orderDetailsModal" class="modal fade" tabindex="-1" role="dialog">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Order Details #{{ selectedOrder.id || 'N/A' }}</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close" @click="closeOrderDetailsModal">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+   <div class="order-address-details">
+  <div class="detail-row">
+    <span class="detail-label">Area:</span>
+    <span class="detail-value">{{ selectedOrder.area || 'N/A' }}</span>
+  </div>
+  <div class="detail-row">
+    <span class="detail-label">Street:</span>
+    <span class="detail-value">{{ selectedOrder.street || 'N/A' }}</span>
+  </div>
+  <div class="detail-row">
+    <span class="detail-label">Building:</span>
+    <span class="detail-value">{{ selectedOrder.build || 'N/A' }}</span>
+  </div>
+  <div class="detail-row">
+    <span class="detail-label">Floor:</span>
+    <span class="detail-value">{{ selectedOrder.floor || 'N/A' }}</span>
+  </div>
+  <div class="detail-row">
+    <span class="detail-label">Flat:</span>
+    <span class="detail-value">{{ selectedOrder.flat || 'N/A' }}</span>
+  </div>
+  
+  <div class="divider"></div>
+  
+  <div class="total-row">
+    <span class="total-label">Order Total:</span>
+    <span class="total-value">{{ formatCurrency(selectedOrder.grand_total) || 'N/A' }}</span>
+  </div>
+</div>
+      <div class="modal-body">
+        <div v-if="selectedOrder && Object.keys(selectedOrder).length > 0" class="order-details-container">
+          <!-- Rest of your modal content -->
+        </div>
+        <div v-else class="text-center py-4">
+          <p>No order details available</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" @click="closeOrderDetailsModal">Close</button>
+        <button type="button" class="btn btn-primary" @click="printOrderDetails" v-if="selectedOrder && selectedOrder.id">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-printer">
+            <polyline points="6 9 6 2 18 2 18 9"></polyline>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+            <rect x="6" y="14" width="12" height="8"></rect>
+          </svg>
+          Print
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Add this near your other modals -->
+<div id="addCustomerModal" class="modal fade" tabindex="-1" role="dialog">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Add New Customer</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close" @click="showAddCustomerModal = false">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <AddCustomerComponent 
+        :fromPos="true"
+          @customer-added="handleNewCustomer"
+          @cancel="showAddCustomerModal = false"
+        />
+      </div>
+    </div>
+  </div>
+</div>
+          <div class="modal-footer">
+            <button style="background-color: #E91C0C; color: #fff;" class="btn btn-link cancel-btn" data-dismiss="modal" @click="closeModal"> 
+              Cancel
+            </button>
+            <button 
+              class="btn btn-primary submit-btn" 
+              @click="submitForm" 
+              :disabled="!selectedCustomer || !selectedAddress || isSubmitting"
+              v-if="selectedCustomer"
+            >
+              <span v-if="isSubmitting" class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+              {{ isSubmitting ? 'Processing...' : 'Confirm Delivery' }}
+            </button>
           </div>
         </div>
       </div>
     </div>
-    
+    <div id="paidOrdersModal" class="modal fade" tabindex="-1" role="dialog">
+  <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Customer's Paid Orders</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close" @click="closePaidOrdersModal">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div v-if="loadingOrders" class="text-center py-4">
+          <div class="spinner-border text-primary" role="status">
+            <span class="sr-only">Loading...</span>
+          </div>
+        </div>
+        <div v-else>
+          <div v-if="paidOrders.length > 0" class="orders-list">
+            <div v-for="order in paidOrders" :key="order.id" class="order-item mb-3 p-3 border rounded">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <h6 class="mb-0">Order #{{ order.id }}</h6>
+                <span class="badge bg-success">Paid</span>
+              </div>
+              <div class="order-date text-muted small mb-2">
+                {{ formatDate(order.created_at) }}
+              </div>
+              <div class="order-items">
+                <div v-for="item in order.items" :key="item.id" class="d-flex justify-content-between py-1 border-bottom">
+                  <span>{{ item.quantity }} x {{ getItemName(item.itemId) }}</span>
+                  <span>{{ formatCurrency(item.total) }}</span>
+                </div>
+              </div>
+              <div class="d-flex justify-content-between mt-2 pt-2 border-top">
+                <strong>Total:</strong>
+                <strong>{{ formatCurrency(order.grand_total) }}</strong>
+              </div>
+              <div style="display: flex; justify-content: space-between;">
+              <button 
+                class="btn btn-sm gr mt-2"
+                @click="reorder(order.id)"
+                :disabled="isReordering"
+              >
+                <span v-if="isReordering" class="spinner-border spinner-border-sm" role="status"></span>
+                Reorder
+              </button>
+<button 
+  class="btn btn-sm btn-primary mt-2"
+  @click="showOrderDetails(order)"
+  :disabled="!order"
+>
+  Details
+</button>
+              </div>
+            </div>
+          </div>
+          <div v-else class="text-center py-4">
+            <p>No paid orders found for this customer</p>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" @click="closePaidOrdersModal">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
     <Keypad 
       ref="keypad"
       :target-input="$refs[inputRef]"
       @cancel="closeKeypad"
     />
+       <div id="qrCodeModal" class="modal fade" tabindex="-1" role="dialog">
+      <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Delivery Location QR Code</h5>
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close" @click="closeQrModal">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body text-center">
+            <div v-if="qrCodeLink" class="qr-code-container">
+              <qrcode-vue :value="qrCodeLink" :size="200" level="H" />
+              <div class="address-info mt-3">
+                <p><strong>Customer:</strong> {{ selectedCustomer.name }}</p>
+                <p><strong>Phone:</strong> {{ selectedCustomer.phone }}</p>
+                <p><strong>Address:</strong> {{ selectedAddress.area }}, {{ selectedAddress.street }}</p>
+                <p><strong>Building:</strong> {{ selectedAddress.build }}, Floor: {{ selectedAddress.floor }}, Flat: {{ selectedAddress.flat }}</p>
+              </div>
+            </div>
+            <div v-else>
+              <p>No location link available for this address</p>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" @click="closeQrModal">Close</button>
+            <button type="button" class="btn btn-primary" @click="printQrCode" v-if="qrCodeLink">
+              Print QR Code
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
+
 <script>
 import Keypad from './keypad_popup_component.vue';
+import QrcodeVue from 'qrcode.vue';
 import $ from 'jquery';
+import AddCustomerComponent from './add_customer_component.vue';
 import { Modal } from 'bootstrap';
 
 export default {
   name: 'TakeawayProcModal',
   components: {
-    Keypad
+    AddCustomerComponent,
+    Keypad,
+    QrcodeVue
   },
   data() {
-    return {
+   return {
       searchQuery: '',
       customers: [],
       filteredCustomers: [],
+      selectedOrder: {},
+      showAddCustomerModal: false,
+      orderDetailsModal: null,
       selectedCustomer: null,
       selectedAddress: null,
       customerAddresses: [],
       keypadModal: null,
+      deliveryData: {},
       loading: false,
       error: null,
       showResults: false,
-      isSubmitting: false
+      isSubmitting: false,
+      inputRef: '',
+      qrCodeLink: '',
+      qrModal: null,
+      paidOrders: [],
+    paidOrdersModal: null,
+    loadingOrders: false,
+    isReordering: false,
+    itemNames: {}
     };
   },
   async mounted() {
+    $('#takeawayproc').modal({
+      backdrop: 'static',
+      keyboard: false
+    });
     $('#takeawayproc').modal('show');
     $('#takeawayproc').on('hidden.bs.modal', () => {
       this.$emit('close');
@@ -265,9 +416,226 @@ export default {
     $('#takeawayproc').modal('hide');
   },
   methods: {
+     async showPaidOrders(customerId) {
+  this.loadingOrders = true;
+  try {
+    const token = localStorage.getItem('authToken');
+    const response = await fetch(`${this.$BASE_API_URL}/api/orders/paid/${customerId}`, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    if (!response.ok) {
+      throw new Error('Failed to fetch paid orders');
+    }
+
+    const data = await response.json();
+    this.paidOrders = data.data || []; // Ensure it's always an array
+    
+    // Only fetch item names if we have orders with items
+    if (this.paidOrders.length > 0 && this.paidOrders.some(order => order.items && order.items.length > 0)) {
+      await this.fetchItemNames();
+    }
+    
+    // Show the modal
+    this.$nextTick(() => {
+      const modalElement = document.getElementById('paidOrdersModal');
+      this.paidOrdersModal = new Modal(modalElement);
+      this.paidOrdersModal.show();
+    });
+  } catch (error) {
+    console.error('Error fetching paid orders:', error);
+    // this.$toast.error('Failed to load paid orders. Please try again.');
+    this.paidOrders = []; // Reset to empty array on error
+  } finally {
+    this.loadingOrders = false;
+  }
+},
+  showOrderDetails(order) {
+    this.closePaidOrdersModal();
+  this.selectedOrder = order || {}; 
+  this.$nextTick(() => {
+    const modalElement = document.getElementById('orderDetailsModal');
+    if (modalElement) {
+      this.orderDetailsModal = new Modal(modalElement);
+      this.orderDetailsModal.show();
+    }
+  });
+},
+  
+  closeOrderDetailsModal() {
+    if (this.orderDetailsModal) {
+      this.orderDetailsModal.hide();
+    }
+  },
+  
+  formatDateTime(dateTimeString) {
+    if (!dateTimeString) return 'N/A';
+    const date = new Date(dateTimeString);
+    return date.toLocaleString();
+  },
+async fetchItemNames() {
+  try {
+    // Safely get all item IDs
+    const itemIds = this.paidOrders
+      .filter(order => order.items && Array.isArray(order.items)) 
+      .flatMap(order => 
+        order.items
+          .filter(item => item && item.itemId) 
+          .map(item => item.itemId)
+      )
+      .filter((itemId, index, self) => self.indexOf(itemId) === index); 
+
+    if (itemIds.length === 0) return;
+
+    const token = localStorage.getItem('authToken');
+    const response = await fetch(`${this.$BASE_API_URL}/api/items?ids=${itemIds.join(',')}`, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    if (response.ok) {
+      const data = await response.json();
+      if (data.data && Array.isArray(data.data)) {
+        data.data.forEach(item => {
+          if (item && item.id) {
+            this.itemNames[item.id] = item.name || `Item #${item.id}`;
+          }
+        });
+      }
+    }
+  } catch (error) {
+    console.error('Error fetching item names:', error);
+    // Fail silently - we'll just show item IDs if names aren't available
+  }
+},
+
+  // async fetchItemNames() {
+  //   // Get unique item IDs from all orders
+  //   const itemIds = [...new Set(
+  //     this.paidOrders.flatMap(order => 
+  //       order.items.map(item => item.itemId)
+  //     )
+  //   )];
+
+  //   if (itemIds.length === 0) return;
+
+  //   try {
+  //     const token = localStorage.getItem('authToken');
+  //     const response = await fetch(`${this.$BASE_API_URL}/api/items?ids=${itemIds.join(',')}`, {
+  //       method: 'GET',
+  //       headers: {
+  //         'Content-Type': 'application/json',
+  //         Authorization: `Bearer ${token}`,
+  //       },
+  //     });
+
+  //     if (response.ok) {
+  //       const data = await response.json();
+  //       data.data.forEach(item => {
+  //         this.itemNames[item.id] = item.name;
+  //       });
+  //     }
+  //   } catch (error) {
+  //     console.error('Error fetching item names:', error);
+  //   }
+  // },
+
+  getItemName(itemId) {
+    return this.itemNames[itemId] || `Item #${itemId}`;
+  },
+
+  formatCurrency(amount) {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD'
+    }).format(amount);
+  },
+
+  formatDate(dateString) {
+    return new Date(dateString).toLocaleString();
+  },
+
+  async reorder(orderId) {
+    this.isReordering = true;
+    try {
+      const token = localStorage.getItem('authToken');
+      const response = await fetch(`${this.$BASE_API_URL}/api/orders/reorder/${orderId}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to reorder');
+      }
+
+      const data = await response.json();
+      this.$toast.success('Order recreated successfully');
+      this.closePaidOrdersModal();
+      this.closeModal();
+      this.$emit('reordered', data.data);
+    } catch (error) {
+      console.error('Error reordering:', error);
+      this.$toast.error('Failed to reorder. Please try again.');
+    } finally {
+      this.isReordering = false;
+    }
+  },
+
+  closePaidOrdersModal() {
+    if (this.paidOrdersModal) {
+      this.paidOrdersModal.hide();
+    }
+  },
+  
+  // Modify your selectCustomer method to show paid orders after selection
+  async selectCustomer(customer) {
+    this.loading = true;
+    try {
+      this.$root.isLoading = true;
+      const token = localStorage.getItem('authToken');
+      const response = await fetch(`${this.$BASE_API_URL}/api/customers/${customer.id}`, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to fetch customer details');
+      }
+
+      const data = await response.json();
+      this.selectedCustomer = data.data;
+      this.customerAddresses = data.data.addresses || [];
+      
+      await this.showPaidOrders(customer.id);
+      
+      if (this.customerAddresses.length === 1) {
+        this.selectedAddress = this.customerAddresses[0];
+      }
+    } catch (error) {
+      console.error('Error fetching customer details:', error);
+      this.error = error.message;
+      this.$toast.error('Failed to load customer details. Please try again.');
+    } finally {
+      this.$root.isLoading = false;
+      this.loading = false;
+    }
+  },
     async fetchCustomers() {
       this.$root.isLoading = true; 
-          this.loading = true;
+      this.loading = true;
       try {
         const token = localStorage.getItem('authToken');
         const response = await fetch(`${this.$BASE_API_URL}/api/customers`, {
@@ -287,12 +655,21 @@ export default {
       } catch (error) {
         console.error('Error fetching customers:', error);
         this.error = error.message;
+        this.$toast.error('Failed to load customers. Please try again.');
       } finally {
-      this.$root.isLoading = false;
-      this.loading = false;
-    }
+        this.$root.isLoading = false;
+        this.loading = false;
+      }
     },
-    
+    selectAddress(address) {
+      console.log(address);
+      this.selectedAddress = address;
+      // Scroll to bottom to show the submit button
+      this.$nextTick(() => {
+        const modalBody = this.$el.querySelector('.modal-body');
+        modalBody.scrollTop = modalBody.scrollHeight;
+      });
+    },
     filterCustomers() {
       if (!this.searchQuery) {
         this.filteredCustomers = [];
@@ -301,48 +678,49 @@ export default {
       
       const query = this.searchQuery.toLowerCase();
       this.filteredCustomers = this.customers.filter(customer => 
-        customer.phone.toLowerCase().includes(query)
-        || customer.name.toLowerCase().includes(query)
-      );
-    },
-    async selectCustomer(customer) {
-      this.loading = true;
-      try {
-        this.$root.isLoading = true; 
-          this.loading = true;
-        const token = localStorage.getItem('authToken');
-        const response = await fetch(`${this.$BASE_API_URL}/api/customers/${customer.id}`, {
-          method: 'GET',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`,
-          },
-        });
-
-        if (!response.ok) {
-          throw new Error('Failed to fetch customer details');
-        }
-
-        const data = await response.json();
-        this.selectedCustomer = data.data;
-        this.customerAddresses = data.data.addresses || [];
-        
-        // Auto-select if only one address exists
-        if (this.customerAddresses.length === 1) {
-          this.selectedAddress = this.customerAddresses[0];
-        }
-      } catch (error) {
-        console.error('Error fetching customer details:', error);
-        this.error = error.message;
-      } finally {
-      this.$root.isLoading = false;
-      this.loading = false;
-    }
+        customer.phone.toLowerCase().includes(query) ||
+        customer.name.toLowerCase().includes(query)
+      ).slice(0, 5); // Limit to 5 results for better UX
     },
     
-    selectAddress(address) {
-      this.selectedAddress = address;
-    },
+    // async selectCustomer(customer) {
+    //   this.loading = true;
+    //   try {
+    //     this.$root.isLoading = true;
+    //     const token = localStorage.getItem('authToken');
+    //     const response = await fetch(`${this.$BASE_API_URL}/api/customers/${customer.id}`, {
+    //       method: 'GET',
+    //       headers: {
+    //         'Content-Type': 'application/json',
+    //         Authorization: `Bearer ${token}`,
+    //       },
+    //     });
+
+    //     if (!response.ok) {
+    //       throw new Error('Failed to fetch customer details');
+    //     }
+
+    //     const data = await response.json();
+    //     this.selectedCustomer = data.data;
+    //     this.customerAddresses = data.data.addresses || [];
+        
+    //     // Auto-select if only one address exists
+    //     if (this.customerAddresses.length === 1) {
+    //       this.selectedAddress = this.customerAddresses[0];
+    //     }
+    //   } catch (error) {
+    //     console.error('Error fetching customer details:', error);
+    //     this.error = error.message;
+    //     this.$toast.error('Failed to load customer details. Please try again.');
+    //   } finally {
+    //     this.$root.isLoading = false;
+    //     this.loading = false;
+    //   }
+    // },
+    
+    // selectAddress(address) {
+    //   this.selectedAddress = address;
+    // },
     
     backToSearch() {
       this.selectedCustomer = null;
@@ -350,6 +728,7 @@ export default {
       this.customerAddresses = [];
       this.searchQuery = '';
       this.filteredCustomers = [];
+      this.showResults = false;
     },
     
     handleInputBlur() {
@@ -357,346 +736,709 @@ export default {
         this.showResults = false;
       }, 200);
     },
+    
     addNewCustomer() {
-      this.$router.push('/addcustomer');
-    },
+  this.showAddCustomerModal = true;
+  this.$nextTick(() => {
+    $('#addCustomerModal').modal('show');
+  });
+},
+handleNewCustomer(newCustomer) {
+  this.customers.push(newCustomer);
+  // this.selectCustomer(newCustomer);
+  this.showAddCustomerModal = false;
+  $('#addCustomerModal').modal('hide');
+},
+    
     openKeypad(inputRef) {
+      this.inputRef = inputRef;
       this.$refs.keypad.setTargetInput(document.getElementById(inputRef));
       this.keypadModal.show();
     },
+    
     closeKeypad() {
       if (this.keypadModal) {
         this.keypadModal.hide();
       }
       this.removeBackdrop();
     },
+    
     removeBackdrop() {
       const backdrops = document.querySelectorAll('.modal-backdrop');
       backdrops.forEach(backdrop => backdrop.remove());
       document.body.classList.remove('modal-open');
       document.body.style.paddingRight = '';
     },
+    
     closeModal() {
       $('#takeawayproc').modal('hide');
     },
-    // async submitForm() {
-    //   if (!this.selectedCustomer || !this.selectedAddress) return;
-      
-    //   this.isSubmitting = true;
-      
-    //   try {
-    //     const token = localStorage.getItem('authToken');
-    //     const branchId = localStorage.getItem('branchId');
+    
+       async submitForm() {
+      if (!this.selectedCustomer || !this.selectedAddress) return;
+
+      this.isSubmitting = true;
+       console.log("customer",this.selectedCustomer.id);
+      try {
+        this.$root.isLoading = true; 
+        this.deliveryData = {
+          area: this.selectedAddress.area,
+          street: this.selectedAddress.street,
+          build: this.selectedAddress.build,
+          floor: this.selectedAddress.floor,
+          flat: this.selectedAddress.flat,
+          csutomer: this.selectedCustomer.id,
+          link: this.selectedAddress.link
+        };
+        console.log(this.deliveryData);
+
+        // Set the QR code link if available
+        this.qrCodeLink = this.selectedAddress.link || '';
         
-    //     if (!branchId) {
-    //       throw new Error('Branch ID not found in local storage');
-    //     }
+        // Show QR code modal if there's a link
+        // if (this.qrCodeLink) {
+        //   this.showQrModal();
+        // }
+        // else{
+       this.$emit('submit', this.deliveryData);
+      this.closeModal();
+        //}
+  
 
-    //     const orderData = {
-    //       branchId: parseInt(branchId),
-    //       type: 1,
-    //       area: this.selectedAddress.area,
-    //       street: this.selectedAddress.street,
-    //       build: this.selectedAddress.build,
-    //       floor: this.selectedAddress.floor,
-    //       flat: this.selectedAddress.flat,
-    //       customerId: this.selectedCustomer.id
-    //     };
-
-    //     const response = await fetch(`${this.$BASE_API_URL}/api/orders`, {
-    //       method: 'POST',
-    //       headers: {
-    //         'Content-Type': 'application/json',
-    //         'Authorization': `Bearer ${token}`
-    //       },
-    //       body: JSON.stringify(orderData)
-    //     });
-
-    //     if (!response.ok) {
-    //       const errorData = await response.json();
-    //       throw new Error(errorData.message || 'Failed to create order');
-    //     }
-
-    //     const result = await response.json();
-        
-    //     this.$emit('order-created', result.data);
-    //     this.closeModal();
-        
-    //   } catch (error) {
-    //     console.error('Error creating order:', error);
-    //     this.error = error.message;
-    //     this.$toast.error(`Order creation failed: ${error.message}`);
-    //   } finally {
-    //     this.isSubmitting = false;
-    //   }
-    // },
-    async submitForm() {
-  if (!this.selectedCustomer || !this.selectedAddress) return;
-
-  this.isSubmitting = true;
-
+      } catch (error) {
+        console.error('Error creating order:', error);
+        this.error = error.message;
+        this.$toast.error(`Order creation failed: ${error.message}`);
+      } finally {
+        this.$root.isLoading = false;
+        this.isSubmitting = false;
+      }
+    },
+    
+    showQrModal() {
+      this.$nextTick(() => {
+        const qrModalElement = document.getElementById('qrCodeModal');
+        this.qrModal = new Modal(qrModalElement);
+        this.qrModal.show();
+      });
+    },
+    
+    closeQrModal() {
+      if (this.qrModal) {
+        this.qrModal.hide();
+      }
+    },
+    
+   async printQrCode() {
   try {
-    this.$root.isLoading = true; 
-    this.loading = true;
-    const deliveryData = {
-      area: this.selectedAddress.area,
-      street: this.selectedAddress.street,
-      build: this.selectedAddress.build,
-      floor: this.selectedAddress.floor,
-      flat: this.selectedAddress.flat
+    // Prepare the print content
+    const printContent = `
+      <!DOCTYPE html>
+      <html>
+        <head>
+          <title>Delivery Location QR Code</title>
+          <style>
+            body { 
+              font-family: Arial, sans-serif; 
+              text-align: center; 
+              padding: 20px;
+              max-width: 800px;
+              margin: 0 auto;
+            }
+            h1 { margin-bottom: 20px; }
+            .qr-container { 
+              margin: 20px auto; 
+              max-width: 300px; 
+            }
+            .address-info { 
+              margin-top: 20px; 
+              text-align: left; 
+              padding: 15px;
+              border-radius: 5px;
+            }
+            .address-info p { margin: 5px 0; }
+            .action-buttons {
+              margin-top: 20px;
+            }
+            button {
+              padding: 8px 15px;
+              margin: 0 10px;
+              cursor: pointer;
+            }
+            .print-btn {
+              background: #007bff;
+              color: white;
+              border: none;
+              border-radius: 4px;
+            }
+            .close-btn {
+              background: #6c757d;
+              color: white;
+              border: none;
+              border-radius: 4px;
+            }
+          </style>
+        </head>
+        <body>
+          <h1>Delivery Location</h1>
+          <div class="qr-container">
+            <img src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(this.qrCodeLink)}" 
+                 alt="QR Code" width="300" height="300">
+          </div>
+          <div class="address-info">
+            <p><strong>Customer:</strong> ${this.selectedCustomer.name}</p>
+            <p><strong>Phone:</strong> ${this.selectedCustomer.phone}</p>
+            <p><strong>Address:</strong> ${this.selectedAddress.area}, ${this.selectedAddress.street}</p>
+            <p><strong>Building:</strong> ${this.selectedAddress.build}, Floor: ${this.selectedAddress.floor}, Flat: ${this.selectedAddress.flat}</p>
+            <p><strong>Map Link:</strong> <small>${this.qrCodeLink}</small></p>
+          </div>
+          <div class="action-buttons">
+            <button class="print-btn" onclick="window.print()">Print</button>
+            <button class="close-btn" onclick="window.close()">Close</button>
+          </div>
+        </body>
+      </html>
+    `;
+
+    // Open print window
+    const printWindow = window.open('', '_blank', 'width=800,height=800');
+    printWindow.document.open();
+    printWindow.document.write(printContent);
+    printWindow.document.close();
+
+    // Close the QR modal after opening the print window
+    this.closeQrModal();
+    this.$emit('submit', this.deliveryData);
+    this.closeModal();
+    this.removeBackdrop();
+    // Optional: Auto-print after a short delay
+    printWindow.onload = function() {
+      setTimeout(() => {
+        printWindow.print();
+      }, 500);
     };
 
-    this.$emit('submit', deliveryData);
-    this.closeModal();
-
   } catch (error) {
-    console.error('Error creating order:', error);
-    this.error = error.message;
-    this.$toast.error(`Order creation failed: ${error.message}`);
-  } finally {
-      this.$root.isLoading = false;
-      this.loading = false;
-    }
+    console.error('QR printing error:', error);
+    this.$toast.error('Failed to generate QR code');
+  }
 }
-
+  
   }
 };
 </script>
 
 <style scoped>
-.address-item {
+.qr-code-container {
+  margin: 0 auto;
   padding: 15px;
-  margin-bottom: 10px;
-  border: 1px solid;
+  border: 1px solid #eee;
+  border-radius: 8px;
+  max-width: 250px;
+  text-align: center;
+}
+
+.address-info {
+  text-align: left;
+  margin-top: 15px;
+  padding: 10px;
   border-radius: 5px;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-#takeawayproc .modal-dialog{
-  background-color: transparent !important;
-}
-.address-item:hover,
-.address-selected {
-  border-color: #007bff;
-  background-color: #f8f9fa;
-  box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
 }
 
-.address-selected .address-title {
-  color: #0056b3;
-  font-weight: bold;
+.address-info p {
+  margin: 5px 0;
+  font-size: 0.9rem;
 }
-.address-selection {
-  padding: 20px;
+.cont{
+      background-color: var(--bg-color) !important;
 }
-
-.customer-info {
-  padding-bottom: 15px;
-  border-bottom: 1px solid #eee;
-}
-
-.customer-info h4 {
-  margin-bottom: 5px;
-  color: #333;
+.modal-content {
+  border: none;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
 }
 
-.address-list {
-  max-height: 300px;
+.modal-header {
+  border-bottom: 1px solid #e9ecef;
+  padding: 1.25rem 1.5rem;
+  /* background-color: #f8f9fa; */
+  place-content: center;
+}
+
+.modal-title {
+  font-weight: 600;
+  font-size: 1.25rem;
+}
+/* Order Details Modal Styles */
+.order-details-container {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.section-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #495057;
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.summary-card {
+  background: #f8f9fa;
+  border-radius: 8px;
+  padding: 1rem;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem;
+}
+
+.summary-item {
+  display: flex;
+  justify-content: space-between;
+}
+
+.summary-label {
+  font-weight: 500;
+  color: #6c757d;
+}
+
+.summary-value {
+  font-weight: 500;
+}
+
+.address-card {
+  background: #f8f9fa;
+  border-radius: 8px;
+  padding: 1rem;
+}
+
+.address-line {
+  margin-bottom: 0.25rem;
+}
+
+.items-list {
+  border: 1px solid #e9ecef;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.item-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid #e9ecef;
+  background: white;
+}
+
+.item-row:last-child {
+  border-bottom: none;
+}
+
+.item-info {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.item-quantity {
+  font-weight: 500;
+  color: #495057;
+}
+
+.item-name {
+  color: #6c757d;
+}
+
+.item-price {
+  font-weight: 500;
+}
+
+.notes-card {
+  background: #f8f9fa;
+  border-radius: 8px;
+  padding: 1rem;
+  font-style: italic;
+  color: #495057;
+}
+
+.payment-details {
+  background: #f8f9fa;
+  border-radius: 8px;
+  padding: 1rem;
+}
+
+.payment-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+
+.payment-row.total-row {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #dee2e6;
+  font-weight: 600;
+}
+
+.payment-label {
+  color: #6c757d;
+}
+
+.payment-value {
+  font-weight: 500;
+}
+
+.badge {
+  padding: 0.35em 0.65em;
+  font-size: 0.75em;
+  font-weight: 600;
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+  vertical-align: baseline;
+  border-radius: 0.25rem;
+}
+
+/* Responsive adjustments */
+@media (max-width: 576px) {
+  .summary-card {
+    grid-template-columns: 1fr;
+  }
+}
+.modal-body {
+  padding: 1.5rem;
+}
+
+.modal-footer {
+  border-top: 1px solid #e9ecef;
+  padding: 1rem 1.5rem;
+  justify-content: space-between;
+}
+
+/* Search Section */
+.search-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.search-container {
+  position: relative;
+}
+
+.search-input-group {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+/* Add to your style section */
+.orders-list {
+  max-height: 60vh;
   overflow-y: auto;
+  padding-right: 10px;
 }
 
-.address-item {
-  padding: 15px;
-  margin-bottom: 10px;
-  border: 1px solid;
-  border-radius: 5px;
-  cursor: pointer;
+.order-item {
   transition: all 0.2s;
 }
 
-.address-item:hover {
-  border-color: #007bff;
+
+.order-items {
+  max-height: 200px;
+  overflow-y: auto;
+  margin-bottom: 10px;
+}
+.search-input {
+  padding: 0.75rem 1rem 0.75rem 3rem;
+  border-radius: 8px;
+  border: 1px solid #e0e0e0;
+  font-size: 1rem;
+  transition: all 0.2s;
   background-color: #f8f9fa;
 }
 
-.address-title {
-  font-weight: bold;
-  margin-bottom: 5px;
-  color: #007bff;
+.search-input:focus {
+  border-color: #80bdff;
+  box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+  background-color: white;
 }
 
-.address-details {
-  color: #555;
-  font-size: 0.9em;
+.search-icon-btn {
+  position: absolute;
+  left: 1rem;
+  background: none;
+  border: none;
+  color: #6c757d;
+  z-index: 2;
 }
-.dropdown-results {
+
+.search-results {
   position: absolute;
   width: 100%;
   max-height: 300px;
   overflow-y: auto;
   z-index: 1000;
-  background: #2d3748; /* Dark background */
-  border: 1px solid #4a5568;
-  border-radius: 4px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-  margin-top: 5px;
-  color: white; /* White text for all items */
+  background: white;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  margin-top: 0.5rem;
+}
+
+.results-list {
+  padding: 0.5rem 0;
 }
 
 .customer-item {
-  padding: 12px 15px;
-  cursor: pointer;
   display: flex;
-  gap: 15px;
-  border-bottom: 1px solid #4a5568;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  cursor: pointer;
   transition: background-color 0.2s;
 }
 
-/* .customer-item:hover {
-  background-color: #4a5568;
-} */
-
-.customer-phone {
-  font-weight: bold;
-  min-width: 120px;
-  color: #ffffff; /* Ensure white color */
-}
-
-.customer-name {
-  flex-grow: 1;
-  color: #e2e8f0; /* Lighter white */
-}
-
-.customer-area {
-  color: #a0aec0; /* Grayish for less important info */
-  min-width: 80px;
-  text-align: right;
-}
-
-.no-results {
-  padding: 12px 15px;
-  color: #a0aec0;
-  text-align: center;
-  font-style: italic;
-}
-
-.dropdown-footer {
-  padding: 8px 15px;
-  background-color: #4a5568;
-  border-top: 1px solid #4a5568;
-}
-
-.end-results {
-  color: #a0aec0;
-  text-align: center;
-  font-size: 0.9em;
-}
-/* Improved search input */
-.search-input {
-  width: 100%;
-  padding: 10px 15px;
-  border: 1px solid;
-  border-radius: 4px;
-  font-size: 16px;
-}
-
-
-/* .customer-item:hover {
+.customer-item:hover {
   background-color: #f8f9fa;
-} */
-
-.customer-phone {
-  font-weight: bold;
-  min-width: 120px;
 }
 
-.customer-name {
-  flex-grow: 1;
-}
-
-.customer-area {
-  color: #6c757d;
-  min-width: 80px;
-  text-align: right;
-}
-
-.no-results {
-  padding: 12px 15px;
-  color: #6c757d;
-  text-align: center;
-  font-style: italic;
-}
-
-.dropdown-footer {
-  padding: 8px 15px;
-  background-color: #f8f9fa;
-  border-top: 1px solid #e0e0e0;
-}
-
-.end-results {
-  color: #6c757d;
-  text-align: center;
-  font-size: 0.9em;
-}
-
-/* Action buttons styling */
-.action-buttons {
+.customer-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: #e9ecef;
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  margin-top: 20px;
-  padding-top: 15px;
-  border-top: 1px solid #eee;
+  justify-content: center;
+  margin-right: 1rem;
+  color: #6c757d;
 }
 
-.left-buttons {
-  display: flex;
-  gap: 10px;
+.customer-details {
+  flex: 1;
 }
 
-button {
-  padding: 8px 20px;
-  border-radius: 4px;
+.customer-name {
   font-weight: 500;
+  color: #343a40;
+  margin-bottom: 0.25rem;
+}
+
+.customer-meta {
+  display: flex;
+  font-size: 0.875rem;
+  color: #6c757d;
+}
+
+.customer-phone {
+  margin-right: 1rem;
+}
+
+.no-results {
+  padding: 1.5rem;
+  text-align: center;
+  color: #6c757d;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.no-results svg {
+  margin-bottom: 0.5rem;
+  color: #adb5bd;
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+  color: #6c757d;
+  margin: 1rem 0;
+}
+
+.divider::before,
+.divider::after {
+  content: "";
+  flex: 1;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.divider span {
+  padding: 0 1rem;
+}
+
+.add-new-btn {
+  color: var(--font-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border-radius: 8px;
+  font-weight: 500;
+}
+
+/* Address Section */
+.address-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.customer-card {
+  display: flex;
+  align-items: center;
+  padding: 1rem;
+  background-color: #f8f9fa;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+}
+
+.customer-avatar.large {
+  width: 50px;
+  height: 50px;
+  margin-right: 1rem;
+}
+
+.customer-info h4 {
+  margin-bottom: 0.25rem;
+  font-weight: 600;
+}
+
+.section-title {
+  font-weight: 600;
+  color: #495057;
+  margin-bottom: 1rem;
+}
+
+.address-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-height: 300px;
+  overflow-y: auto;
+  padding-right: 0.5rem;
+}
+
+.address-item {
+  display: flex;
+  align-items: flex-start;
+  padding: 1rem;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
   cursor: pointer;
+  transition: all 0.2s;
+  background-color: white;
+}
+
+.address-item:hover {
+  border-color: #adb5bd;
+}
+.gr{
+      background-color: #28a745 !important;
+}
+.address-item.selected {
+  border-color: #007bff;
+  background-color: #f0f7ff;
+}
+
+.address-icon {
+  margin-right: 1rem;
+  color: #6c757d;
+}
+
+.address-content {
+  flex: 1;
+}
+
+.address-title {
+  font-weight: 500;
+  color: #343a40;
+  margin-bottom: 0.25rem;
+}
+
+.address-details {
+  font-size: 0.875rem;
+  color: #6c757d;
+  line-height: 1.4;
+}
+
+.address-check {
+  margin-left: 1rem;
+  color: #007bff;
+}
+
+.back-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  margin-top: 1rem;
+}
+
+/* Buttons */
+.btn {
+  font-weight: 500;
   transition: all 0.2s;
 }
 
 .cancel-btn {
-  background-color: #f8f9fa;
-  border: 1px solid;
-  color: #333;
+  color: #6c757d;
 }
 
 .cancel-btn:hover {
-  background-color: #e9ecef;
+  color: #495057;
+  text-decoration: none;
 }
 
 .submit-btn {
-  background-color: #28a745;
-  border: 1px solid #28a745;
-  color: white;
+  min-width: 150px;
 }
 
 .submit-btn:disabled {
-  background-color: #6c757d;
-  border-color: #6c757d;
-  cursor: not-allowed;
+  opacity: 0.65;
 }
 
-.submit-btn:not(:disabled):hover {
-  background-color: #218838;
-  border-color: #1e7e34;
+/* Animations */
+.fade-slide-enter-active,
+.fade-slide-leave-active {
+  transition: all 0.3s ease;
 }
 
-.add-new-btn {
-  background-color: #007bff;
-  border: 1px solid #007bff;
-  color: white;
-}
-.search-input::placeholder {
-  color: white;
-  opacity: 1; 
+.fade-slide-enter-from,
+.fade-slide-leave-to {
+  opacity: 0;
+  transform: translateY(10px);
 }
 
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.2s ease;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}
 </style>

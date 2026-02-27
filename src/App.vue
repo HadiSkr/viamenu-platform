@@ -55,12 +55,12 @@ export default {
     checkAuth() {
       const token = localStorage.getItem('authToken');
       const expiry = localStorage.getItem('tokenExpiry');
-      const isLoginPage = this.$route.path === '/login';
+      // const isLoginPage = this.$route.path === '/login';
       
-      if (!token && !isLoginPage) {
-        this.$router.push('/login');
-        return false;
-      }
+      // if (!token && !isLoginPage) {
+      //   this.$router.push('/login');
+      //   return false;
+      // }
       
       if (token && expiry && Date.now() > parseInt(expiry)) {
         this.logout();

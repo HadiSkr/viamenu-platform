@@ -23,6 +23,7 @@
             v-model="form.username" 
             required
             ref="usernameInput"
+            @keyup.enter="handleLogin"
           >
           <div class="key_button p-2 ml-2">
             <img src="../assets/Vector.png" alt=""  @click="openKeypad('usernameInput')">
@@ -47,7 +48,9 @@
 
         <!-- Login Button -->
         <div class="login_button d-flex flex-row mt-4">
-          <button class="log_button mx-auto" @click="handleLogin">LOGIN</button>
+          <!-- <button class="log_button mx-auto" @click="handleLogin">LOGIN</button> -->
+                     <button class="log_button mx-auto" @click="handleLogin">LOGIN</button>
+
         </div>
       </div>
 
@@ -174,6 +177,7 @@ removeBackdrop() {
       this.loading = false;
     }
 },
+
    async handleLogin() {
     if (!this.form.username || !this.form.password) {
         this.$toast.error('Please fill in all fields.');
@@ -411,6 +415,7 @@ selectBranch(branch) {
   display: flex;
   justify-content: center;
   align-items: center;
+  min-height: 100vh;
 }
 
 .login_form, .branch_selection {

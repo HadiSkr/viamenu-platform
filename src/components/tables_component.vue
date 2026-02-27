@@ -84,13 +84,13 @@
                 <button data-tooltip="Edit" @click="handleEdit(table)">
                   <img src="@/assets/edit_icon.png" alt="Edit">
                 </button>
-                <button 
+                <!-- <button 
                   data-tooltip="Delete" 
                   @click="handleDelete(table)"
                   class="delete-btn"
                 >
                   <img src="@/assets/delete_icon.png" alt="Delete">
-                </button>
+                </button> -->
               </td>
             </tr>
           </tbody>
@@ -98,215 +98,171 @@
       </div>
     </template>
     
-    <script>
-    import Keypad from './keypad_popup_component.vue';
-    export default {
-      components: {
-      Keypad
+<script>
+import Keypad from './keypad_popup_component.vue';
+export default {
+  components: {
+    Keypad
+  },
+  data() {
+    return {
+      showTableModal: false,
+      showKeypad: false,
+      isSuspend: false,
+      tableName: '',
+      branchId: localStorage.getItem('branchId'),
+      tables: [],
+      currentTableId: null, 
+      isEditing: false 
+    };
+  },
+  mounted() {
+    this.fetchTables();
+    this.isSuspend = localStorage.getItem('isWaiterSuspended');
+  },
+  methods: {
+    openTableModal() {
+      if (!this.$hasPermission('create tables')){
+        this.$toast.error('Not Permitted');
+        return;
+      }
+      this.$router.push({ name: "PosComponent", params: { showmodal: true} });
     },
-      data() {
-        return {
-    showTableModal: false,
-    showKeypad: false,
-    isSuspend: false,
-    tableName: '',
-    branchId: localStorage.getItem('branchId'),
-    tables: [],
-    currentTableId: null, 
-    isEditing: false 
-  };
-      },
-      mounted() {
-        this.fetchTables();
-        this.isSuspend = localStorage.getItem('isWaiterSuspended');
-      },
-      methods: {
-              openTableModal() {
-        //this.showTableModal = true;
-        if (!this.$hasPermission('create tables')){
-        this.$toast.error('Not Permitted');
-        return;
-    }
-        this.$router.push({ name: "PosComponent", params: { showmodal: true} });
+    closeTableModal() {
+      this.showTableModal = false;
+      this.tableName = '';
+      this.currentTableId = null;
+      this.isEditing = false;
+    },
+    openKeypad() {
+      this.showKeypad = true;
+      this.$nextTick(() => {
+        const input = this.$refs.tableNameInput;
+        if (input) {
+          input.focus();
+          input.selectionStart = input.selectionEnd = input.value.length;
+        }
+      });
+    },
+    closeKeypad() {
+      this.showKeypad = false;
+    },
+    updateTableName(value) {
+      this.tableName = value;
+      this.closeKeypad();
+    },
+    async handleSubmit() {
+      this.$router.push({ name: "PosComponent", params: { showmodal: true} });
+    },
+    async fetchTables() {
+      try {
+        this.$root.isLoading = true;
+        this.loading = true;
+        const token = localStorage.getItem('authToken');
+        const appId = localStorage.getItem('appId');
+        const branchId = localStorage.getItem('WaiterBranchId'); 
 
-      },
-      closeTableModal() {
-  this.showTableModal = false;
-  this.tableName = '';
-  this.currentTableId = null;
-  this.isEditing = false;
-},
-      // openKeypad() {
-      //   this.showKeypad = true;
-      // },
-      openKeypad() {
-  this.showKeypad = true;
-  this.$nextTick(() => {
-    const input = this.$refs.tableNameInput;
-    if (input) {
-      input.focus();
-      input.selectionStart = input.selectionEnd = input.value.length;
-    }
-  });
-},
-      closeKeypad() {
-        this.showKeypad = false;
-      },
-      updateTableName(value) {
-        this.tableName = value;
-        this.closeKeypad();
-      },
-      async handleSubmit() {
-        this.$router.push({ name: "PosComponent", params: { showmodal: true} });
+        if (!branchId) {
+          throw new Error('WaiterBranchId not found in localStorage');
+        }
 
-  //       console.log(this.isSuspend);
-  //       if(this.isSuspend == 1){
-  //         this.$toast.error('your account is not activated');
-  //         return;
-  //       }
-  // if (!this.tableName.trim()) {
-  //   this.$toast.error('Please enter a table name');
-  //   return;
-  // }
+        const response = await fetch(`${this.$BASE_API_URL}/api/tables?appId=${appId}&branchId=${branchId}`, {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+        });
 
-  // try {
-  //   const token = localStorage.getItem('waiterToken');
-  //   const url = this.isEditing 
-  //     ? `${this.$BASE_API_URL}/api/tables/${this.currentTableId}?appId=${1}`
-  //     : `${this.$BASE_API_URL}/api/tables?appId=${1}`;
-      
-  //   const method = this.isEditing ? 'PUT' : 'POST';
-    
-  //   const response = await fetch(url, {
-  //     method,
-  //     headers: {
-  //       'Content-Type': 'application/json',
-  //       'Authorization': `Bearer ${token}`,
-  //     },
-  //     body: JSON.stringify({
-  //       branchId: this.branchId,
-  //       waiterId: localStorage.getItem('waiterId'),
-  //       name: this.tableName
-  //     })
-  //   });
+        if (!response.ok) throw new Error('Failed to fetch tables');
 
-  //   if (!response.ok) {
-  //     throw new Error(this.isEditing ? 'Failed to update table' : 'Failed to create table');
-  //   }
-
-  //   const data = await response.json();
-  //   this.$emit(this.isEditing ? 'table-updated' : 'table-added', data.data);
-  //   this.closeTableModal();
-  //   this.$toast.success(this.isEditing ? 'Table updated successfully' : 'Table created successfully');
-  //   this.$router.push('/pos');
-  //   this.fetchTables();
-  // } catch (error) {
-  //   console.error(`Error ${this.isEditing ? 'updating' : 'creating'} table:`, error);
-  //   this.$toast.error(`Failed to ${this.isEditing ? 'update' : 'create'} table`);
-  // }
-},
-        async fetchTables() {
-  try {
-    this.$root.isLoading = true;
-    this.loading = true;
-    const token = localStorage.getItem('authToken');
-    const appId = localStorage.getItem('appId');
-    const branchId = localStorage.getItem('WaiterBranchId'); 
-
-    if (!branchId) {
-      throw new Error('WaiterBranchId not found in localStorage');
-    }
-
-    const response = await fetch(`${this.$BASE_API_URL}/api/tables?appId=${appId}&branchId=${branchId}`, {
-      method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-    });
-
-    if (!response.ok) throw new Error('Failed to fetch tables');
-
-    const { data } = await response.json();
-    
-    this.tables = await Promise.all(
-      data.map(async (table) => {
-        const tableWithDetails = { ...table };
+        const { data } = await response.json();
         
-        if (table.waiterId) {
-          tableWithDetails.waiter = await this.fetchWaiter(table.waiterId);
-        }
+        this.tables = await Promise.all(
+          data.map(async (table) => {
+            const tableWithDetails = { ...table };
+            
+            if (table.waiterId) {
+              tableWithDetails.waiter = await this.fetchWaiter(table.waiterId);
+            }
 
-        if (table.userId) {
-          tableWithDetails.user = await this.fetchUser(table.userId);
-        }
+            if (table.userId) {
+              tableWithDetails.user = await this.fetchUser(table.userId);
+            }
 
-        return tableWithDetails;
-      })
-    );
-  } catch (error) {
-    console.error('Error fetching tables:', error);
-    this.$toast.error('Failed to load table data');
-  } finally {
-    this.$root.isLoading = false;
-    this.loading = false;
+            return tableWithDetails;
+          })
+        );
+      } catch (error) {
+        console.error('Error fetching tables:', error);
+        this.$toast.error('Failed to load table data');
+      } finally {
+        this.$root.isLoading = false;
+        this.loading = false;
+      }
+    },
+    async fetchWaiter(waiterId) {
+      try {
+        const token = localStorage.getItem('authToken');
+        const response = await fetch(`${this.$BASE_API_URL}/api/waiters/${waiterId}`, {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        if (!response.ok) throw new Error('Failed to fetch waiter');
+        const { data } = await response.json();
+        return data;
+      } catch (error) {
+        console.error('Error fetching waiter:', error);
+        return null;
+      }
+    },
+    async fetchUser(userId) {
+      try {
+        const token = localStorage.getItem('authToken');
+        const response = await fetch(`${this.$BASE_API_URL}/api/users/${userId}`, {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        if (!response.ok) throw new Error('Failed to fetch user');
+        const { data } = await response.json();
+        return data;
+      } catch (error) {
+        console.error('Error fetching user:', error);
+        return null;
+      }
+    },
+    navigateToAddTable() {
+      this.$router.push({ name: "AddTableComponent" });
+    },
+   async handleEdit(table) {
+  if (!this.$hasPermission('edit tables')){
+    this.$toast.error('Not Permitted');
+    return;
   }
-},
-        async fetchWaiter(waiterId) {
-          try {
-            const token = localStorage.getItem('authToken');
-            const response = await fetch(`${this.$BASE_API_URL}/api/waiters/${waiterId}`, {
-              method: 'GET',
-              headers: {
-                'Content-Type': 'application/json',
-                Authorization: `Bearer ${token}`,
-              },
-            });
-    
-            if (!response.ok) throw new Error('Failed to fetch waiter');
-            const { data } = await response.json();
-            return data;
-          } catch (error) {
-            console.error('Error fetching waiter:', error);
-            return null;
-          }
-        },
-        async fetchUser(userId) {
-          try {
-            const token = localStorage.getItem('authToken');
-            const response = await fetch(`${this.$BASE_API_URL}/api/users/${userId}`, {
-              method: 'GET',
-              headers: {
-                'Content-Type': 'application/json',
-                Authorization: `Bearer ${token}`,
-              },
-            });
-    
-            if (!response.ok) throw new Error('Failed to fetch user');
-            const { data } = await response.json();
-            return data;
-          } catch (error) {
-            console.error('Error fetching user:', error);
-            return null;
-          }
-        },
-        navigateToAddTable() {
-          this.$router.push({ name: "AddTableComponent" });
-        },
-        async handleEdit(table) {
-          if (!this.$hasPermission('edit tables')){
-        this.$toast.error('Not Permitted');
-        return;
-    }
-          if(this.isSuspend == 1){
-          this.$toast.error('your account is not activated');
-          return;
-        }
+  
+  if(this.isSuspend == 1){
+    this.$toast.error('your account is not activated');
+    return;
+  }
+  
   try {
     this.$root.isLoading = true; 
-          this.loading = true;
+    this.loading = true;
+    
     const token = localStorage.getItem('authToken');
-    const response = await fetch(`${this.$BASE_API_URL}/api/tables/${table.id}?appId=${1}`, {
+    const appId = localStorage.getItem('appId');
+    const branchId = localStorage.getItem('WaiterBranchId');
+    
+    // Fetch active orders for this table
+    const ordersResponse = await fetch(`${this.$BASE_API_URL}/api/orders?appId=${appId}&branchId=${branchId}&tableId=${table.id}&status=active`, {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
@@ -314,58 +270,77 @@
       },
     });
 
-    if (!response.ok) throw new Error('Failed to fetch table details');
+    let orderId = null;
     
-    const { data } = await response.json();
-    this.tableName = data.name;
-    this.currentTableId = table.id;
-    this.isEditing = true;
-    this.openTableModal();
-  } catch (error) {
-    console.error('Error fetching table details:', error);
-    this.$toast.error('Failed to load table details');
-  }
-  finally {
-      this.$root.isLoading = false;
-      this.loading = false;
+    if (ordersResponse.ok) {
+      const ordersData = await ordersResponse.json();
+      if (ordersData.data && ordersData.data.length > 0) {
+        // Get the most recent active order for this table by finding the one with the highest ID
+        const sortedOrders = ordersData.data.sort((a, b) => b.id - a.id);
+        orderId = sortedOrders[0].id; // This should be order 353
+      }
     }
+
+    // Navigate to POS with orderId and tableId
+    if (orderId) {
+      this.$router.push({ 
+        name: "PosComponent", 
+        params: { 
+          orderId: orderId,
+          tableId: table.id
+        }
+      });
+    } else {
+      // If no active order, just navigate with tableId
+      this.$router.push({ 
+        name: "PosComponent", 
+        params: { 
+          tableId: table.id
+        }
+      });
+    }
+  } catch (error) {
+    console.error('Error fetching order details:', error);
+    this.$toast.error('Failed to load order details');
+  } finally {
+    this.$root.isLoading = false;
+    this.loading = false;
+  }
 },
-        async handleDelete(table) {
-          if (!this.$hasPermission('delete tables')){
+    async handleDelete(table) {
+      if (!this.$hasPermission('delete tables')){
         this.$toast.error('Not Permitted');
         return;
-    }
-          if (!confirm(`Are you sure you want to delete ${table.name}?`)) return;
-          
-          try {
-            this.$root.isLoading = true; 
-          this.loading = true;
-            const token = localStorage.getItem('waiterToken');
-            const response = await fetch(`${this.$BASE_API_URL}/api/tables/${table.id}?appId=${1}`, {
-              method: 'DELETE',
-              headers: {
-                'Content-Type': 'application/json',
-                Authorization: `Bearer ${token}`,
-              },
-            });
-    
-            if (!response.ok) throw new Error('Failed to delete table');
-            this.tables = this.tables.filter(t => t.id !== table.id);
-            this.$toast.success('Table deleted successfully');
-          } catch (error) {
-            console.error('Error deleting table:', error);
-            this.$toast.error('Failed to delete table');
-          }
-          finally {
-      this.$root.isLoading = false;
-      this.loading = false;
-    }
-        },
-      },
-    };
-    </script>
-    
-    <style scoped>
+      }
+      if (!confirm(`Are you sure you want to delete ${table.name}?`)) return;
+      
+      try {
+        this.$root.isLoading = true; 
+        this.loading = true;
+        const token = localStorage.getItem('waiterToken');
+        const response = await fetch(`${this.$BASE_API_URL}/api/tables/${table.id}?appId=${1}`, {
+          method: 'DELETE',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        if (!response.ok) throw new Error('Failed to delete table');
+        this.tables = this.tables.filter(t => t.id !== table.id);
+        this.$toast.success('Table deleted successfully');
+      } catch (error) {
+        console.error('Error deleting table:', error);
+        this.$toast.error('Failed to delete table');
+      } finally {
+        this.$root.isLoading = false;
+        this.loading = false;
+      }
+    },
+  },
+};
+</script>
+   <style scoped>
     
   .modal {
     z-index: 1050; 
@@ -373,6 +348,7 @@
     top: 0;
     left: 0;
     width: 100%;
+    /* height: 111%; */
     height: 100%;
     background-color: rgba(0, 0, 0, 0.5);
     display: flex;

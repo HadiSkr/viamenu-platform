@@ -61,6 +61,76 @@
               </div>
             </div>
 
+            <!-- Contact Person Input -->
+            <div class="form-row">
+              <div class="form-group col-md-12">
+                <label for="contact_person">Contact Person</label>
+                <input 
+                  type="text" 
+                  class="form-control" 
+                  id="contact_person" 
+                  v-model="form.contact_person"
+                  placeholder="Enter contact person name"
+                >
+              </div>
+            </div>
+
+            <!-- Contact Email Input -->
+            <div class="form-row">
+              <div class="form-group col-md-12">
+                <label for="contact_email">Contact Email</label>
+                <input 
+                  type="email" 
+                  class="form-control" 
+                  id="contact_email" 
+                  v-model="form.contact_email"
+                  placeholder="Enter contact email"
+                >
+              </div>
+            </div>
+
+            <!-- Contact Phone Input -->
+            <div class="form-row">
+              <div class="form-group col-md-12">
+                <label for="contact_phone">Contact Phone</label>
+                <div class="input-group">
+                  <input 
+                    type="tel" 
+                    class="form-control" 
+                    id="contact_phone" 
+                    v-model="form.contact_phone"
+                    placeholder="Enter contact phone number"
+                    ref="contactPhoneInput"
+                  >
+                  <div class="input-group-append">
+                    <span 
+                      class="input-group-text" 
+                      @click="openKeypad('contactPhoneInput')"
+                    >
+                      <i class="fas fa-keyboard"></i>
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Dealing Type Select -->
+            <div class="form-row">
+              <div class="form-group col-md-12">
+                <label for="dealing_type">Dealing Type</label>
+                <select 
+                  class="form-control" 
+                  id="dealing_type" 
+                  v-model="form.dealing_type"
+                  required
+                >
+                  <option value="1">Percentage Based</option>
+                  <option value="2">Fixed Amount</option>
+                  <option value="3">Both Percentage and Fixed</option>
+                </select>
+              </div>
+            </div>
+
             <!-- Status Select -->
             <div class="form-row">
               <div class="form-group col-md-12">
@@ -110,6 +180,10 @@ export default {
       form: {
         name_en: '',
         name_ar: '',
+        contact_person: '',
+        contact_email: '',
+        contact_phone: '',
+        dealing_type: 'percent',
         branchId: localStorage.getItem('branchId') || 1,
         is_active: true
       },
@@ -198,7 +272,6 @@ export default {
   max-width: 800px;
   margin: 0 auto;
 }
-
 
 .form-group {
   margin-bottom: 1.5rem;

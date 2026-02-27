@@ -2,7 +2,11 @@
   <body class="class-1" id="dinein">
     <!-- header -->
     <PosAppHeader />
-
+     <div class="back-btn-container ml-4 mt-2">
+        <button class="btn btn-secondary" @click="goBack">
+          <i class="fas fa-arrow-left"></i> Back
+        </button>
+      </div>
     <!-- main box -->
     <div class="main_box">
       <div class="left_panel dineintables ml-4">
@@ -212,6 +216,10 @@ export default {
     }
   },
   methods: {
+     goBack() {
+      this.$router.go(-1);
+     
+    },
     openNumericKeypad(fieldName, item = null, splitIndex = null) {
       this.currentInput = fieldName;
       
@@ -367,44 +375,44 @@ export default {
   }
 },
     
-    updateUnequalSplit() {
-      // First calculate remaining quantities before making changes
-      const remainingBeforeUpdate = {};
-      this.orderItems.forxEach(item => {
-        remainingBeforeUpdate[item.id] = item.quantity;
-        this.splitPreview.splits.forEach(split => {
-          const splitItem = split.items.find(i => i.id === item.id);
-          remainingBeforeUpdate[item.id] -= splitItem.quantity;
-        });
-      });
+  updateUnequalSplit() {
+  // First calculate remaining quantities before making changes
+  const remainingBeforeUpdate = {};
+  this.orderItems.forEach(item => {  // Fixed the typo here
+    remainingBeforeUpdate[item.id] = item.quantity;
+    this.splitPreview.splits.forEach(split => {
+      const splitItem = split.items.find(i => i.id === item.id);
+      remainingBeforeUpdate[item.id] -= splitItem.quantity;
+    });
+  });
 
-      // Now validate each input
-      this.splitPreview.splits.forEach(split => {
-        split.items.forEach(item => {
-          // Calculate how much is already allocated to other splits for this item
-          const allocatedToOthers = this.splitPreview.splits
-            .filter(s => s !== split)
-            .reduce((sum, s) => {
-              const otherItem = s.items.find(i => i.id === item.id);
-              return sum + otherItem.quantity;
-            }, 0);
-          
-          // Calculate maximum allowed for this split
-          const maxAllowed = item.maxQuantity - allocatedToOthers;
-          
-          // Enforce the limit
-          if (item.quantity > maxAllowed) {
-            item.quantity = maxAllowed;
-          }
-          if (item.quantity < 0) {
-            item.quantity = 0;
-          }
-        });
-        
-        // Update subtotal after validation
-        split.subtotal = this.calculateSubtotal(split.items);
-      });
-    },
+  // Now validate each input
+  this.splitPreview.splits.forEach(split => {
+    split.items.forEach(item => {
+      // Calculate how much is already allocated to other splits for this item
+      const allocatedToOthers = this.splitPreview.splits
+        .filter(s => s !== split)
+        .reduce((sum, s) => {
+          const otherItem = s.items.find(i => i.id === item.id);
+          return sum + otherItem.quantity;
+        }, 0);
+      
+      // Calculate maximum allowed for this split
+      const maxAllowed = item.maxQuantity - allocatedToOthers;
+      
+      // Enforce the limit
+      if (item.quantity > maxAllowed) {
+        item.quantity = maxAllowed;
+      }
+      if (item.quantity < 0) {
+        item.quantity = 0;
+      }
+    });
+    
+    // Update subtotal after validation
+    split.subtotal = this.calculateSubtotal(split.items);
+  });
+},
     
     calculateSubtotal(items) {
       return items.reduce((sum, item) => sum + (item.price * item.quantity), 0).toFixed(2);
