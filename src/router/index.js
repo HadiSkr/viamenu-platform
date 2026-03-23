@@ -61,9 +61,15 @@ import EditPrinterComponent from '../components/EditPrinterComponent.vue';
 import AddPrinterComponent from '../components/AddPrinterComponent.vue'; 
 import PrintersManagement from '../components/PrintersManagement.vue'; 
 import PosSettings from '../components/pos_settings.vue'; 
-
+import FloorsSettings from '../components/floors_settings.vue'; 
 import PrintComponent from '../components/print_order_component.vue'; 
 import PaymentPage from '../components/PaymentPage.vue'; 
+
+import FloorComponent from '../components/floors_component.vue'; 
+import EditFloorPage from '../components/EditFloorComponent.vue'; 
+import AddFloorComponent from '../components/AddFloorComponent.vue'; 
+import SettingsComponent from '../components/Settings_Component.vue'; 
+import ShiftsComponent from '../components/ShiftsComponent.vue'; 
 
 const routes = [
   {
@@ -76,6 +82,24 @@ const routes = [
   component: PaymentPage, 
 
   meta: { public: true }
+},
+{
+    path: '/floors',
+    name: 'Floors',
+    component: FloorComponent,
+    meta: { requiresAuth: true }
+},
+{
+    path: '/floors/add',
+    name: 'AddFloorComponent',
+    component: AddFloorComponent,
+    meta: { requiresAuth: true }
+},
+{
+    path: '/floors/edit/:id',
+    name: 'EditFloorPage',
+    component: EditFloorPage,
+    meta: { requiresAuth: true }
 },
   {
     path: '/login', 
@@ -95,6 +119,16 @@ const routes = [
     path: '/loginwaiter', 
     name: 'LoginWaiter',
     component: Login, 
+  },
+    {
+    path: '/shifts', 
+    name: 'ShiftsComponent',
+    component: ShiftsComponent, 
+  },
+    {
+    path: '/settings', 
+    name: 'settings',
+    component: SettingsComponent, 
   },
   {
     path: '/home', 
@@ -407,6 +441,12 @@ const routes = [
   path: '/pos_settings',
   name: 'PosSettings',
   component: PosSettings,
+  meta: { requiresAuth: true }
+},
+{
+  path: '/floors_settings',
+  name: 'FloorsSettings',
+  component: FloorsSettings,
   meta: { requiresAuth: true }
 }
 ];

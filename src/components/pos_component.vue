@@ -746,10 +746,14 @@
                         <div class="line1"></div> -->
                     </div>
                 </div>
-                
-                   
-                <div class="right_panel">
-  <div v-if="oredrType == 2" style="background-color: #52414C;" class="right right-split d-flex flex-column justify-content-center align-items-center" @click="splitTable">
+         <div class="right_panel">
+  <!-- Split Button - Only show for active dine-in orders with items -->
+  <div 
+    v-if="oredrType == 2 && orderItems.length > 0 && !isOrderCompleted" 
+    style="background-color: #52414C;" 
+    class="right right-split d-flex flex-column justify-content-center align-items-center" 
+    @click="splitTable"
+  >
     <svg xmlns="http://www.w3.org/2000/svg" width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <line x1="12" y1="5" x2="12" y2="19"></line>
       <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -758,8 +762,12 @@
     <div class="txt">Split</div>
   </div>
 
-  <!-- Combine Table button -->
-  <div v-if="oredrType == 2" class="right right-combine d-flex flex-column justify-content-center align-items-center" @click="combineTables">
+  <!-- Combine Table button - Only show for active dine-in orders with items -->
+  <div 
+    v-if="oredrType == 2 && orderItems.length > 0 && !isOrderCompleted" 
+    class="right right-combine d-flex flex-column justify-content-center align-items-center" 
+    @click="combineTables"
+  >
     <svg xmlns="http://www.w3.org/2000/svg" width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <rect x="2" y="2" width="20" height="20" rx="2" ry="2"></rect>
       <line x1="7" y1="2" x2="7" y2="22"></line>
@@ -767,56 +775,94 @@
     </svg>
     <div class="txt">Combine</div>
   </div>
-                    <div v-if="!oredrType" class="right right1 d-flex flex-column justify-content-center align-items-center" @click="showCustomerModal">
-                        <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="66" height="39" viewBox="0 0 66 39" fill="none">
-                            <rect width="66" height="39" fill="url(#pattern0)"/>
-                            <defs>
-                            <pattern id="pattern0" patternContentUnits="objectBoundingBox" width="1" height="1">
-                            <use xlink:href="#image0_2_63" transform="translate(0 -0.358974) scale(0.00195312 0.00330529)"/>
-                            </pattern>
-                            <image id="image0_2_63" width="512" height="512" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAYAAAD0eNT6AAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAAyFpVFh0WE1MOmNvbS5hZG9iZS54bXAAAAAAADw/eHBhY2tldCBiZWdpbj0i77u/IiBpZD0iVzVNME1wQ2VoaUh6cmVTek5UY3prYzlkIj8+IDx4OnhtcG1ldGEgeG1sbnM6eD0iYWRvYmU6bnM6bWV0YS8iIHg6eG1wdGs9IkFkb2JlIFhNUCBDb3JlIDUuNS1jMDE0IDc5LjE1MTQ4MSwgMjAxMy8wMy8xMy0xMjowOToxNSAgICAgICAgIj4gPHJkZjpSREYgeG1sbnM6cmRmPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIj4gPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9IiIgeG1sbnM6eG1wPSJodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvIiB4bWxuczp4bXBNTT0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL21tLyIgeG1sbnM6c3RSZWY9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC9zVHlwZS9SZXNvdXJjZVJlZiMiIHhtcDpDcmVhdG9yVG9vbD0iQWRvYmUgUGhvdG9zaG9wIENDIChXaW5kb3dzKSIgeG1wTU06SW5zdGFuY2VJRD0ieG1wLmlpZDo0Q0NDRTdENDA4QkYxMUVEQTkyRkMyNjdDNzJBREU4NiIgeG1wTU06RG9jdW1lbnRJRD0ieG1wLmRpZDo0Q0NDRTdENTA4QkYxMUVEQTkyRkMyNjdDNzJBREU4NiI+IDx4bXBNTTpEZXJpdmVkRnJvbSBzdFJlZjppbnN0YW5jZUlEPSJ4bXAuaWlkOjRDQ0NFN0QyMDhCRjExRURBOTJGQzI2N0M3MkFERTg2IiBzdFJlZjpkb2N1bWVudElEPSJ4bXAuZGlkOjRDQ0NFN0QzMDhCRjExRURBOTJGQzI2N0M3MkFERTg2Ii8+IDwvcmRmOkRlc2NyaXB0aW9uPiA8L3JkZjpSREY+IDwveDp4bXBtZXRhPiA8P3hwYWNrZXQgZW5kPSJyIj8+yynrpwAADkVJREFUeNrs3Wty2zYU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"/>
-                            </defs>
-                        </svg>
-                        <div class="txt">Dine in</div>
-                    </div>
- 
-                      <RestaurantCustomerModal 
-                      ref="customerModal"
-                      v-if="showModal"
-                      @submit="handleCustomerSubmit"
-                      @close="closeModal"
-                    />
-                    <div v-if="!oredrType" class="right right2 d-flex flex-column justify-content-center align-items-center" @click="takeawayOrder">
-                    <img class="" src="../assets/Takeaway 1.png" alt="Takeaway">
-                    <div class="txt">Takeaway</div>
-                  </div>
-                 <div v-if="oredrType == 1 || !oredrType" class="right right3 d-flex flex-column justify-content-center align-items-center" @click="openPopup">
-  <img 
-    :src="oredrType == 1 ? require('../assets/driver.png') : require('../assets/Delivery 1.png')" 
-    :alt="oredrType == 1? 'Drivers' : 'Delivery'"
-    :style="oredrType == 1? 'width: 50px;' : ''"
-    :class ="oredrType == 1? 'driver-img' : ''"
+
+  <!-- Dine In button - Only show when no order type is selected -->
+  <div 
+    v-if="!oredrType" 
+    class="right right1 d-flex flex-column justify-content-center align-items-center" 
+    @click="showCustomerModal"
   >
-  <div class="txt">{{ oredrType ? 'Drivers' : 'Delivery' }}</div>
-</div>
-                    <div v-if="showmodal || oredrType" class="right right8 d-flex flex-column justify-content-center align-items-center" @click="saveOrder">
+    <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="66" height="39" viewBox="0 0 66 39" fill="none">
+      <rect width="66" height="39" fill="url(#pattern0)"/>
+      <defs>
+        <pattern id="pattern0" patternContentUnits="objectBoundingBox" width="1" height="1">
+          <use xlink:href="#image0_2_63" transform="translate(0 -0.358974) scale(0.00195312 0.00330529)"/>
+        </pattern>
+        <image id="image0_2_63" width="512" height="512" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAYAAAD0eNT6AAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAAyFpVFh0WE1MOmNvbS5hZG9iZS54bXAAAAAAADw/eHBhY2tldCBiZWdpbj0i77u/IiBpZD0iVzVNME1wQ2VoaUh6cmVTek5UY3prYzlkIj8+IDx4OnhtcG1ldGEgeG1sbnM6eD0iYWRvYmU6bnM6bWV0YS8iIHg6eG1wdGs9IkFkb2JlIFhNUCBDb3JlIDUuNS1jMDE0IDc5LjE1MTQ4MSwgMjAxMy8wMy8xMy0xMjowOToxNSAgICAgICAgIj4gPHJkZjpSREYgeG1sbnM6cmRmPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIj4gPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9IiIgeG1sbnM6eG1wPSJodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvIiB4bWxuczp4bXBNTT0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL21tLyIgeG1sbnM6c3RSZWY9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC9zVHlwZS9SZXNvdXJjZVJlZiMiIHhtcDpDcmVhdG9yVG9vbD0iQWRvYmUgUGhvdG9zaG9wIENDIChXaW5kb3dzKSIgeG1wTU06SW5zdGFuY2VJRD0ieG1wLmlpZDo0Q0NDRTdENDA4QkYxMUVEQTkyRkMyNjdDNzJBREU4NiIgeG1wTU06RG9jdW1lbnRJRD0ieG1wLmRpZDo0Q0NDRTdENTA4QkYxMUVEQTkyRkMyNjdDNzJBREU4NiI+IDx4bXBNTTpEZXJpdmVkRnJvbSBzdFJlZjppbnN0YW5jZUlEPSJ4bXAuaWlkOjRDQ0NFN0QyMDhCRjExRURBOTJGQzI2N0M3MkFERTg2IiBzdFJlZjpkb2N1bWVudElEPSJ4bXAuZGlkOjRDQ0NFN0QzMDhCRjExRURBOTJGQzI2N0M3MkFERTg2Ii8+IDwvcmRmOkRlc2NyaXB0aW9uPiA8L3JkZjpSREY+IDwveDp4bXBtZXRhPiA8P3hwYWNrZXQgZW5kPSJyIj8+yynrpwAADkVJREFUeNrs3Wty2zYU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"/>
+      </defs>
+    </svg>
+    <div class="txt">Dine in</div>
+  </div>
+
+  <RestaurantCustomerModal 
+    ref="customerModal"
+    v-if="showModal"
+    @submit="handleCustomerSubmit"
+    @close="closeModal"
+  />
+  
+  <!-- Takeaway button - Only show when no order type is selected or when taking a new order -->
+  <div 
+    v-if="!oredrType" 
+    class="right right2 d-flex flex-column justify-content-center align-items-center" 
+    @click="takeawayOrder"
+  >
+    <img class="" src="../assets/Takeaway 1.png" alt="Takeaway">
+    <div class="txt">Takeaway</div>
+  </div>
+  
+  <!-- Delivery/Drivers button - Show for new orders or active delivery orders -->
+  <div 
+    v-if="oredrType == 1 || !oredrType" 
+    class="right right3 d-flex flex-column justify-content-center align-items-center" 
+    @click="openPopup"
+  >
+    <img 
+      :src="oredrType == 1 ? require('../assets/driver.png') : require('../assets/Delivery 1.png')" 
+      :alt="oredrType == 1? 'Drivers' : 'Delivery'"
+      :style="oredrType == 1? 'width: 50px;' : ''"
+      :class ="oredrType == 1? 'driver-img' : ''"
+    >
+    <div class="txt">{{ oredrType ? 'Drivers' : 'Delivery' }}</div>
+  </div>
+  
+  <!-- Save button - Show when there are items in the order -->
+  <div 
+    v-if="showmodal || oredrType" 
+    class="right right8 d-flex flex-column justify-content-center align-items-center" 
+    @click="saveOrder"
+  >
     <svg xmlns="http://www.w3.org/2000/svg" width="52" height="52" viewBox="0 0 52 52" fill="none">
-        <path d="M43.5714 1H8.42857C4.30714 1 1 4.30714 1 8.42857V43.5714C1 47.6929 4.30714 51 8.42857 51H43.5714C47.6929 51 51 47.6929 51 43.5714V8.42857C51 4.30714 47.6929 1 43.5714 1ZM38.7143 21.2857L21.2857 38.7143C20.5 39.5 19.2143 39.5 18.4286 38.7143L13.2857 33.5714C12.5 32.7857 12.5 31.5 13.2857 30.7143L15.3571 28.6429C16.1429 27.8571 17.4286 27.8571 18.2143 28.6429L19.8571 30.2857L33.7857 16.3571C34.5714 15.5714 35.8571 15.5714 36.6429 16.3571L38.7143 18.4286C39.5 19.2143 39.5 20.5 38.7143 21.2857Z" stroke="white" stroke-width="2"/>
+      <path d="M43.5714 1H8.42857C4.30714 1 1 4.30714 1 8.42857V43.5714C1 47.6929 4.30714 51 8.42857 51H43.5714C47.6929 51 51 47.6929 51 43.5714V8.42857C51 4.30714 47.6929 1 43.5714 1ZM38.7143 21.2857L21.2857 38.7143C20.5 39.5 19.2143 39.5 18.4286 38.7143L13.2857 33.5714C12.5 32.7857 12.5 31.5 13.2857 30.7143L15.3571 28.6429C16.1429 27.8571 17.4286 27.8571 18.2143 28.6429L19.8571 30.2857L33.7857 16.3571C34.5714 15.5714 35.8571 15.5714 36.6429 16.3571L38.7143 18.4286C39.5 19.2143 39.5 20.5 38.7143 21.2857Z" stroke="white" stroke-width="2"/>
     </svg>
     <div class="txt">SAVE</div>
-</div>
-<div v-if="oredrType" class="right right9 d-flex flex-column justify-content-center align-items-center" @click="printOrder">
+  </div>
+  
+  <!-- Print button - Show when there's an active order with items -->
+  <div 
+    v-if="oredrType && orderItems.length > 0" 
+    class="right right9 d-flex flex-column justify-content-center align-items-center" 
+    @click="printOrder"
+  >
     <svg xmlns="http://www.w3.org/2000/svg" width="52" height="52" viewBox="0 0 52 52" fill="none">
-        <path d="M43.5714 13H8.42857C5.98571 13 4 14.9857 4 17.4286V38.1429H8.42857V43.5714H43.5714V38.1429H48V17.4286C48 14.9857 46.0143 13 43.5714 13ZM39.1429 38.1429H12.8571V30.7143H39.1429V38.1429ZM39.1429 26H12.8571V21.5714H39.1429V26ZM43.5714 21.5714H48V17.4286C48 16.0857 46.9143 15 45.5714 15H43.5714V21.5714Z" stroke="white" stroke-width="2"/>
+      <path d="M43.5714 13H8.42857C5.98571 13 4 14.9857 4 17.4286V38.1429H8.42857V43.5714H43.5714V38.1429H48V17.4286C48 14.9857 46.0143 13 43.5714 13ZM39.1429 38.1429H12.8571V30.7143H39.1429V38.1429ZM39.1429 26H12.8571V21.5714H39.1429V26ZM43.5714 21.5714H48V17.4286C48 16.0857 46.9143 15 45.5714 15H43.5714V21.5714Z" stroke="white" stroke-width="2"/>
     </svg>
     <div class="txt">PRINT</div>
-</div>
- <div v-if="oredrType" class="right right10 d-flex flex-column justify-content-center align-items-center" @click="showCancelDialog">
+  </div>
+  
+  <!-- Cancel button - Show when there's an active order with items -->
+  <div 
+    v-if="oredrType && orderItems.length > 0" 
+    class="right right10 d-flex flex-column justify-content-center align-items-center" 
+    @click="showCancelDialog"
+  >
     <svg xmlns="http://www.w3.org/2000/svg" width="52" height="52" viewBox="0 0 52 52" fill="none">
       <path d="M26 4C14.9543 4 6 12.9543 6 24C6 35.0457 14.9543 44 26 44C37.0457 44 46 35.0457 46 24C46 12.9543 37.0457 4 26 4ZM35.4286 30.5714L30.5714 35.4286L26 30.8571L21.4286 35.4286L16.5714 30.5714L21.1429 26L16.5714 21.4286L21.4286 16.5714L26 21.1429L30.5714 16.5714L35.4286 21.4286L31.1429 26L35.4286 30.5714Z" stroke="white" stroke-width="2"/>
     </svg>
     <div class="txt">CANCEL</div>
   </div>
+
+  <!-- Cancel Popup Modal -->
   <div v-if="showCancelPopup" class="modal-overlay">
     <div class="modal-dialog">
       <div class="modal-content">
@@ -825,23 +871,23 @@
           <button @click="showCancelPopup = false" class="close-btn">&times;</button>
         </div>
         <div class="modal-body">
-  <div class="input-group">
-  <textarea 
-    v-model="cancelReason" 
-    placeholder="Please enter the reason for cancellation..."
-    class="reason-input form-control"
-    @click="openNumericKeypad('cancelReason')"
-    readonly
-  ></textarea>
-  <button 
-    class="btn btn-outline-secondary" 
-    type="button"
-    @click="openNumericKeypad('cancelReason')"
-  >
-    <i class="fas fa-keyboard"></i>
-  </button>
-</div>
-</div>
+          <div class="input-group">
+            <textarea 
+              v-model="cancelReason" 
+              placeholder="Please enter the reason for cancellation..."
+              class="reason-input form-control"
+              @click="openNumericKeypad('cancelReason')"
+              readonly
+            ></textarea>
+            <button 
+              class="btn btn-outline-secondary" 
+              type="button"
+              @click="openNumericKeypad('cancelReason')"
+            >
+              <i class="fas fa-keyboard"></i>
+            </button>
+          </div>
+        </div>
         <div class="modal-footer">
           <button @click="showCancelPopup = false" class="btn btn-secondary">Cancel</button>
           <button @click="confirmCancel" class="btn btn-danger">Confirm Cancellation</button>
@@ -849,48 +895,70 @@
       </div>
     </div>
   </div>
-<TakeawayCustomerPopup 
-  ref="takeawayCustomerModal"
-  @submit="handleTakeawayCustomerSubmit"
-/>
-                    <DeliveryPopup 
-                    v-if="showPopup" 
-                      @close="closePopup"
-                      @submit="handleDeliverySubmit"
-                    />
-                    <PaymentPopup 
-                      v-if="showpayPopup" 
-                      @close="closePayPopup"
-                      @payment-success="handlePaymentSuccess"
-                      @payment-error="handlePaymentError"
-                      :grandTotal="grandTotal"
-                      :orderId="orderId"
-                    />
-                    <DriversPopup 
-                      v-if="showdriversPopup" 
-                      @close="closePopup"
-                      @submit="handleAssignDriver"
-                    />
-                    <div v-if="oredrType" class="right right7 d-flex flex-column justify-content-center align-items-center" @click="openPayPopup">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="dollarsign" width="27" height="48" viewBox="0 0 320 512"><!--! Font Awesome Free 6.1.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M160 0C177.7 0 192 14.33 192 32V67.68C193.6 67.89 195.1 68.12 196.7 68.35C207.3 69.93 238.9 75.02 251.9 78.31C268.1 82.65 279.4 100.1 275 117.2C270.7 134.3 253.3 144.7 236.1 140.4C226.8 137.1 198.5 133.3 187.3 131.7C155.2 126.9 127.7 129.3 108.8 136.5C90.52 143.5 82.93 153.4 80.92 164.5C78.98 175.2 80.45 181.3 82.21 185.1C84.1 189.1 87.79 193.6 95.14 198.5C111.4 209.2 136.2 216.4 168.4 225.1L171.2 225.9C199.6 233.6 234.4 243.1 260.2 260.2C274.3 269.6 287.6 282.3 295.8 299.9C304.1 317.7 305.9 337.7 302.1 358.1C295.1 397 268.1 422.4 236.4 435.6C222.8 441.2 207.8 444.8 192 446.6V480C192 497.7 177.7 512 160 512C142.3 512 128 497.7 128 480V445.1C127.6 445.1 127.1 444.1 126.7 444.9L126.5 444.9C102.2 441.1 62.07 430.6 35 418.6C18.85 411.4 11.58 392.5 18.76 376.3C25.94 360.2 44.85 352.9 60.1 360.1C81.9 369.4 116.3 378.5 136.2 381.6C168.2 386.4 194.5 383.6 212.3 376.4C229.2 369.5 236.9 359.5 239.1 347.5C241 336.8 239.6 330.7 237.8 326.9C235.9 322.9 232.2 318.4 224.9 313.5C208.6 302.8 183.8 295.6 151.6 286.9L148.8 286.1C120.4 278.4 85.58 268.9 59.76 251.8C45.65 242.4 32.43 229.7 24.22 212.1C15.89 194.3 14.08 174.3 17.95 153C25.03 114.1 53.05 89.29 85.96 76.73C98.98 71.76 113.1 68.49 128 66.73V32C128 14.33 142.3 0 160 0V0z"/></svg>
-                        <div class="txt">Pay</div>
-                    </div>
-                    <div class="right right4 d-flex flex-column justify-content-center align-items-center" @click="openNotesModal">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="52" height="52" viewBox="0 0 52 52" fill="none">
-                      <path d="M35.8214 33.1429H51V3.67857C51 2.1942 49.8058 1 48.3214 1H3.67857C2.1942 1 1 2.1942 1 3.67857V48.3214C1 49.8058 2.1942 51 3.67857 51H33.1429V35.8214C33.1429 34.3482 34.3482 33.1429 35.8214 33.1429ZM50.2188 39.2813L39.2813 50.2188C38.779 50.721 38.0982 51 37.3839 51H36.7143V36.7143H51V37.3951C51 38.0982 50.721 38.779 50.2188 39.2813Z" stroke="white" stroke-width="2"/>
-                    </svg>
-                    <div class="txt">NOTES</div>
-                  </div>
-                    <div class="right right5 d-flex flex-column justify-content-center align-items-center" @click="handleLogout"
-                    style="cursor: pointer;">
-                        <img class=""  src="../assets/power-off 1.png" alt="log out">
-                        <div class="txt txt1">Logout</div>
-                    </div>
-                    <div class="right right6 d-flex flex-column justify-content-center align-items-center">
-                        <img class=""  src="../assets/ClosePOS 1.png" alt="END SESSION">
-                        <div class="txt txt1">END SESSION</div>
-                    </div>
-                </div>
+
+  <TakeawayCustomerPopup 
+    ref="takeawayCustomerModal"
+    @submit="handleTakeawayCustomerSubmit"
+  />
+  
+  <DeliveryPopup 
+    v-if="showPopup" 
+    @close="closePopup"
+    @submit="handleDeliverySubmit"
+  />
+  
+  <PaymentPopup 
+    v-if="showpayPopup" 
+    @close="closePayPopup"
+    @payment-success="handlePaymentSuccess"
+    @payment-error="handlePaymentError"
+    :grandTotal="grandTotal"
+    :orderId="orderId"
+  />
+  
+  <DriversPopup 
+    v-if="showdriversPopup" 
+    @close="closePopup"
+    @submit="handleAssignDriver"
+  />
+  
+  <!-- Pay button - Only show when there's an active order with items -->
+  <div 
+    v-if="oredrType && orderItems.length > 0" 
+    class="right right7 d-flex flex-column justify-content-center align-items-center" 
+    @click="openPayPopup"
+  >
+    <svg xmlns="http://www.w3.org/2000/svg" class="dollarsign" width="27" height="48" viewBox="0 0 320 512"><!--! Font Awesome Free 6.1.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M160 0C177.7 0 192 14.33 192 32V67.68C193.6 67.89 195.1 68.12 196.7 68.35C207.3 69.93 238.9 75.02 251.9 78.31C268.1 82.65 279.4 100.1 275 117.2C270.7 134.3 253.3 144.7 236.1 140.4C226.8 137.1 198.5 133.3 187.3 131.7C155.2 126.9 127.7 129.3 108.8 136.5C90.52 143.5 82.93 153.4 80.92 164.5C78.98 175.2 80.45 181.3 82.21 185.1C84.1 189.1 87.79 193.6 95.14 198.5C111.4 209.2 136.2 216.4 168.4 225.1L171.2 225.9C199.6 233.6 234.4 243.1 260.2 260.2C274.3 269.6 287.6 282.3 295.8 299.9C304.1 317.7 305.9 337.7 302.1 358.1C295.1 397 268.1 422.4 236.4 435.6C222.8 441.2 207.8 444.8 192 446.6V480C192 497.7 177.7 512 160 512C142.3 512 128 497.7 128 480V445.1C127.6 445.1 127.1 444.1 126.7 444.9L126.5 444.9C102.2 441.1 62.07 430.6 35 418.6C18.85 411.4 11.58 392.5 18.76 376.3C25.94 360.2 44.85 352.9 60.1 360.1C81.9 369.4 116.3 378.5 136.2 381.6C168.2 386.4 194.5 383.6 212.3 376.4C229.2 369.5 236.9 359.5 239.1 347.5C241 336.8 239.6 330.7 237.8 326.9C235.9 322.9 232.2 318.4 224.9 313.5C208.6 302.8 183.8 295.6 151.6 286.9L148.8 286.1C120.4 278.4 85.58 268.9 59.76 251.8C45.65 242.4 32.43 229.7 24.22 212.1C15.89 194.3 14.08 174.3 17.95 153C25.03 114.1 53.05 89.29 85.96 76.73C98.98 71.76 113.1 68.49 128 66.73V32C128 14.33 142.3 0 160 0V0z"/></svg>
+    <div class="txt">Pay</div>
+  </div>
+  
+  <!-- Notes button - Show when there's an active order -->
+  <div 
+    class="right right4 d-flex flex-column justify-content-center align-items-center" 
+    @click="openNotesModal"
+  >
+    <svg xmlns="http://www.w3.org/2000/svg" width="52" height="52" viewBox="0 0 52 52" fill="none">
+      <path d="M35.8214 33.1429H51V3.67857C51 2.1942 49.8058 1 48.3214 1H3.67857C2.1942 1 1 2.1942 1 3.67857V48.3214C1 49.8058 2.1942 51 3.67857 51H33.1429V35.8214C33.1429 34.3482 34.3482 33.1429 35.8214 33.1429ZM50.2188 39.2813L39.2813 50.2188C38.779 50.721 38.0982 51 37.3839 51H36.7143V36.7143H51V37.3951C51 38.0982 50.721 38.779 50.2188 39.2813Z" stroke="white" stroke-width="2"/>
+    </svg>
+    <div class="txt">NOTES</div>
+  </div>
+  
+  <!-- Logout button - Always visible -->
+  <div 
+    class="right right5 d-flex flex-column justify-content-center align-items-center" 
+    @click="handleLogout"
+    style="cursor: pointer;"
+  >
+    <img class="" src="../assets/power-off 1.png" alt="log out">
+    <div class="txt txt1">Logout</div>
+  </div>
+  
+  <!-- End Session button - Always visible -->
+  <div class="right right6 d-flex flex-column justify-content-center align-items-center">
+    <img class="" src="../assets/ClosePOS 1.png" alt="END SESSION">
+    <div class="txt txt1">END SESSION</div>
+  </div>
+</div>
                 
             </div>
                 <NumericKeypad ref="numericKeypad" @input="handleKeypadInput" @close="closeKeypad" />
@@ -943,7 +1011,9 @@ export default {
     barcodeQuery: '',
      showTakeawayCustomerModal: false,
     ordernet: 0, 
-    selectedOrderTotal: 0, 
+    selectedFloorId: null,
+    selectedOrderTotal: 0,
+    orderCompleted: false, 
     barcodeProducts: [], 
     showCancelPopup: false,
     cancelReason: '',
@@ -1446,22 +1516,22 @@ showCancelDialog() {
 },
 async printOrder() {
     try {
-        console.log('Starting print process...');
-        console.log('Order ID:', this.orderId);
-        console.log('App ID:', localStorage.getItem('appId'));
-        console.log('Branch ID:', localStorage.getItem('branchId'));
-        
-        if (!this.orderId) {
-            this.$toast.error('No order to print');
-            return;
-        }
+         console.log('Starting print process...');
+    console.log('Order ID:', this.orderId);
+    console.log('App ID:', localStorage.getItem('appId'));
+    console.log('Branch ID:', localStorage.getItem('branchId'));
+    
+    if (!this.orderId) {
+      this.$toast.error('No order to print');
+      return;
+    }
 
-        this.$root.isLoading = true;
-        
-        const token = localStorage.getItem('authToken');
-        const appId = localStorage.getItem('appId');
-        const branchId = localStorage.getItem('branchId');
-        const orderId = this.orderId;
+    this.$root.isLoading = true;
+    
+    const token = localStorage.getItem('authToken');
+    const appId = localStorage.getItem('appId');
+    const branchId = localStorage.getItem('branchId');
+    const orderId = this.orderId;
 
         // First check if order already printed
         try {
@@ -1716,6 +1786,7 @@ printTextFile() {
         this.$toast.error('Not Permitted');
         return;
     }
+      this.oredrType = 2;
 if(this.showmodal != true){
   if (!this.checkItemsBeforeAction()) return;
 }
@@ -1732,11 +1803,13 @@ closeModal() {
 },
 async handleCustomerSubmit(formData) {
   this.formData = formData;
+  
+  this.selectedFloorId = formData.floorName; 
+  
   const isModalTrue = this.$route.params.showmodal === 'true';
-if (!isModalTrue) {
- this.saveOrder();
-}
-
+  if (!isModalTrue) {
+    this.saveOrder();
+  }
 },
 formatPrice(price) {
     return price ? price.toFixed(2) : '0.00'
@@ -1764,44 +1837,72 @@ async saveOrder() {
     }
 
     const token = localStorage.getItem('authToken');
+    const appId = localStorage.getItem('appId');
+    const branchId = localStorage.getItem('branchId');
+    const userId = localStorage.getItem('userId');
 
     // Common order payload
     const orderPayload = {
-      type: 2,
+      type: this.oredrType || 2, // Use existing type or default to dine-in
       tax: this.tax,
       totalPay: this.grandTotal,
       grand_total: this.grandTotal,
       note: this.orderNote,
-      branchId: localStorage.getItem('branchId') || 1,
-      appId: localStorage.getItem('appId'),
-      userId: localStorage.getItem('userId'),
+      branchId: branchId || 1,
+      appId: appId,
+      userId: userId,
       net_total: this.netTotal
     };
 
+    // Add type-specific fields
+    if (this.oredrType === 1) { // Delivery
+      orderPayload.area = this.addressDetails.area;
+      orderPayload.street = this.addressDetails.street;
+      orderPayload.build = this.addressDetails.build;
+      orderPayload.floor = this.addressDetails.floor;
+      orderPayload.flat = this.addressDetails.flat;
+      orderPayload.link = this.addressDetails.link;
+      orderPayload.customer = this.addressDetails.customer;
+    } else if (this.oredrType === 3) { // Takeaway
+      orderPayload.customerName = this.customerInfo?.customerName || '';
+      orderPayload.customerPhone = this.customerInfo?.customerPhone || '';
+    }
+
     let orderId = this.orderId;
-    let isNewOrder = !orderId; // Track if this is a new order
+    let isNewOrder = !orderId;
     let orderResponse;
+
+    console.log('Order type:', this.oredrType);
+    console.log('Is new order:', isNewOrder);
+    console.log('Order ID:', orderId);
 
     if (isNewOrder) {
       // ====== NEW ORDER FLOW ======
-      // Create new table
-      const tableResponse = await axios({
-        method: 'POST',
-        url: `${BASE_API_URL}/api/tables?appId=${localStorage.getItem('appId')}`,
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`,
-        },
-        data: {
-          branchId: localStorage.getItem('branchId'),
-          waiterId: localStorage.getItem('waiterId'),
-          userId: localStorage.getItem('userId'),
-          name: `${this.formData.tableNumber}`
-        }
-      });
+      console.log('Creating new order...');
+      
+      // For dine-in orders, create a table first
+      if (this.oredrType === 2) {
+        // Create new table
+        const tableResponse = await axios({
+          method: 'POST',
+          url: `${BASE_API_URL}/api/tables?appId=${appId}`,
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`,
+          },
+          data: {
+            branchId: branchId,
+            waiterId: localStorage.getItem('waiterId'),
+            userId: userId,
+            name: `${this.formData.tableNumber}`,
+            floorId: this.selectedFloorId 
+          }
+        });
 
-      this.tableId = tableResponse.data.data.id;
-      this.table_name = Number(tableResponse.data.data.table_name);
+        this.tableId = tableResponse.data.data.id;
+        this.table_name = Number(tableResponse.data.data.table_name);
+        console.log('Table created:', this.tableId);
+      }
 
       // Create new order
       orderResponse = await axios.post(
@@ -1821,10 +1922,18 @@ async saveOrder() {
 
       orderId = orderResponse.data.data.id;
       this.orderId = orderId;
-      this.oredrType = 2;
+      
+      // Set order type if not already set
+      if (!this.oredrType) {
+        this.oredrType = 2; // Default to dine-in
+      }
+      
+      console.log('New order created:', orderId);
       
     } else {
       // ====== EXISTING ORDER UPDATE FLOW ======
+      console.log('Updating existing order:', orderId);
+      
       // For existing orders, update the order totals first
       await axios.put(
         `${BASE_API_URL}/api/orders/${orderId}`,
@@ -1838,30 +1947,63 @@ async saveOrder() {
       );
     }
 
-    // Assign order details (for both new and existing orders)
-    const formattedDate = new Date().toISOString().replace('T', ' ').split('.')[0];
-    let type = this.oredrType > 0 ? this.oredrType : 2;
+    // ====== ASSIGN ORDER DETAILS ======
+    // This section runs for both new and existing orders
     
-    const orderDetailsPayload = {
-      type: type,
-      tableId: this.tableId,
-      customersNumber: Number(this.formData.customerCount),
-      reserved_at: this.formData.reserved_at || formattedDate,
-      waiterId: Number(localStorage.getItem('waiterId')),
-      duration_hours: 1
-    };
+    const formattedDate = new Date().toISOString().replace('T', ' ').split('.')[0];
+    
+    // Prepare order details payload based on order type
+    let orderDetailsPayload = {};
+    
+    if (this.oredrType === 2) { // Dine-in
+      orderDetailsPayload = {
+        type: 2,
+        tableId: this.tableId,
+        customersNumber: Number(this.formData.customerCount || 1),
+        reserved_at: this.formData.reserved_at || formattedDate,
+        waiterId: Number(localStorage.getItem('waiterId')),
+        duration_hours: 1,
+        floorId: this.selectedFloorId 
+      };
+    } else if (this.oredrType === 1) { // Delivery
+      orderDetailsPayload = {
+        type: 1,
+        driverId: this.selectedDriverId,
+        area: this.addressDetails.area,
+        street: this.addressDetails.street,
+        build: this.addressDetails.build,
+        floor: this.addressDetails.floor,
+        flat: this.addressDetails.flat
+      };
+    } else if (this.oredrType === 3) { // Takeaway
+      orderDetailsPayload = {
+        type: 3,
+        customerName: this.customerInfo?.customerName,
+        customerPhone: this.customerInfo?.customerPhone
+      };
+    }
 
-    await axios.put(
-      `${BASE_API_URL}/api/orders/assign_order_details/${orderId}?appId=${localStorage.getItem('appId')}`,
-      orderDetailsPayload,
-      {
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        }
+    // Only assign details if we have a payload
+    if (Object.keys(orderDetailsPayload).length > 0) {
+      try {
+        await axios.put(
+          `${BASE_API_URL}/api/orders/assign_order_details/${orderId}?appId=${appId}`,
+          orderDetailsPayload,
+          {
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${token}`
+            }
+          }
+        );
+        console.log('Order details assigned successfully');
+      } catch (detailsError) {
+        console.error('Failed to assign order details:', detailsError);
+        // Continue even if details assignment fails - it might be optional
       }
-    );
+    }
 
+    // ====== ASSIGN PRODUCTS ======
     // Prepare products payload
     const productsPayload = {
       products: this.orderItems.map(item => ({
@@ -1869,18 +2011,19 @@ async saveOrder() {
         count: item.quantity,
         price: item.price,
         note: item.note || '',
-        customizations: item.customizations.map(custom => ({
-          id: custom.id,
-          option: custom.option
-        }))
+        customizations: (item.customizations || [])
+          .filter(custom => custom.isSelected)
+          .map(custom => ({
+            id: custom.id,
+            option: custom.option || ''
+          }))
       }))
     };
 
+    console.log('Products payload:', productsPayload);
+
+    // For existing orders, remove old products before adding updated ones
     if (!isNewOrder) {
-      // ====== ONLY FOR EXISTING ORDERS ======
-      // Remove existing products before adding updated ones
-      const productIds = this.orderItems.map(item => item.id);
-      
       try {
         await axios.delete(
           `${BASE_API_URL}/api/orders/remove_products/${orderId}`,
@@ -1890,20 +2033,21 @@ async saveOrder() {
               'Authorization': `Bearer ${token}`
             },
             data: {
-              product_ids: productIds
+              product_ids: this.orderItems.map(item => item.id)
             }
           }
         );
+        console.log('Old products removed');
       } catch (removeError) {
         // If no products found to remove, it's okay - continue
         if (removeError.response?.data?.message !== 'No matching products found in this order') {
-          throw removeError;
+          console.error('Error removing products:', removeError);
         }
       }
     }
 
     // Assign products to the order
-    await axios.post(
+    const productsResponse = await axios.post(
       `${BASE_API_URL}/api/orders/assign_products/${orderId}`,
       productsPayload,
       {
@@ -1914,15 +2058,63 @@ async saveOrder() {
       }
     );
 
+    if (!productsResponse.data.status) {
+      throw new Error(productsResponse.data.message || 'Failed to assign products');
+    }
+
+    console.log('Products assigned successfully');
+
+    // ====== CALL KITCHEN PRINT API AUTOMATICALLY ======
+    try {
+      console.log('Automatically printing kitchen order for:', orderId);
+      
+      const printResponse = await axios.post(
+        `${BASE_API_URL}/api/orders/${orderId}/kitchenprint`,
+        {
+          appId: appId,
+          printfront: 1, // Mark as printed front
+          vatincluded: 0,
+          isReversed: 0
+        },
+        {
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          }
+        }
+      );
+
+      if (printResponse.data.status) {
+        console.log('Kitchen print triggered successfully:', printResponse.data);
+        
+        // Optional: Show a toast for successful print
+        this.$toast?.success('Kitchen order sent to printer');
+      } else {
+        console.warn('Kitchen print failed:', printResponse.data.message);
+        // Optional: Show warning but don't fail the order
+        this.$toast?.warning('Order saved but kitchen print failed');
+      }
+    } catch (printError) {
+      // Log the error but don't fail the order
+      console.error('Kitchen print error (order still saved):', printError);
+      this.$toast?.warning('Order saved but kitchen print failed: ' + (printError.response?.data?.message || printError.message));
+    }
+
+    // ====== SUCCESS HANDLING ======
     // Show success message
-    this.toastMessage = isNewOrder ? 'Order created successfully!' : 'Order updated successfully!';
+    const orderTypeNames = {
+      1: 'Delivery',
+      2: 'Dine-in',
+      3: 'Takeaway'
+    };
+    
+    this.toastMessage = isNewOrder 
+      ? `${orderTypeNames[this.oredrType] || 'Order'} created successfully!` 
+      : 'Order updated successfully!';
     this.showToast = true;
     setTimeout(() => this.showToast = false, 3000);
     
-    // Print the order
-    await this.printOrder();
-    
-    // Generate and download text file as backup
+    // Generate and download text file as backup (optional)
     if (orderId) {
       try {
         const textContent = this.generateTextFileContent();
@@ -1933,8 +2125,9 @@ async saveOrder() {
       }
     }
 
-    // Reset for new order flow
+    // ====== RESET FOR NEW ORDER FLOW ======
     if (isNewOrder) {
+      // Reset all order-related data
       this.orderItems = [];
       this.orderNote = '';
       this.formData = {
@@ -1943,7 +2136,12 @@ async saveOrder() {
         reserved_at: new Date().toISOString().slice(0, 16)
       };
       this.tableId = 0;
-      this.orderId = null; // Reset orderId for next new order
+      this.orderId = null;
+      this.selectedFloorId = null;
+      this.firstvalue = '';
+      this.secondvalue = '';
+      this.addressDetails = {};
+      this.customerInfo = {};
       
       // Handle waiter logout if applicable
       const isModalTrue = this.$route.params.showmodal === 'true';
@@ -1954,13 +2152,27 @@ async saveOrder() {
         localStorage.removeItem('isWaiterSuspended');
         localStorage.removeItem('WaiterBranchId');
       }
+    } else {
+      // For existing orders, refresh the order data to show updated state
+      await this.loadExistingOrder();
     }
 
     this.closeModal();
+    this.closePopup();
+    this.closePayPopup();
 
   } catch (error) {
     console.error('Order operation failed:', error);
+    
+    // Detailed error logging
+    if (error.response) {
+      console.error('Error response data:', error.response.data);
+      console.error('Error response status:', error.response.status);
+      console.error('Error response headers:', error.response.headers);
+    }
+    
     this.toastMessage = error.response?.data?.message || 
+      error.response?.data?.error || 
       (this.orderId ? 'Failed to update order' : 'Failed to create order');
     this.showToast = true;
     setTimeout(() => this.showToast = false, 3000);
@@ -2637,6 +2849,82 @@ customizeItem(item) {
     isSelected: c.isSelected || false
   }));
 },
+async loadExistingOrder() {
+  try {
+    this.$root.isLoading = true;
+    const token = localStorage.getItem('authToken');
+    const appId = localStorage.getItem('appId');
+    
+    // Fetch order details
+    const orderResponse = await axios.get(
+      `${BASE_API_URL}/api/orders/${this.orderId}?appId=${appId}`,
+      {
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      }
+    );
+    
+    if (orderResponse.data.status && orderResponse.data.data) {
+      const orderData = orderResponse.data.data;
+      
+      // Set order properties
+      this.ordernet = orderData.net_total || 0;
+      this.selectedOrderTotal = orderData.grand_total || 0;
+      this.orderNote = orderData.note || '';
+      this.oredrType = orderData.type || 0;
+      
+      // Load order items/products
+      if (orderData.products && orderData.products.length > 0) {
+        this.orderItems = orderData.products.map(product => ({
+          id: product.id,
+          name: product.name || product.languages?.[0]?.name || `Product ${product.id}`,
+          basePrice: parseFloat(product.price) || 0,
+          price: parseFloat(product.price) || 0,
+          quantity: product.pivot?.count || 1,
+          customizations: product.customizations || [],
+          note: product.pivot?.note || '',
+          taxes: product.taxes || []
+        }));
+      }
+      
+      // If this is a dine-in order (type 2), load table info
+      if (orderData.type === 2 && orderData.table) {
+        this.tableId = orderData.table.id;
+        this.table_name = orderData.table.name;
+        this.formData.tableNumber = orderData.table.name;
+        this.formData.customerCount = orderData.customersNumber || 1;
+        this.formData.reserved_at = orderData.reserved_at || new Date().toISOString().slice(0, 16);
+        this.selectedFloorId = orderData.table.floorId;
+      }
+      
+      // If this is a delivery order (type 1), load address details
+      if (orderData.type === 1) {
+        this.addressDetails = {
+          area: orderData.area || '',
+          street: orderData.street || '',
+          build: orderData.build || '',
+          floor: orderData.floor || '',
+          flat: orderData.flat || '',
+          link: orderData.link || ''
+        };
+      }
+      
+      // If this is a takeaway order (type 3), load customer info
+      if (orderData.type === 3) {
+        // Store customer info if needed
+      }
+      
+      console.log('Order loaded successfully:', this.orderItems);
+      console.log('Order type:', this.oredrType);
+    }
+  } catch (error) {
+    console.error('Failed to load existing order:', error);
+    this.$toast.error('Failed to load order details');
+  } finally {
+    this.$root.isLoading = false;
+  }
+},
   clearCustomizations() {
   this.selectedItem.customizations.forEach(c => {
     c.isSelected = false;
@@ -2693,6 +2981,9 @@ clearSearch() {
 },
 },
 computed: {
+isOrderCompleted() {
+       return this.orderItems.length === 0 || this.orderCompleted;
+  },
    filteredDeliveryItems() {
     if (!this.searchQuery) return this.deliveryItems;
     const query = this.searchQuery.toLowerCase();
@@ -2794,22 +3085,23 @@ async mounted() {
     this.$refs.barcodeInput.focus();
   });
   
+  // Check if we're coming from a route with orderId
+  this.orderId = this.$route.params.orderId;
+  this.tableId = this.$route.params.tableId;
+  
+  console.log('Order ID from route:', this.orderId);
+  console.log('Table ID from route:', this.tableId);
+  
+  // If we have an orderId, load the order data
+  if (this.orderId) {
+    await this.loadExistingOrder();
+  }
+  
   if (this.$route.params.showmodal) {
     this.showmodal = true;
     this.showCustomerModal();
   }
   
-  this.orderId = this.$route.params.orderId;
-  this.tableId = this.$route.params.tableId;
-  console.log(this.orderId);
-  
-  // const token = localStorage.getItem('authToken');
-  // const headers = {
-  //   'Content-Type': 'application/json',
-  //   Accept: 'application/json',
-  //   Authorization: `Bearer ${token}`,
-  // };
-
   try {
     // Fetch hotkeys and categories
     await Promise.all([this.fetchHotkeys(), this.fetchCategories()]);
@@ -2817,7 +3109,6 @@ async mounted() {
     // Optionally pre-fetch delivery items in the background
     this.fetchDeliveryMenu();
     
-    // ... rest of your existing mounted code
   } catch (error) {
     console.error('API Error:', error);
     this.error = error.message || 'An error occurred while fetching data.';
@@ -2834,6 +3125,454 @@ async mounted() {
 <style>
 body {
   font-size: 14px;
+}
+/* Mobile Responsive Design */
+@media (max-width: 768px) {
+  /* Main layout adjustments */
+  .main_box {
+    flex-direction: column !important;
+    height: auto !important;
+  }
+
+  .left_panel {
+    width: 100% !important;
+    padding: 10px !important;
+  }
+
+  .right_panel {
+    width: 100% !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    padding: 10px !important;
+    background: #f5f5f5;
+  }
+
+  /* Menu section adjustments */
+  .menue {
+    padding: 10px !important;
+  }
+
+  .first_row {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 5px !important;
+  }
+
+  .aa, .ab, .ac {
+    flex: 1 1 auto !important;
+    min-width: 100px !important;
+    font-size: 12px !important;
+    padding: 8px 5px !important;
+    text-align: center !important;
+  }
+
+  .ac {
+    width: auto !important;
+  }
+
+  /* Third row items (products grid) */
+  .third_row {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)) !important;
+    gap: 5px !important;
+    padding: 5px !important;
+  }
+
+  .item {
+    width: 100% !important;
+    height: 100px !important;
+    margin: 0 !important;
+  }
+
+  .itemmenue {
+    padding: 5px !important;
+  }
+
+  .text3 {
+    font-size: 12px !important;
+  }
+
+  /* Search and barcode containers */
+  .search-bar-container {
+    margin-bottom: 10px !important;
+  }
+
+  .search-input {
+    font-size: 14px !important;
+    padding: 8px !important;
+  }
+
+  .barcode-search-container {
+    width: 100% !important;
+    padding-left: 0 !important;
+    margin-top: 10px !important;
+  }
+
+  .barcode-input {
+    font-size: 14px !important;
+    padding: 8px !important;
+  }
+
+  /* Table header adjustments */
+  .table_header {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    background: #333;
+    color: white;
+    padding: 8px 5px !important;
+  }
+
+  .cell {
+    font-size: 11px !important;
+    padding: 0 3px !important;
+  }
+
+  .itemcell {
+    flex: 2 !important;
+    min-width: 100px !important;
+  }
+
+  .ratecell, .qtycell, .totalcell {
+    flex: 1 !important;
+    min-width: 60px !important;
+  }
+
+  /* Table rows */
+  .table_row {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    padding: 8px 5px !important;
+    border-bottom: 1px solid #eee;
+  }
+
+  .qtycell {
+    display: flex !important;
+    align-items: center !important;
+    gap: 2px !important;
+  }
+
+  .plus, .minus {
+    width: 20px !important;
+    height: 20px !important;
+  }
+
+  .qtycontent {
+    font-size: 12px !important;
+    min-width: 20px !important;
+    text-align: center !important;
+  }
+
+  .total {
+    font-size: 12px !important;
+  }
+
+  .customize svg {
+    width: 18px !important;
+  }
+
+  /* Table footer */
+  .table_footer {
+    flex-direction: column !important;
+    padding: 10px !important;
+  }
+
+  .table_footer > div {
+    width: 100% !important;
+    margin: 5px 0 !important;
+  }
+
+  .leftborder {
+    display: none !important;
+  }
+
+  /* Discount section */
+  .d-flex.flex-column.flex-lg-row.p-2.align-items-center {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+  }
+
+  .d-flex.flex-row {
+    flex-wrap: wrap !important;
+    gap: 5px !important;
+  }
+
+  .d-flex.flex-row .d-flex {
+    width: calc(50% - 5px) !important;
+  }
+
+  input#first, input#second {
+    width: 100% !important;
+    font-size: 12px !important;
+    padding: 6px !important;
+  }
+
+  /* Order type indicators */
+  .takeaway-cards, .delivery-cards {
+    width: 100% !important;
+    margin: 5px 0 !important;
+  }
+
+  .tables {
+    width: 100% !important;
+    justify-content: center !important;
+  }
+
+  .table-cards {
+    width: calc(50% - 10px) !important;
+    margin: 5px !important;
+  }
+
+  /* Right panel buttons */
+  .right_panel .right {
+    width: 70px !important;
+    height: 70px !important;
+    margin: 3px !important;
+  }
+
+  .right_panel .right svg {
+    width: 30px !important;
+    height: 30px !important;
+  }
+
+  .right_panel .right img {
+    width: 30px !important;
+    height: 30px !important;
+  }
+
+  .right_panel .txt {
+    font-size: 9px !important;
+    margin-top: 2px !important;
+  }
+
+  /* Modal adjustments */
+  .modal-dialog {
+    margin: 10px !important;
+    max-width: calc(100% - 20px) !important;
+  }
+
+  .modal-content {
+    padding: 15px !important;
+  }
+
+  .modal-body1 {
+    padding: 10px !important;
+  }
+
+  .customization-options {
+    max-height: 200px !important;
+    overflow-y: auto !important;
+  }
+
+  .customization-option {
+    margin-bottom: 8px !important;
+  }
+
+  .form-check-label {
+    font-size: 12px !important;
+  }
+
+  .notes-section textarea {
+    font-size: 12px !important;
+    min-height: 60px !important;
+  }
+
+  .buttonsrow {
+    margin-top: 10px !important;
+  }
+
+  .clear, .cancle, .done {
+    padding: 8px 12px !important;
+    font-size: 12px !important;
+  }
+
+  /* Toast message */
+  .toast {
+    position: fixed !important;
+    bottom: 20px !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    width: 90% !important;
+    max-width: 300px !important;
+    background: #333;
+    color: white;
+    padding: 12px !important;
+    border-radius: 8px !important;
+    text-align: center !important;
+    z-index: 9999 !important;
+  }
+
+  /* Barcode results */
+  .barcode-results {
+    width: calc(100% - 40px) !important;
+    max-height: 150px !important;
+    font-size: 12px !important;
+  }
+
+  .barcode-result-item {
+    padding: 8px !important;
+  }
+
+  /* Cancel popup */
+  .modal-overlay .modal-dialog {
+    width: 95% !important;
+    margin: 10px auto !important;
+  }
+
+  .reason-input {
+    min-height: 80px !important;
+    font-size: 12px !important;
+  }
+
+  .modal-footer {
+    flex-direction: column !important;
+    gap: 5px !important;
+  }
+
+  .modal-footer .btn {
+    width: 100% !important;
+    margin: 2px 0 !important;
+  }
+}
+
+/* Extra small devices (phones, 480px and down) */
+@media (max-width: 480px) {
+  .third_row {
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)) !important;
+  }
+
+  .item {
+    height: 80px !important;
+  }
+
+  .right_panel .right {
+    width: 60px !important;
+    height: 60px !important;
+  }
+
+  .right_panel .right svg,
+  .right_panel .right img {
+    width: 25px !important;
+    height: 25px !important;
+  }
+
+  .right_panel .txt {
+    font-size: 8px !important;
+  }
+
+  .table_header .cell {
+    font-size: 10px !important;
+  }
+
+  .table_row .cell {
+    font-size: 10px !important;
+  }
+
+  .qtycell {
+    gap: 1px !important;
+  }
+
+  .plus svg, .minus svg {
+    width: 18px !important;
+    height: 18px !important;
+  }
+
+  .qtycontent {
+    font-size: 11px !important;
+    min-width: 16px !important;
+  }
+
+  .customize svg {
+    width: 16px !important;
+  }
+
+  .table_footer {
+    padding: 8px !important;
+  }
+
+  .table_footer > div {
+    font-size: 11px !important;
+  }
+
+  input#first, input#second {
+    font-size: 11px !important;
+    padding: 5px !important;
+  }
+}
+
+/* Landscape mode */
+@media (max-width: 900px) and (orientation: landscape) {
+  .main_box {
+    flex-direction: row !important;
+  }
+
+  .left_panel {
+    width: 60% !important;
+  }
+
+  .right_panel {
+    width: 40% !important;
+    flex-direction: column !important;
+  }
+
+  .third_row {
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)) !important;
+  }
+
+  .right_panel .right {
+    width: 50px !important;
+    height: 50px !important;
+  }
+}
+
+/* Ensure text doesn't overflow */
+.cell {
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
+.itemcell .note-text {
+  white-space: normal !important;
+  word-wrap: break-word !important;
+}
+
+/* Improve touch targets for mobile */
+.plus, .minus, .customize, .clear, .cancle, .done {
+  min-width: 44px !important;
+  min-height: 44px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+/* Fix modal scrolling on mobile */
+.modal {
+  overflow-y: auto !important;
+}
+
+.modal-open {
+  overflow: hidden !important;
+  position: fixed !important;
+  width: 100% !important;
+}
+
+/* Improve form inputs on mobile */
+input, textarea, select, button {
+  font-size: 16px !important; /* Prevents zoom on iOS */
+}
+
+/* Ensure the main container doesn't overflow */
+.pos {
+  max-width: 100vw !important;
+  overflow-x: hidden !important;
+}
+
+/* Fix for sticky elements on mobile */
+.table_header {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 10 !important;
 }
 .right8{
   background: #cfd186;

@@ -12,6 +12,20 @@
             </button> -->
           </div>
           <div class="modal-body">
+            <!-- Floor Selection Field (NEW) -->
+            <div class="form-group row align-items-center mb-4">
+              <label for="floorId" class="col-sm-4 col-form-label">Select Floor</label>
+              <div class="col-sm-8">
+                <select class="form-control" id="floorId" v-model="selectedFloor" :disabled="loading">
+                  <option value="">-- Select Floor --</option>
+                  <option v-for="floor in floors" :key="floor.id" :value="floor">
+                    {{ floor.floor }}
+                  </option>
+                </select>
+                <small v-if="loading" class="text-muted">Loading floors...</small>
+              </div>
+            </div>
+            
             <!-- Table Number Field -->
             <div class="form-group row align-items-center mb-4">
               <label for="tableNumber" class="col-sm-4 col-form-label">Table Number</label>
@@ -78,12 +92,21 @@ export default {
   components: {
     NumericKeypad
   },
+  props: {
+    branchId: {
+      type: [Number, String],
+      default: null
+    }
+  },
   data() {
     return {
       form: {
         tableNumber: "",
         customerCount: ""
       },
+      selectedFloor: null, // Changed from floorId to selectedFloor object
+      floors: [],
+      loading: false,
       currentInput: null
     };
   },
@@ -93,23 +116,63 @@ export default {
       keyboard: false,
       show: true
     });
-        $('#restaurantCustomerModal').on('hidden.bs.modal', () => {
+    $('#restaurantCustomerModal').on('hidden.bs.modal', () => {
       this.$emit('close');
     });
+    
+    // Fetch floors when modal is mounted
+    this.fetchFloors();
   },
   beforeUnmount() {
     $('#restaurantCustomerModal').off('hidden.bs.modal');
     $('#restaurantCustomerModal').modal('hide');
   },
   methods: {
+    async fetchFloors() {
+      try {
+        this.loading = true;
+        const token = localStorage.getItem('authToken');
+        const appId = localStorage.getItem('appId') || 1;
+        
+        // Build URL based on whether branchId is provided
+        let url = `${this.$BASE_API_URL}/api/floors?appId=${appId}`;
+        if (this.branchId) {
+          url = `${this.$BASE_API_URL}/api/floors/by-branch/${this.branchId}?appId=${appId}`;
+        }
+        
+        const response = await fetch(url, {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        if (!response.ok) {
+          throw new Error('Failed to fetch floors');
+        }
+
+        const data = await response.json();
+        this.floors = data.data || [];
+      } catch (error) {
+        console.error('Error fetching floors:', error);
+        // You can add a toast notification here if available
+        // this.$toast?.error('Failed to load floors');
+      } finally {
+        this.loading = false;
+      }
+    },
     show() {
       $('#restaurantCustomerModal').modal('show');
+      // Refresh floors when showing modal
+      this.fetchFloors();
     },
     resetForm() {
       this.form = {
         tableNumber: "",
         customerCount: ""
       };
+      this.selectedFloor = null;
     },
     openNumericKeypad(fieldName) {
       this.currentInput = fieldName;
@@ -128,7 +191,16 @@ export default {
       $('#restaurantCustomerModal').modal('hide');
     },
     submitForm() {
-      this.$emit('submit', this.form);
+      // Prepare submit data with floor name instead of floor ID
+      const submitData = {
+        tableNumber: this.form.tableNumber,
+        customerCount: this.form.customerCount,
+        floorId: this.selectedFloor ? this.selectedFloor.id : null,
+        floorName: this.selectedFloor ? this.selectedFloor.floor : null, 
+        floor: this.selectedFloor 
+      };
+      
+      this.$emit('submit', submitData);
       this.closeModal();
     }
   }
@@ -140,4 +212,32 @@ export default {
     justify-content: center;
 }
 
+.modal-header {
+  background-color: #4caf50;
+  color: white;
+}
+
+.form-control:focus {
+  border-color: #4caf50;
+  box-shadow: 0 0 0 0.2rem rgba(76, 175, 80, 0.25);
+}
+
+.btn-primary {
+  background-color: #4caf50;
+  border-color: #4caf50;
+}
+
+.btn-primary:hover {
+  background-color: #45a049;
+  border-color: #45a049;
+}
+
+select.form-control {
+  cursor: pointer;
+}
+
+select.form-control:disabled {
+  background-color: #e9ecef;
+  cursor: not-allowed;
+}
 </style>

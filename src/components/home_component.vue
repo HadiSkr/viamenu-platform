@@ -924,7 +924,7 @@
                             <div class="txthead d-flex flex-row">
                                 Settings
                             </div>
-                            <div class="third-row d-flex flex-row flex-wrap">
+                            <!-- <div class="third-row d-flex flex-row flex-wrap">
                                 <div class="left_card left1 d-flex flex-column justify-content-center align-items-center" @click="checkTablePermission('view languages', 'languages')">
                                     <svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
                                         viewBox="0 0 512 512" style="enable-background:new 0 0 512 512;" xml:space="preserve">
@@ -1267,8 +1267,25 @@
 </svg>
     <div class="txt">Pos Settings</div>
 </div>
+<div class="left_card left5 d-flex flex-column justify-content-center align-items-center" @click="checkTablePermission('view drivers', 'floors')">
+<svg xmlns="http://www.w3.org/2000/svg" width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="3"></circle>
+    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+</svg>
+    <div class="txt">Floors Settings</div>
+</div>
                                 
-                            </div>
+                            </div> -->
+                       <div class="third-row d-flex flex-row flex-wrap">
+    <div class="left_card left1 d-flex flex-column justify-content-center align-items-center" 
+         @click="navigateToSettings">
+        <svg xmlns="http://www.w3.org/2000/svg" width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+        <div class="txt">Settings</div>
+    </div>
+</div>
                         </div>
                     </div>
                     <!-- <div class=""></div> -->
@@ -1282,7 +1299,7 @@
                             <img class=""  src="../assets/power-off 1.png" alt="log out">
                             <div class="txt ">Logout</div>
                         </div>
-                        <div class="right_card right3 d-flex flex-column justify-content-center align-items-center">
+                        <div class="right_card right3 d-flex flex-column justify-content-center align-items-center" @click="openEndSessionModal" style="cursor: pointer;">
                             <img class=""  src="../assets/ClosePOS 1.png" alt="END SESSION">
                             <div class="txt ">END SESSION</div>
                         </div>
@@ -1293,23 +1310,603 @@
           
         </div>
     </div>
-
+<!-- End Session Modal -->
+<div v-if="showEndSessionModal" class="modal-overlay" @click.self="closeModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>End Session - Cash Count</h3>
+      <button class="close-btn" @click="closeModal">×</button>
+    </div>
+    
+    <div class="modal-body">
+      <!-- Loading State -->
+      <div v-if="loading" class="loading-spinner">
+        Loading payment data...
+      </div>
+      
+      <div v-else>
+        <!-- Expected Totals Section -->
+        <div class="expected-totals">
+          <h4>Expected Totals</h4>
+          <table class="totals-table">
+            <tr>
+              <td>Cash:</td>
+              <td class="amount">{{ expectedTotals.cash.toFixed(2) }}</td>
+            </tr>
+            <tr>
+              <td>Mobile:</td>
+              <td class="amount">{{ expectedTotals.mobile.toFixed(2) }}</td>
+            </tr>
+            <tr>
+              <td>Credit:</td>
+              <td class="amount">{{ expectedTotals.credit.toFixed(2) }}</td>
+            </tr>
+            <tr>
+              <td>Gift Card:</td>
+              <td class="amount">{{ expectedTotals.giftcard.toFixed(2) }}</td>
+            </tr>
+            <tr>
+              <td>Account:</td>
+              <td class="amount">{{ expectedTotals.account.toFixed(2) }}</td>
+            </tr>
+            <tr class="total-row">
+              <td>Total:</td>
+              <td class="amount">{{ expectedTotals.total.toFixed(2) }}</td>
+            </tr>
+          </table>
+        </div>
+        
+        <!-- Cash Counting Section -->
+        <div class="cash-counting">
+          <h4>Please Fill Currency Parts Below</h4>
+          
+          <table class="cash-table">
+            <thead>
+              <tr>
+                <th>Denomination</th>
+                <th>Count</th>
+                <th>Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="denom in cashDenominations" :key="denom.label">
+                <td>{{ denom.label }}</td>
+                <td>
+                  <input 
+                    type="number" 
+                    min="0" 
+                    class="cash-input"
+                    :value="cashCounts[denom.label]"
+                    @input="updateCashCount(denom.label, $event)"
+                  >
+                </td>
+                <td class="amount">
+                  {{ (parseInt(denom.value) * (cashCounts[denom.label] || 0)).toFixed(2) }}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          
+          <div class="cash-summary">
+            <div class="summary-row">
+              <span>Calculated Cash Total:</span>
+              <span class="amount">{{ calculatedCashTotal.toFixed(2) }}</span>
+            </div>
+            <div class="summary-row">
+              <span>Expected Cash Total:</span>
+              <span class="amount">{{ expectedTotals.cash.toFixed(2) }}</span>
+            </div>
+            <div class="summary-row" :class="{ 'difference-positive': differences.cash >= 0, 'difference-negative': differences.cash < 0 }">
+              <span>Difference:</span>
+              <span class="amount">{{ differences.cash.toFixed(2) }}</span>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Mobile, Credit, Gift Card, Account Section -->
+        <div class="other-payments">
+          <h4>Other Payment Methods</h4>
+          <table class="other-table">
+            <tr>
+              <td>Mobile</td>
+              <td class="amount">{{ expectedTotals.mobile.toFixed(2) }}</td>
+              <td class="amount">0.00</td>
+            </tr>
+            <tr>
+              <td>Credit</td>
+              <td class="amount">{{ expectedTotals.credit.toFixed(2) }}</td>
+              <td class="amount">0.00</td>
+            </tr>
+            <tr>
+              <td>Gift Card</td>
+              <td class="amount">{{ expectedTotals.giftcard.toFixed(2) }}</td>
+              <td class="amount">0.00</td>
+            </tr>
+            <tr>
+              <td>Account</td>
+              <td class="amount">{{ expectedTotals.account.toFixed(2) }}</td>
+              <td class="amount">0.00</td>
+            </tr>
+          </table>
+        </div>
+      </div>
+    </div>
+    
+    <div class="modal-footer">
+      <button class="btn-cancel btn-secondary" @click="closeModal">Cancel</button>
+      <button class="btn-save" @click="endSession">Save & End Session</button>
+    </div>
+  </div>
+</div>
 </body>
 </template>
 <style>
+/* Modal Styles */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.modal-content {
+background-color: var(--bg-color) !important;
+  border-radius: 8px;
+  width: 90%;
+  max-width: 600px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.modal-header {
+  padding: 15px 20px;
+  border-bottom: 1px solid #eee;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #f8f9fa;
+  border-radius: 8px 8px 0 0;
+}
+
+.modal-header h3 {
+  margin: 0;
+  color: #333;
+}
+
+.close-btn {
+  background: none;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+  color: #666;
+}
+
+.modal-body {
+  padding: 20px;
+}
+
+.modal-footer {
+  padding: 15px 20px;
+  border-top: 1px solid #eee;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* Table Styles */
+.totals-table, .cash-table, .other-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.totals-table td, .cash-table td, .cash-table th, .other-table td {
+  padding: 8px;
+  border-bottom: 1px solid #eee;
+}
+
+.totals-table tr:last-child td, .cash-table tr:last-child td {
+  border-bottom: none;
+}
+
+.amount {
+  text-align: right;
+  font-weight: 500;
+}
+
+.total-row {
+  font-weight: bold;
+  border-top: 2px solid #ddd;
+}
+
+/* Cash Counting */
+.cash-counting, .expected-totals, .other-payments {
+  margin-bottom: 30px;
+}
+
+.cash-counting h4, .expected-totals h4, .other-payments h4 {
+  margin-top: 0;
+  margin-bottom: 15px;
+  border-bottom: 2px solid #eee;
+  padding-bottom: 5px;
+}
+
+.cash-input {
+  width: 80px;
+  padding: 5px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  text-align: right;
+}
+.input{
+    color: initial;
+}
+.cash-summary {
+  margin-top: 15px;
+  padding: 10px;
+  border-radius: 4px;
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 5px 0;
+}
+
+.difference-positive {
+  color: #28a745;
+  font-weight: bold;
+}
+
+.difference-negative {
+  color: #dc3545;
+  font-weight: bold;
+}
+
+/* Buttons */
+.btn-cancel {
+  padding: 8px 16px;
+  border: 1px solid #ddd;
+  background: white;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.btn-save {
+  padding: 8px 16px;
+  background-color: #007bff;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.btn-save:hover {
+  background-color: #0056b3;
+}
+
+.loading-spinner {
+  text-align: center;
+  padding: 30px;
+  color: #666;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .modal-content {
+    width: 95%;
+    margin: 10px;
+  }
+  
+  .cash-input {
+    width: 60px;
+  }
+}
 </style>
 <script>
 import axios from 'axios';
 
 export default {
   // ... (existing component options) ...
-  data() {
-      return {
-        branch: localStorage.getItem('branchName'),
-
-      };
+data() {
+  return {
+    branch: localStorage.getItem('branchName'),
+    showEndSessionModal: false,
+    shiftPayments: [],
+    cashCounts: {
+      50000: 0,
+      20000: 0,
+      10000: 0,
+      5000: 0,
+      2000: 0,
+      1000: 0,
+      500: 0,
+      200: 0,
+      100: 0
     },
+    calculatedCashTotal: 0,
+    expectedTotals: {
+      cash: 0,
+      mobile: 0,
+      credit: 0,
+      giftcard: 0,
+      account: 0,
+      total: 0
+    },
+    differences: {
+      cash: 0
+    },
+    loading: false,
+    user: JSON.parse(localStorage.getItem('userData') || '{}')
+  };
+},
+computed: {
+  cashDenominations() {
+    return [
+      { label: '50000', value: 50000 },
+      { label: '20000', value: 20000 },
+      { label: '10000', value: 10000 },
+      { label: '5000', value: 5000 },
+      { label: '2000', value: 2000 },
+      { label: '1000', value: 1000 },
+      { label: '500', value: 500 },
+      { label: '200', value: 200 },
+      { label: '100', value: 100 }
+    ];
+  },
+  differenceStatus() {
+    if (this.differences.cash > 0) {
+      return 'Surplus: ' + this.differences.cash.toFixed(2);
+    } else if (this.differences.cash < 0) {
+      return 'Shortage: ' + Math.abs(this.differences.cash).toFixed(2);
+    } else {
+      return 'Exact';
+    }
+  }
+},
   methods: {
+      async openEndSessionModal() {
+    this.showEndSessionModal = true;
+    this.loading = true;
+    
+    try {
+      const token = localStorage.getItem('authToken');
+      const appId = localStorage.getItem('appId'); // Make sure you have appId stored
+      
+      const response = await axios.get(
+        `${this.$BASE_API_URL}/api/orders/get_payment_info`,
+        {
+          params: { appId },
+          headers: { Authorization: `Bearer ${token}` }
+        }
+      );
+      
+      if (response.data.success) {
+        this.shiftPayments = response.data.data.payments || [];
+        this.calculateExpectedTotals();
+      }
+    } catch (error) {
+      console.error("Failed to fetch payment info:", error);
+      this.$toast.error('Failed to load shift payment data');
+    } finally {
+      this.loading = false;
+    }
+  },
+  
+  calculateExpectedTotals() {
+    this.expectedTotals = {
+      cash: 0,
+      mobile: 0,
+      credit: 0,
+      giftcard: 0,
+      account: 0,
+      total: 0
+    };
+    
+    // Calculate totals by payment type
+    this.shiftPayments.forEach(payment => {
+      const type = payment.payment_type.toLowerCase();
+      const amount = parseFloat(payment.amount) || 0;
+      
+      if (type.includes('cash')) {
+        this.expectedTotals.cash += amount;
+      } else if (type.includes('mobile') || type.includes('mobil')) {
+        this.expectedTotals.mobile += amount;
+      } else if (type.includes('credit')) {
+        this.expectedTotals.credit += amount;
+      } else if (type.includes('gift') || type.includes('card')) {
+        this.expectedTotals.giftcard += amount;
+      } else if (type.includes('account') || type.includes('balance')) {
+        this.expectedTotals.account += amount;
+      }
+    });
+    
+    this.expectedTotals.total = 
+      this.expectedTotals.cash +
+      this.expectedTotals.mobile +
+      this.expectedTotals.credit +
+      this.expectedTotals.giftcard +
+      this.expectedTotals.account;
+      
+    this.calculateCashTotal();
+  },
+  
+  calculateCashTotal() {
+    let total = 0;
+    for (const [denom, count] of Object.entries(this.cashCounts)) {
+      total += parseInt(denom) * (parseInt(count) || 0);
+    }
+    this.calculatedCashTotal = total;
+    this.differences.cash = this.calculatedCashTotal - this.expectedTotals.cash;
+  },
+  
+  updateCashCount(denomination, event) {
+    const value = parseInt(event.target.value) || 0;
+    this.cashCounts[denomination] = value;
+    this.calculateCashTotal();
+  },
+  
+  resetCashCounts() {
+    for (const denom in this.cashCounts) {
+      this.cashCounts[denom] = 0;
+    }
+    this.calculateCashTotal();
+  },
+  
+async endSession() {
+  this.loading = true;
+  
+  try {
+    const token = localStorage.getItem('authToken');
+    const appId = localStorage.getItem('appId');
+    const userId = localStorage.getItem('userId');
+    const userData = JSON.parse(localStorage.getItem('userData') || '{}');
+    
+    // Prepare currencyDetail array from cashCounts
+    const currencyDetail = [];
+    
+    // Add cash denominations
+    for (const [denom, count] of Object.entries(this.cashCounts)) {
+      currencyDetail.push({
+        value: denom,
+        count: count || 0
+      });
+    }
+    
+    // Add other payment methods (these will be filtered out by the API)
+    currencyDetail.push({ value: 'Mobile', count: this.expectedTotals.mobile });
+    currencyDetail.push({ value: 'Credit', count: this.expectedTotals.credit });
+    currencyDetail.push({ value: 'Gift Card', count: this.expectedTotals.giftcard });
+    currencyDetail.push({ value: 'Account', count: this.expectedTotals.account });
+    
+    // First API call - Close POS session and archive orders
+    const closePosData = {
+      userId: userId || userData.id,
+      currencyDetail: currencyDetail,
+      appId: appId
+    };
+    
+    const closePosResponse = await axios.post(
+      `${this.$BASE_API_URL}/api/orders/close-pos-payment`,
+      closePosData,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
+      }
+    );
+    
+    // Check the response from close-pos-payment
+    if (closePosResponse.data && closePosResponse.data.data) {
+      const closePosResult = closePosResponse.data.data;
+      
+      if (closePosResult.status === 'success') {
+        // Extract shift_id from the first response
+        const shift_id = closePosResult.shift_id;
+        
+        this.$toast.success(closePosResult.message || 'Session closed successfully. Syncing with ERP...');
+        
+        try {
+          // Second API call - Close daily shift and sync with ERP
+          const today = new Date().toISOString().split('T')[0]; // Get current date in YYYY-MM-DD format
+          
+          const dailyShiftData = {
+            appId: appId,
+            orderDate: today,
+            userId: userId || userData.id,
+            shift_id: shift_id // Send the shift_id from the first response
+          };
+          
+          const dailyShiftResponse = await axios.post(
+            `${this.$BASE_API_URL}/api/orders/close-daily-shift`,
+            dailyShiftData,
+            {
+              headers: {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json'
+              }
+            }
+          );
+          
+          if (dailyShiftResponse.data && dailyShiftResponse.data.data) {
+            const dailyShiftResult = dailyShiftResponse.data.data;
+            
+            if (dailyShiftResult.status === 'success') {
+              this.$toast.success('Daily shift closed and synced with ERP successfully');
+              console.log('ERP Invoice:', dailyShiftResult.invoice_number);
+              console.log('Shift ID:', dailyShiftResult.shift_id);
+            } else {
+              this.$toast.warning('Session closed but daily shift sync failed: ' + (dailyShiftResult.msg || 'Unknown error'));
+            }
+          }
+        } catch (dailyShiftError) {
+          console.error("Daily shift sync failed:", dailyShiftError);
+          
+          if (dailyShiftError.response) {
+            const errorMsg = dailyShiftError.response.data?.data?.msg || 
+                             dailyShiftError.response.data?.message || 
+                             'ERP sync failed';
+            this.$toast.warning('Session closed but ERP sync failed: ' + errorMsg);
+          } else if (dailyShiftError.request) {
+            this.$toast.warning('Session closed but ERP sync failed: No response from server');
+          } else {
+            this.$toast.warning('Session closed but ERP sync failed: ' + dailyShiftError.message);
+          }
+        }
+        
+        // Close modal and reset regardless of second API result
+        this.showEndSessionModal = false;
+        this.resetCashCounts();
+        
+      } else if (closePosResult.status === 'errorShift') {
+        this.$toast.error(closePosResult.msg || 'No open shift found');
+      } else {
+        this.$toast.error(closePosResult.msg || 'Failed to end session');
+      }
+    } else {
+      this.$toast.error('Unexpected response from server');
+    }
+    
+  } catch (error) {
+    console.error("Failed to end session:", error);
+    
+    if (error.response) {
+      const errorMsg = error.response.data?.data?.msg || 
+                       error.response.data?.message || 
+                       'Server error occurred';
+      this.$toast.error(errorMsg);
+    } else if (error.request) {
+      this.$toast.error('No response from server. Please check your connection.');
+    } else {
+      this.$toast.error('Error: ' + error.message);
+    }
+  } finally {
+    this.loading = false;
+  }
+},
+  
+  closeModal() {
+    this.showEndSessionModal = false;
+    this.resetCashCounts();
+  },
+        navigateToSettings() {
+        if (this.$hasPermission('view settings') || 
+            this.$hasPermission('view theme') || 
+            this.$hasPermission('view printers') || 
+            this.$hasPermission('view pos settings') || 
+            this.$hasPermission('view floors')) {
+            this.$router.push('/settings');
+        } else {
+            this.$toast.error('Not Permitted');
+        }
+    },
      checkTablePermission(name, path) {
     if (this.$hasPermission(name)) {
       this.$router.push('/' + path);  
