@@ -775,13 +775,11 @@
     </svg>
     <div class="txt">Combine</div>
   </div>
-
-  <!-- Dine In button - Only show when no order type is selected -->
-  <div 
-    v-if="!oredrType" 
-    class="right right1 d-flex flex-column justify-content-center align-items-center" 
-    @click="showCustomerModal"
-  >
+<div 
+  v-if="!oredrType" 
+  class="right right1 d-flex flex-column justify-content-center align-items-center" 
+  @click="showCustomerModal"
+>
     <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="66" height="39" viewBox="0 0 66 39" fill="none">
       <rect width="66" height="39" fill="url(#pattern0)"/>
       <defs>
@@ -1650,7 +1648,115 @@ async printOrder() {
             this.$toast.error('Test failed: ' + error.message);
         }
     },
-
+resetPosState() {
+  console.log('Resetting POS state...');
+  
+  // Reset all order-related data
+  this.orderItems = [];
+  this.orderNote = '';
+  this.oredrType = 0;
+  this.firstvalue = '';
+  this.secondvalue = '';
+  this.barcodeQuery = '';
+  this.barcodeProducts = [];
+  this.showBarcodeResults = false;
+  this.orderId = null;
+  this.tableId = 0;
+  this.table_name = '';
+  this.selectedCategoryId = null;
+  this.searchQuery = '';
+  this.activeTab = 'hotkeys';
+  this.ordernet = 0;
+  this.selectedOrderTotal = 0;
+  this.scantotal = 0;
+  this.orderCompleted = false;
+  this.showCancelPopup = false;
+  this.cancelReason = '';
+  
+  // Reset selected item
+  this.selectedItem = {
+    id: null,
+    name: '',
+    price: 0,
+    quantity: 1,
+    customizations: [],
+    note: ''
+  };
+  
+  // Reset form data
+  this.formData = {
+    tableNumber: '',
+    customerCount: 1,
+    reserved_at: new Date().toISOString().slice(0, 16)
+  };
+  
+  // Reset address and customer details
+  this.addressDetails = {};
+  this.customerInfo = {};
+  this.selectedDriverId = null;
+  this.selectedFloorId = null;
+  
+  // Close modals safely - check if they exist and have close methods
+  if (this.$refs.customerModal) {
+    if (typeof this.$refs.customerModal.close === 'function') {
+      this.$refs.customerModal.close();
+    } else if (typeof this.$refs.customerModal.hide === 'function') {
+      this.$refs.customerModal.hide();
+    }
+  }
+  
+  if (this.$refs.takeawayCustomerModal) {
+    if (typeof this.$refs.takeawayCustomerModal.close === 'function') {
+      this.$refs.takeawayCustomerModal.close();
+    } else if (typeof this.$refs.takeawayCustomerModal.hide === 'function') {
+      this.$refs.takeawayCustomerModal.hide();
+    }
+  }
+  
+  // Hide any open Bootstrap modals safely
+  try {
+    const customizedishModal = document.getElementById('customizedish');
+    if (customizedishModal) {
+      $(customizedishModal).modal('hide');
+    }
+  } catch (e) {
+    console.warn('Error hiding customizedish modal:', e);
+  }
+  
+  try {
+    const orderNotesModal = document.getElementById('orderNotesModal');
+    if (orderNotesModal) {
+      $(orderNotesModal).modal('hide');
+    }
+  } catch (e) {
+    console.warn('Error hiding orderNotesModal:', e);
+  }
+  
+  try {
+    const keypadModal = document.getElementById('keypad');
+    if (keypadModal) {
+      $(keypadModal).modal('hide');
+    }
+  } catch (e) {
+    console.warn('Error hiding keypad modal:', e);
+  }
+  
+  // Hide any other modals that might be open
+  try {
+    $('.modal').modal('hide');
+  } catch (e) {
+    console.warn('Error hiding modals:', e);
+  }
+  
+  // Focus on barcode input for next order
+  this.$nextTick(() => {
+    if (this.$refs.barcodeInput) {
+      this.$refs.barcodeInput.focus();
+    }
+  });
+  
+  console.log('POS state reset successfully');
+},
 generateTextFileContent() {
   const branchName = localStorage.getItem('branchName') || 'LAMER Branch';
   const userName = localStorage.getItem('userName') || 'pizza';
@@ -1843,7 +1949,7 @@ async saveOrder() {
 
     // Common order payload
     const orderPayload = {
-      type: this.oredrType || 2, // Use existing type or default to dine-in
+      type: this.oredrType || 2,
       tax: this.tax,
       totalPay: this.grandTotal,
       grand_total: this.grandTotal,
@@ -1855,7 +1961,7 @@ async saveOrder() {
     };
 
     // Add type-specific fields
-    if (this.oredrType === 1) { // Delivery
+    if (this.oredrType === 1) {
       orderPayload.area = this.addressDetails.area;
       orderPayload.street = this.addressDetails.street;
       orderPayload.build = this.addressDetails.build;
@@ -1863,7 +1969,7 @@ async saveOrder() {
       orderPayload.flat = this.addressDetails.flat;
       orderPayload.link = this.addressDetails.link;
       orderPayload.customer = this.addressDetails.customer;
-    } else if (this.oredrType === 3) { // Takeaway
+    } else if (this.oredrType === 3) {
       orderPayload.customerName = this.customerInfo?.customerName || '';
       orderPayload.customerPhone = this.customerInfo?.customerPhone || '';
     }
@@ -1877,12 +1983,9 @@ async saveOrder() {
     console.log('Order ID:', orderId);
 
     if (isNewOrder) {
-      // ====== NEW ORDER FLOW ======
       console.log('Creating new order...');
       
-      // For dine-in orders, create a table first
       if (this.oredrType === 2) {
-        // Create new table
         const tableResponse = await axios({
           method: 'POST',
           url: `${BASE_API_URL}/api/tables?appId=${appId}`,
@@ -1904,7 +2007,6 @@ async saveOrder() {
         console.log('Table created:', this.tableId);
       }
 
-      // Create new order
       orderResponse = await axios.post(
         `${BASE_API_URL}/api/orders`,
         orderPayload,
@@ -1923,18 +2025,15 @@ async saveOrder() {
       orderId = orderResponse.data.data.id;
       this.orderId = orderId;
       
-      // Set order type if not already set
       if (!this.oredrType) {
-        this.oredrType = 2; // Default to dine-in
+        this.oredrType = 2;
       }
       
       console.log('New order created:', orderId);
       
     } else {
-      // ====== EXISTING ORDER UPDATE FLOW ======
       console.log('Updating existing order:', orderId);
       
-      // For existing orders, update the order totals first
       await axios.put(
         `${BASE_API_URL}/api/orders/${orderId}`,
         orderPayload,
@@ -1948,14 +2047,11 @@ async saveOrder() {
     }
 
     // ====== ASSIGN ORDER DETAILS ======
-    // This section runs for both new and existing orders
-    
     const formattedDate = new Date().toISOString().replace('T', ' ').split('.')[0];
     
-    // Prepare order details payload based on order type
     let orderDetailsPayload = {};
     
-    if (this.oredrType === 2) { // Dine-in
+    if (this.oredrType === 2) {
       orderDetailsPayload = {
         type: 2,
         tableId: this.tableId,
@@ -1965,7 +2061,7 @@ async saveOrder() {
         duration_hours: 1,
         floorId: this.selectedFloorId 
       };
-    } else if (this.oredrType === 1) { // Delivery
+    } else if (this.oredrType === 1) {
       orderDetailsPayload = {
         type: 1,
         driverId: this.selectedDriverId,
@@ -1975,7 +2071,7 @@ async saveOrder() {
         floor: this.addressDetails.floor,
         flat: this.addressDetails.flat
       };
-    } else if (this.oredrType === 3) { // Takeaway
+    } else if (this.oredrType === 3) {
       orderDetailsPayload = {
         type: 3,
         customerName: this.customerInfo?.customerName,
@@ -1983,7 +2079,6 @@ async saveOrder() {
       };
     }
 
-    // Only assign details if we have a payload
     if (Object.keys(orderDetailsPayload).length > 0) {
       try {
         await axios.put(
@@ -1999,12 +2094,10 @@ async saveOrder() {
         console.log('Order details assigned successfully');
       } catch (detailsError) {
         console.error('Failed to assign order details:', detailsError);
-        // Continue even if details assignment fails - it might be optional
       }
     }
 
     // ====== ASSIGN PRODUCTS ======
-    // Prepare products payload
     const productsPayload = {
       products: this.orderItems.map(item => ({
         productId: item.id,
@@ -2022,7 +2115,6 @@ async saveOrder() {
 
     console.log('Products payload:', productsPayload);
 
-    // For existing orders, remove old products before adding updated ones
     if (!isNewOrder) {
       try {
         await axios.delete(
@@ -2039,14 +2131,12 @@ async saveOrder() {
         );
         console.log('Old products removed');
       } catch (removeError) {
-        // If no products found to remove, it's okay - continue
         if (removeError.response?.data?.message !== 'No matching products found in this order') {
           console.error('Error removing products:', removeError);
         }
       }
     }
 
-    // Assign products to the order
     const productsResponse = await axios.post(
       `${BASE_API_URL}/api/orders/assign_products/${orderId}`,
       productsPayload,
@@ -2072,7 +2162,7 @@ async saveOrder() {
         `${BASE_API_URL}/api/orders/${orderId}/kitchenprint`,
         {
           appId: appId,
-          printfront: 1, // Mark as printed front
+          printfront: 1,
           vatincluded: 0,
           isReversed: 0
         },
@@ -2086,22 +2176,17 @@ async saveOrder() {
 
       if (printResponse.data.status) {
         console.log('Kitchen print triggered successfully:', printResponse.data);
-        
-        // Optional: Show a toast for successful print
         this.$toast?.success('Kitchen order sent to printer');
       } else {
         console.warn('Kitchen print failed:', printResponse.data.message);
-        // Optional: Show warning but don't fail the order
         this.$toast?.warning('Order saved but kitchen print failed');
       }
     } catch (printError) {
-      // Log the error but don't fail the order
       console.error('Kitchen print error (order still saved):', printError);
       this.$toast?.warning('Order saved but kitchen print failed: ' + (printError.response?.data?.message || printError.message));
     }
 
-    // ====== SUCCESS HANDLING ======
-    // Show success message
+    // ====== RESET ORDER STATE AFTER SUCCESSFUL SAVE ======
     const orderTypeNames = {
       1: 'Delivery',
       2: 'Dine-in',
@@ -2114,7 +2199,7 @@ async saveOrder() {
     this.showToast = true;
     setTimeout(() => this.showToast = false, 3000);
     
-    // Generate and download text file as backup (optional)
+    // Generate text file backup
     if (orderId) {
       try {
         const textContent = this.generateTextFileContent();
@@ -2125,36 +2210,17 @@ async saveOrder() {
       }
     }
 
-    // ====== RESET FOR NEW ORDER FLOW ======
-    if (isNewOrder) {
-      // Reset all order-related data
-      this.orderItems = [];
-      this.orderNote = '';
-      this.formData = {
-        tableNumber: '',
-        customerCount: 1,
-        reserved_at: new Date().toISOString().slice(0, 16)
-      };
-      this.tableId = 0;
-      this.orderId = null;
-      this.selectedFloorId = null;
-      this.firstvalue = '';
-      this.secondvalue = '';
-      this.addressDetails = {};
-      this.customerInfo = {};
-      
-      // Handle waiter logout if applicable
-      const isModalTrue = this.$route.params.showmodal === 'true';
-      if (isModalTrue && localStorage.getItem('waiterToken')) {
-        this.$router.push('/loginwaiter');
-        localStorage.removeItem('waiterToken');
-        localStorage.removeItem('waiterId');
-        localStorage.removeItem('isWaiterSuspended');
-        localStorage.removeItem('WaiterBranchId');
-      }
-    } else {
-      // For existing orders, refresh the order data to show updated state
-      await this.loadExistingOrder();
+    // ====== COMPLETE STATE RESET ======
+    this.resetPosState();
+
+    // Handle waiter logout if applicable
+    const isModalTrue = this.$route.params.showmodal === 'true';
+    if (isModalTrue && localStorage.getItem('waiterToken')) {
+      this.$router.push('/loginwaiter');
+      localStorage.removeItem('waiterToken');
+      localStorage.removeItem('waiterId');
+      localStorage.removeItem('isWaiterSuspended');
+      localStorage.removeItem('WaiterBranchId');
     }
 
     this.closeModal();
@@ -2164,11 +2230,9 @@ async saveOrder() {
   } catch (error) {
     console.error('Order operation failed:', error);
     
-    // Detailed error logging
     if (error.response) {
       console.error('Error response data:', error.response.data);
       console.error('Error response status:', error.response.status);
-      console.error('Error response headers:', error.response.headers);
     }
     
     this.toastMessage = error.response?.data?.message || 
@@ -2176,6 +2240,14 @@ async saveOrder() {
       (this.orderId ? 'Failed to update order' : 'Failed to create order');
     this.showToast = true;
     setTimeout(() => this.showToast = false, 3000);
+    
+    // ====== CRITICAL: RESET POS STATE EVEN ON ERROR ======
+    // This ensures the sidebar returns to initial state even if order fails
+    if (!this.orderId || error.response?.status === 400 || error.response?.status === 403) {
+      // Only reset if it's a new order attempt that failed
+      this.resetPosState();
+    }
+    
   } finally {
     this.$root.isLoading = false;
     this.loading = false;
@@ -2295,6 +2367,7 @@ takeawayOrder() {
     }
   });
 },
+
 async handleTakeawayCustomerSubmit(customerInfo) {
   try {
     this.$root.isLoading = true;
@@ -2340,10 +2413,12 @@ async handleTakeawayCustomerSubmit(customerInfo) {
         count: item.quantity, 
         price: item.price,
         note: item.note || '',
-        customizations: item.customizations.map(custom => ({
-          id: custom.id,
-          option: custom.option
-        }))
+        customizations: (item.customizations || [])
+          .filter(custom => custom.isSelected)
+          .map(custom => ({
+            id: custom.id,
+            option: custom.option || ''
+          }))
       }))
     };
 
@@ -2358,25 +2433,120 @@ async handleTakeawayCustomerSubmit(customerInfo) {
       }
     );
 
-    // Handle successful order creation
+    // ====== RESET ORDER STATE AFTER SUCCESSFUL CREATION ======
     this.toastMessage = 'Takeaway order created successfully!';
     this.showToast = true;
     setTimeout(() => this.showToast = false, 3000);
     
-    // Reset the order items and notes
-    this.orderItems = [];
-    this.orderNote = '';
+    // Generate text file backup
+    try {
+      const textContent = this.generateTextFileContent();
+      this.downloadTextFile(textContent, `order_${orderId}.txt`);
+      console.log('Text file generated for takeaway order:', orderId);
+    } catch (fileError) {
+      console.error('Error generating text file:', fileError);
+    }
+    
+    // Reset all order state
+    this.resetPosState();
 
   } catch (error) {
     console.error('Takeaway order creation failed:', error);
     this.toastMessage = error.response?.data?.message || 'Failed to create takeaway order';
     this.showToast = true;
     setTimeout(() => this.showToast = false, 3000);
+    
+    // ====== RESET POS STATE ON ERROR ======
+    // This ensures the sidebar returns to initial state even if order fails
+    this.resetPosState();
+    
   } finally {
     this.$root.isLoading = false;
     this.loading = false;
   }
-}, 
+},
+// async handleTakeawayCustomerSubmit(customerInfo) {
+//   try {
+//     this.$root.isLoading = true;
+//     this.loading = true;
+
+//     // Create the order payload with customer information
+//     const orderPayload = {
+//       type: 3,
+//       userId: localStorage.getItem("userId"),
+//       totalPay: this.grandTotal,
+//       branchId: localStorage.getItem('branchId') || 1,
+//       note: this.orderNote,
+//       grand_total: this.grandTotal,
+//       net_total: this.netTotal,
+//       customerName: customerInfo.customerName,
+//       customerPhone: customerInfo.customerPhone || '' 
+//     };
+
+//     const token = localStorage.getItem('authToken');
+    
+//     // Step 1: Create the base order
+//     const orderResponse = await axios.post(
+//       `${BASE_API_URL}/api/orders`, 
+//       orderPayload,
+//       {
+//         headers: {
+//           'Content-Type': 'application/json',
+//           'Authorization': `Bearer ${token}`
+//         }
+//       }
+//     );
+
+//     if (!orderResponse.data.status) {
+//       throw new Error(orderResponse.data.message || 'Failed to create order');
+//     }
+
+//     const orderId = orderResponse.data.data.id;
+
+//     // Step 2: Assign products to the order
+//     const productsPayload = {
+//       products: this.orderItems.map(item => ({
+//         productId: item.id,
+//         count: item.quantity, 
+//         price: item.price,
+//         note: item.note || '',
+//         customizations: item.customizations.map(custom => ({
+//           id: custom.id,
+//           option: custom.option
+//         }))
+//       }))
+//     };
+
+//     await axios.post(
+//       `${BASE_API_URL}/api/orders/assign_products/${orderId}`, 
+//       productsPayload,
+//       {
+//         headers: {
+//           'Content-Type': 'application/json',
+//           'Authorization': `Bearer ${token}`
+//         }
+//       }
+//     );
+
+//     // Handle successful order creation
+//     this.toastMessage = 'Takeaway order created successfully!';
+//     this.showToast = true;
+//     setTimeout(() => this.showToast = false, 3000);
+    
+//     // Reset the order items and notes
+//     this.orderItems = [];
+//     this.orderNote = '';
+
+//   } catch (error) {
+//     console.error('Takeaway order creation failed:', error);
+//     this.toastMessage = error.response?.data?.message || 'Failed to create takeaway order';
+//     this.showToast = true;
+//     setTimeout(() => this.showToast = false, 3000);
+//   } finally {
+//     this.$root.isLoading = false;
+//     this.loading = false;
+//   }
+// }, 
 openPopup() {
     if (!this.$hasPermission('create orders')){
         this.$toast.error('Not Permitted');
@@ -2461,20 +2631,22 @@ openPopup() {
     }
 },
 
-    async handleDeliverySubmit(deliveryData) {
-    console.log(!deliveryData.csutomer);
-      if(!deliveryData.csutomer){
-        return
-      }
+async handleDeliverySubmit(deliveryData) {
+  if (!deliveryData.csutomer) {
+    return;
+  }
+  
   try {
     this.$root.isLoading = true; 
     this.loading = true;
+    
     if (this.orderItems.length === 0) {
       this.toastMessage = 'Please add at least one item to create an order';
       this.showToast = true;
       setTimeout(() => this.showToast = false, 3000);
       return;
     }
+    
     console.log(deliveryData);
     const orderPayload = {
       type: 1,
@@ -2521,10 +2693,12 @@ openPopup() {
         grand_total: this.grandTotal,
         price: item.price,
         note: item.note || '',
-        customizations: item.customizations.map(custom => ({
-          id: custom.id,
-          option: custom.option
-        }))
+        customizations: (item.customizations || [])
+          .filter(custom => custom.isSelected)
+          .map(custom => ({
+            id: custom.id,
+            option: custom.option || ''
+          }))
       }))
     };
 
@@ -2539,11 +2713,24 @@ openPopup() {
       }
     );
 
+    // ====== RESET ORDER STATE AFTER SUCCESSFUL CREATION ======
     this.toastMessage = 'Delivery order created successfully!';
     this.showToast = true;
     setTimeout(() => this.showToast = false, 3000);
-
-    this.orderItems = [];
+    
+    // Generate text file backup
+    try {
+      const textContent = this.generateTextFileContent();
+      this.downloadTextFile(textContent, `order_${orderId}.txt`);
+      console.log('Text file generated for delivery order:', orderId);
+    } catch (fileError) {
+      console.error('Error generating text file:', fileError);
+    }
+    
+    // Reset all order state
+    this.resetPosState();
+    
+    // Close the delivery popup
     this.closePopup();
 
   } catch (error) {
@@ -2551,11 +2738,18 @@ openPopup() {
     this.toastMessage = error.response?.data?.message || 'Failed to create delivery order';
     this.showToast = true;
     setTimeout(() => this.showToast = false, 3000);
+    
+    // ====== RESET POS STATE ON ERROR ======
+    // This ensures the sidebar returns to initial state even if order fails
+    this.resetPosState();
+    
+    // Close the delivery popup on error as well
+    this.closePopup();
+    
+  } finally {
+    this.$root.isLoading = false;
+    this.loading = false;
   }
-  finally {
-      this.$root.isLoading = false;
-      this.loading = false;
-    }
 },
   async handleLogout() {
       try {
