@@ -360,9 +360,6 @@ export default {
             minute: '2-digit',
             hour12: true
           }).replace(',', '')}</p>
-          <p>Office# 311, SIT Tower, Silicon Oasis, Dubai-UAE, P.O.Box: 6847</p>
-          <p>Phone: +971 4 320 7442 | Email: sales@unifi-me.com</p>
-          <p>www.unifi-me.com</p>
         </div>
       </div>
     </body>

@@ -1,11 +1,5 @@
 <template>
     <footer class="system-footer">
-      <div class="footer-content">
-        <span>Powered By:</span>
-        <a href="http://unifi-me.com" target="_blank" rel="noopener noreferrer">
-  <span class="company-name">VIA UNiFi INFORMATION TECHNOLOGY</span>
-</a>
-      </div>
     </footer>
   </template>
   
